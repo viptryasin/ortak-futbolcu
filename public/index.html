@@ -2,25 +2,27 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Dönek Adamlar | Online 1v1</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B1219" />
+  <title>Dönek Adamlar | Mobil 1v1</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,800&family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,800&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-dark: #070d14;
-      --surface: rgba(13, 21, 32, 0.88);
-      --surface-solid: #0d1520;
-      --border: rgba(255, 255, 255, 0.12);
-      --green: #16a34a;
-      --green-bright: #22c55e;
-      --green-glow: rgba(34, 197, 94, 0.38);
-      --slate: #1b2838;
-      --text: #f8fafc;
+      --bg: #0B1219;
+      --surface: rgba(11, 18, 25, 0.88);
+      --surface-elevated: #121d28;
+      --slate: #1E2A36;
+      --pitch: #2D5A27;
+      --pitch-bright: #3b7833;
+      --text: #F2F4F0;
       --muted: #94a3b8;
+      --border: rgba(242, 244, 240, 0.13);
       --warn: #f59e0b;
       --danger: #ef4444;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     * {
@@ -34,50 +36,64 @@
       padding: 0;
       width: 100%;
       min-height: 100dvh;
-      background-color: var(--bg-dark);
+      background-color: var(--bg);
       color: var(--text);
       overflow-x: hidden;
     }
 
-    .bg-layer {
+    /* STADYUM DÜELLO ARKA PLANI */
+    .stadium-bg {
       position: fixed;
       inset: 0;
       z-index: 0;
-      background-color: var(--bg-dark);
+      background-color: var(--bg);
       background-image: url('/kapak.jpeg'), url('/kapak.jpg');
-      background-position: center 25%;
+      background-position: center 22%;
       background-size: cover;
       background-repeat: no-repeat;
-      transform: scale(1.02);
     }
 
-    .bg-vignette {
+    .stadium-overlay {
       position: fixed;
       inset: 0;
       z-index: 1;
-      background: linear-gradient(180deg,
-        rgba(7, 13, 20, 0.72) 0%,
-        rgba(7, 13, 20, 0.28) 38%,
-        rgba(7, 13, 20, 0.85) 70%,
-        rgba(7, 13, 20, 0.98) 100%
-      );
+      background:
+        radial-gradient(circle at 50% 10%, rgba(242, 244, 240, 0.08), transparent 55%),
+        linear-gradient(180deg,
+          rgba(11, 18, 25, 0.78) 0%,
+          rgba(11, 18, 25, 0.45) 36%,
+          rgba(11, 18, 25, 0.88) 72%,
+          rgba(11, 18, 25, 0.98) 100%
+        );
     }
 
-    .screen {
+    /* MOBİL UYGULAMA KABUĞU */
+    .app-shell {
       position: relative;
       z-index: 2;
       width: 100%;
+      max-width: 440px;
       min-height: 100dvh;
+      margin: 0 auto;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      animation: fadeIn 0.25s ease;
+      padding: calc(14px + var(--safe-top)) 16px calc(18px + var(--safe-bottom));
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
+    .screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      animation: screenIn 0.22s ease;
+    }
+
+    .screen.centered {
+      justify-content: center;
+    }
+
+    @keyframes screenIn {
+      from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
@@ -90,440 +106,374 @@
     .shake { animation: shake 0.35s ease; }
     .hidden { display: none !important; }
 
-    /* ANA GİRİŞ EKRANI */
-    #home-screen {
-      justify-content: space-between;
-      padding: 22px 18px 30px;
-    }
-
-    .home-top {
-      width: 100%;
-      max-width: 460px;
+    /* ÜST UYGULAMA BARI */
+    .top-app-bar {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
     }
 
-    .live-pill {
+    .app-badge {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      background: rgba(7, 13, 20, 0.65);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(34, 197, 94, 0.35);
-      padding: 6px 12px;
+      padding: 7px 12px;
       border-radius: 999px;
+      background: rgba(11, 18, 25, 0.75);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
       font-size: 0.72rem;
       font-weight: 700;
-      letter-spacing: 0.8px;
-      color: #86efac;
+      letter-spacing: 0.7px;
       text-transform: uppercase;
+      color: var(--text);
     }
 
-    .live-dot {
+    .status-dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: var(--green-bright);
-      box-shadow: 0 0 8px var(--green-bright);
+      background: #4ade80;
     }
 
-    .sound-btn {
+    .icon-pill-btn {
       width: auto;
-      padding: 7px 11px;
+      padding: 7px 12px;
       border-radius: 999px;
+      background: rgba(11, 18, 25, 0.75);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      background: rgba(7, 13, 20, 0.7);
-      color: #fff;
-      font-size: 0.82rem;
+      color: var(--text);
+      font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .home-bottom {
-      width: 100%;
-      max-width: 440px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+    /* ANA EKRAN ALT BÖLÜM */
+    .home-hero {
       text-align: center;
+      margin-top: auto;
+      margin-bottom: 16px;
     }
 
-    .hero-tag {
-      font-size: 0.74rem;
+    .home-kicker {
+      font-size: 0.72rem;
       font-weight: 700;
-      letter-spacing: 2.2px;
+      letter-spacing: 2px;
       text-transform: uppercase;
       color: #86efac;
       margin-bottom: 6px;
     }
 
-    .hero-title {
+    .home-title {
       margin: 0;
       font-family: 'Barlow Condensed', sans-serif;
       font-style: italic;
       font-weight: 800;
-      font-size: clamp(3rem, 11vw, 4.3rem);
+      font-size: clamp(3.1rem, 12vw, 4.2rem);
       line-height: 0.92;
-      letter-spacing: 1px;
+      letter-spacing: 0.8px;
       text-transform: uppercase;
-      color: #ffffff;
-      text-shadow: 0 6px 28px rgba(0, 0, 0, 0.85);
+      color: var(--text);
+      text-shadow: 0 8px 28px rgba(0, 0, 0, 0.85);
     }
 
-    .hero-sub {
-      margin: 10px 0 16px;
-      font-size: 0.86rem;
-      color: #cbd5e1;
-      max-width: 340px;
+    .home-desc {
+      margin: 10px auto 0;
+      max-width: 320px;
+      font-size: 0.84rem;
       line-height: 1.45;
+      color: #cbd5e1;
+      font-weight: 500;
     }
 
-    .stats-strip {
-      width: 100%;
+    /* İSTATİSTİK KARTLARI */
+    .stats-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
 
-    .stat-box {
-      background: rgba(13, 21, 32, 0.78);
-      backdrop-filter: blur(10px);
+    .stat-card {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 9px 6px;
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
     }
 
-    .stat-val {
+    .stat-num {
       font-family: 'Barlow Condensed', sans-serif;
-      font-size: 1.45rem;
+      font-size: 1.55rem;
       font-weight: 800;
-      color: #86efac;
       line-height: 1.05;
+      color: var(--text);
     }
 
-    .stat-lbl {
-      font-size: 0.66rem;
-      color: var(--muted);
+    .stat-label {
+      font-size: 0.65rem;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.6px;
+      color: var(--muted);
       margin-top: 2px;
     }
 
-    .home-actions {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .btn-play {
-      width: 100%;
-      padding: 16px 20px;
-      border: none;
-      border-radius: 14px;
-      background: linear-gradient(135deg, var(--green-bright), var(--green));
-      color: #fff;
-      font-size: 1.05rem;
-      font-weight: 800;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-      cursor: pointer;
-      box-shadow: 0 12px 28px var(--green-glow);
-    }
-
-    .btn-bot {
-      width: 100%;
-      padding: 15px 20px;
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      border-radius: 14px;
-      background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(2, 132, 199, 0.35));
-      backdrop-filter: blur(10px);
-      color: #fff;
-      font-size: 0.96rem;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-
-    .btn-ghost {
-      width: 100%;
-      padding: 12px 18px;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(13, 21, 32, 0.72);
-      color: #cbd5e1;
-      font-size: 0.86rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    /* KART YAPISI */
-    .card {
-      width: 100%;
-      max-width: 460px;
+    /* UYGULAMA KARTI */
+    .app-card {
       background: var(--surface);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border);
       border-radius: 22px;
-      padding: 22px 20px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
-      position: relative;
+      padding: 18px 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
     }
 
-    .card-nav {
+    .card-header-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
-    .back-btn {
+    .back-chip {
       width: auto;
       padding: 7px 12px;
       border-radius: 10px;
+      background: var(--slate);
       border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.06);
-      color: #cbd5e1;
-      font-size: 0.78rem;
+      color: var(--text);
+      font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .card-title {
+    .section-heading {
       text-align: center;
       margin-bottom: 16px;
     }
 
-    .card-title h2 {
+    .section-heading h2 {
       margin: 0;
       font-family: 'Barlow Condensed', sans-serif;
       font-style: italic;
       font-weight: 800;
-      font-size: 2.1rem;
+      font-size: 2.05rem;
       text-transform: uppercase;
+      letter-spacing: 0.6px;
       line-height: 1;
     }
 
-    .card-title p {
+    .section-heading p {
       margin: 5px 0 0;
-      color: var(--muted);
       font-size: 0.78rem;
+      color: var(--muted);
     }
 
+    /* FORM ELEMANLARI */
     .field { margin-bottom: 12px; }
 
     .field label {
       display: block;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 6px;
       text-transform: uppercase;
       letter-spacing: 0.8px;
+      color: var(--muted);
+      margin-bottom: 6px;
     }
-
-    .input-row { display: flex; gap: 8px; }
 
     input[type="text"], input[type="password"], select {
       width: 100%;
-      padding: 12px 13px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(27, 40, 56, 0.92);
+      padding: 13px 14px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--slate);
       color: var(--text);
-      font-size: 0.92rem;
+      font-size: 0.94rem;
+      font-weight: 600;
       outline: none;
     }
 
     input[type="text"]:focus, input[type="password"]:focus, select:focus {
-      border-color: var(--green-bright);
-      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+      border-color: #86efac;
+      box-shadow: 0 0 0 3px rgba(45, 90, 39, 0.45);
     }
 
-    input:disabled { opacity: 0.55; cursor: not-allowed; }
+    input:disabled { opacity: 0.5; }
 
-    .seg-group {
+    .seg-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 7px;
     }
 
-    .seg-group.two { grid-template-columns: repeat(2, 1fr); }
+    .seg-row.two { grid-template-columns: repeat(2, 1fr); }
 
     .seg-btn {
-      padding: 10px 8px;
-      border-radius: 10px;
+      padding: 11px 8px;
+      border-radius: 11px;
+      background: var(--slate);
       border: 1px solid var(--border);
-      background: rgba(27, 40, 56, 0.75);
       color: var(--muted);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
     }
 
     .seg-btn.active {
-      background: rgba(22, 163, 74, 0.28);
-      border-color: var(--green-bright);
-      color: #fff;
+      background: var(--pitch);
+      border-color: #86efac;
+      color: var(--text);
     }
 
     button {
       width: 100%;
-      padding: 13px;
-      border-radius: 12px;
+      padding: 14px;
+      border-radius: 14px;
       border: none;
       font-size: 0.94rem;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
-      transition: transform 0.12s;
+      transition: transform 0.12s, filter 0.15s;
     }
 
     button:active:not(:disabled) { transform: scale(0.98); }
 
     .btn-primary {
-      background: linear-gradient(135deg, var(--green-bright), var(--green));
-      color: #fff;
+      background: linear-gradient(135deg, var(--pitch-bright), var(--pitch));
+      color: var(--text);
       text-transform: uppercase;
-      letter-spacing: 0.6px;
-      margin-top: 6px;
+      letter-spacing: 0.7px;
+      border: 1px solid rgba(242, 244, 240, 0.16);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
     }
 
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+
     .btn-secondary {
-      width: auto;
-      padding: 0 13px;
       background: var(--slate);
       color: var(--text);
       border: 1px solid var(--border);
-      font-size: 0.82rem;
-      white-space: nowrap;
     }
 
+    .btn-secondary:hover:not(:disabled) { background: #263646; }
+
     button:disabled {
-      background: #27323f;
+      background: #18222c;
       color: #64748b;
+      box-shadow: none;
       cursor: not-allowed;
     }
 
-    /* AÇIK LOBİLER LİSTESİ */
+    .stack-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* AÇIK LOBİ LİSTESİ */
     .lobby-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 220px;
+      max-height: 210px;
       overflow-y: auto;
       margin-bottom: 12px;
-      padding-right: 2px;
     }
 
-    .lobby-item {
+    .lobby-card {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 11px 12px;
-      border-radius: 12px;
-      background: rgba(27, 40, 56, 0.75);
+      padding: 12px;
+      border-radius: 13px;
+      background: rgba(30, 42, 54, 0.85);
       border: 1px solid var(--border);
       cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
     }
 
-    .lobby-item:hover, .lobby-item.selected {
-      border-color: var(--green-bright);
-      background: rgba(22, 163, 74, 0.2);
+    .lobby-card.selected {
+      background: rgba(45, 90, 39, 0.35);
+      border-color: #86efac;
     }
 
-    .lobby-info {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
+    .lobby-title { font-size: 0.9rem; font-weight: 700; }
+    .lobby-meta { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
 
-    .lobby-title-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
+    .lock-pill {
+      font-size: 0.7rem;
       font-weight: 700;
-      font-size: 0.9rem;
-    }
-
-    .lobby-sub {
-      font-size: 0.72rem;
-      color: var(--muted);
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .lock-badge {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 3px 8px;
+      padding: 4px 8px;
       border-radius: 999px;
       white-space: nowrap;
     }
 
-    .lock-badge.locked {
+    .lock-pill.locked {
       background: rgba(245, 158, 11, 0.18);
       color: #fde047;
       border: 1px solid rgba(245, 158, 11, 0.35);
     }
 
-    .lock-badge.open {
-      background: rgba(34, 197, 94, 0.16);
-      color: #86efac;
-      border: 1px solid rgba(34, 197, 94, 0.32);
+    .lock-pill.open {
+      background: rgba(45, 90, 39, 0.45);
+      color: #bbf7d0;
+      border: 1px solid rgba(134, 239, 172, 0.3);
     }
 
-    .empty-lobbies {
+    .empty-state {
       text-align: center;
       padding: 18px 12px;
-      border-radius: 12px;
-      border: 1px dashed rgba(255, 255, 255, 0.14);
+      border-radius: 13px;
+      border: 1px dashed var(--border);
       color: var(--muted);
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       margin-bottom: 12px;
     }
 
-    /* OYUN İÇİ */
-    .room-bar {
+    /* MAÇ EKRANI */
+    .match-topbar {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       margin-bottom: 10px;
-      gap: 6px;
-      font-size: 0.76rem;
     }
 
-    .room-pill {
+    .room-tag {
       background: var(--slate);
-      padding: 6px 10px;
-      border-radius: 999px;
       border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
       font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .copy-btn {
+    .invite-chip {
       width: auto;
-      padding: 6px 10px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--pitch);
+      border: 1px solid rgba(242, 244, 240, 0.18);
+      color: var(--text);
       font-size: 0.72rem;
-      border-radius: 8px;
-      background: rgba(34, 197, 94, 0.16);
-      color: #86efac;
-      border: 1px solid rgba(34, 197, 94, 0.35);
+      font-weight: 700;
       white-space: nowrap;
     }
 
-    .meta-badges {
+    .mode-pills {
       display: flex;
       justify-content: center;
       gap: 6px;
@@ -531,29 +481,29 @@
       flex-wrap: wrap;
     }
 
-    .meta-tag {
-      font-size: 0.7rem;
+    .mode-pill {
+      font-size: 0.68rem;
       font-weight: 700;
-      padding: 3px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(34, 197, 94, 0.14);
-      border: 1px solid rgba(34, 197, 94, 0.3);
-      color: #86efac;
+      background: rgba(30, 42, 54, 0.9);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
     }
 
     .scoreboard {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(7, 13, 20, 0.85);
+      background: rgba(11, 18, 25, 0.92);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 12px 14px;
       margin-bottom: 12px;
-      gap: 10px;
+      gap: 8px;
     }
 
-    .player-box {
+    .player-col {
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -562,140 +512,178 @@
       min-width: 0;
     }
 
-    .player-name {
-      font-size: 0.84rem;
-      font-weight: 600;
+    .player-label {
+      font-size: 0.82rem;
+      font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       max-width: 100%;
     }
 
-    .player-name.me { color: #86efac; }
+    .player-label.me { color: #86efac; }
 
-    .player-score {
+    .score-val {
       font-family: 'Barlow Condensed', sans-serif;
-      font-size: 2rem;
+      font-size: 2.15rem;
       font-weight: 800;
-      line-height: 1.05;
+      line-height: 1.02;
+      margin-top: 2px;
     }
 
-    .vs-badge {
+    .vs-tag {
       background: var(--slate);
       color: var(--muted);
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 800;
-      padding: 4px 8px;
+      padding: 5px 8px;
       border-radius: 999px;
     }
 
-    .status {
-      background: rgba(27, 40, 56, 0.85);
+    .banner-msg {
+      background: rgba(30, 42, 54, 0.88);
       border: 1px solid var(--border);
+      border-radius: 13px;
       padding: 11px 12px;
-      border-radius: 12px;
-      margin-bottom: 14px;
       text-align: center;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       line-height: 1.4;
+      margin-bottom: 12px;
     }
 
-    .matchup-box {
+    .fixture-bar {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      background: rgba(22, 163, 74, 0.18);
-      border: 1px solid rgba(34, 197, 94, 0.32);
-      border-radius: 12px;
+      background: rgba(45, 90, 39, 0.28);
+      border: 1px solid rgba(134, 239, 172, 0.28);
+      border-radius: 13px;
       padding: 10px;
       margin-bottom: 12px;
       flex-wrap: wrap;
     }
 
-    .team-chip {
+    .club-pill {
       font-family: 'Barlow Condensed', sans-serif;
       font-size: 1.3rem;
       font-weight: 800;
       text-transform: uppercase;
-      background: rgba(7, 13, 20, 0.82);
+      background: var(--bg);
       padding: 4px 11px;
-      border-radius: 8px;
+      border-radius: 9px;
     }
 
-    .matchup-x { color: #86efac; font-weight: 800; font-size: 0.82rem; }
+    .fixture-vs { color: #86efac; font-weight: 800; font-size: 0.8rem; }
 
-    .timer-wrap { margin-bottom: 12px; text-align: center; }
+    .clock-box { text-align: center; margin-bottom: 12px; }
 
-    .timer-num {
+    .clock-num {
       font-family: 'Barlow Condensed', sans-serif;
-      font-size: 2.6rem;
+      font-size: 2.7rem;
       font-weight: 800;
-      color: #86efac;
       line-height: 1;
+      color: #86efac;
       margin-bottom: 6px;
       font-variant-numeric: tabular-nums;
     }
 
-    .timer-num.warn { color: var(--warn); }
-    .timer-num.danger { color: var(--danger); }
+    .clock-num.warn { color: var(--warn); }
+    .clock-num.danger { color: var(--danger); }
 
-    .timer-bar-bg {
+    .clock-track {
       width: 100%;
       height: 7px;
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(242, 244, 240, 0.12);
       border-radius: 999px;
       overflow: hidden;
     }
 
-    .timer-bar-fill {
+    .clock-fill {
       height: 100%;
       width: 100%;
-      background: var(--green-bright);
+      background: #4ade80;
       border-radius: 999px;
       transition: width 1s linear, background 0.3s;
     }
 
-    .timer-bar-fill.warn { background: var(--warn); }
-    .timer-bar-fill.danger { background: var(--danger); }
+    .clock-fill.warn { background: var(--warn); }
+    .clock-fill.danger { background: var(--danger); }
 
-    .action-row { display: flex; gap: 8px; margin-top: 8px; }
+    .sub-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
 
-    .btn-mini {
+    .btn-sub {
       flex: 1;
       padding: 10px;
-      border-radius: 10px;
+      border-radius: 11px;
+      background: var(--slate);
       border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.06);
-      color: #e2e8f0;
+      color: var(--text);
       font-size: 0.8rem;
       font-weight: 700;
     }
 
-    .hint-box {
-      margin-top: 8px;
+    .hint-text {
       text-align: center;
-      font-size: 0.86rem;
-      font-weight: 700;
       color: #fde047;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-top: 8px;
       min-height: 18px;
     }
 
-    .emoji-bar {
+    /* ALT GEZİNME ÇUBUĞU (MOBİL DOCK) */
+    .bottom-dock {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: rgba(11, 18, 25, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 6px;
+      margin-top: 12px;
+    }
+
+    .dock-btn {
+      padding: 9px 6px;
+      border-radius: 13px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .dock-btn.active {
+      background: var(--slate);
+      color: var(--text);
+    }
+
+    /* EMOJİ TEPKİLERİ */
+    .emoji-strip {
       display: flex;
       justify-content: center;
       gap: 8px;
       margin-top: 14px;
       padding-top: 12px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 1px solid var(--border);
     }
 
-    .emoji-btn {
+    .emoji-chip {
       width: 42px;
       height: 38px;
       padding: 0;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.06);
+      border-radius: 11px;
+      background: var(--slate);
       border: 1px solid var(--border);
       font-size: 1.15rem;
     }
@@ -703,7 +691,7 @@
     .floating-emoji {
       position: fixed;
       left: 50%;
-      bottom: 28%;
+      bottom: 30%;
       transform: translateX(-50%);
       z-index: 90;
       pointer-events: none;
@@ -715,9 +703,9 @@
 
     .floating-emoji span.emo { font-size: 3rem; }
     .floating-emoji span.who {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      background: rgba(0, 0, 0, 0.75);
+      background: rgba(11, 18, 25, 0.88);
       padding: 2px 8px;
       border-radius: 999px;
       margin-top: 2px;
@@ -729,36 +717,39 @@
       100% { opacity: 0; transform: translate(-50%, -110px) scale(1); }
     }
 
-    .autocomplete-wrap { position: relative; }
+    /* OTOMATİK TAMAMLAMA */
+    .ac-wrap { position: relative; }
 
-    .autocomplete-list {
+    .ac-list {
       position: absolute;
       top: calc(100% + 6px);
       left: 0;
       right: 0;
-      background: var(--surface-solid);
-      border: 1px solid rgba(34, 197, 94, 0.4);
-      border-radius: 12px;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.78);
+      background: var(--surface-elevated);
+      border: 1px solid rgba(134, 239, 172, 0.35);
+      border-radius: 13px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.8);
       max-height: 200px;
       overflow-y: auto;
       z-index: 50;
     }
 
-    .ac-item {
+    .ac-option {
       padding: 11px 14px;
       cursor: pointer;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+      font-weight: 700;
     }
 
-    .ac-item:last-child { border-bottom: none; }
-    .ac-item:hover, .ac-item.active { background: rgba(22, 163, 74, 0.38); }
-    .ac-name { font-weight: 700; font-size: 0.9rem; }
-    .ac-loading { padding: 10px; font-size: 0.8rem; color: var(--muted); text-align: center; }
+    .ac-option:last-child { border-bottom: none; }
+    .ac-option:hover, .ac-option.active { background: rgba(45, 90, 39, 0.45); }
+    .ac-loading { padding: 10px; text-align: center; font-size: 0.8rem; color: var(--muted); }
 
-    .gameover-box { text-align: center; padding: 12px 6px 4px; }
-    .trophy-icon { font-size: 3.2rem; line-height: 1; margin-bottom: 8px; }
-    .winner-title {
+    /* MAÇ SONU */
+    .end-box { text-align: center; padding: 10px 4px 2px; }
+    .end-medal { font-size: 3.2rem; line-height: 1; margin-bottom: 8px; }
+    .end-title {
       margin: 0;
       font-family: 'Barlow Condensed', sans-serif;
       font-style: italic;
@@ -767,64 +758,65 @@
       text-transform: uppercase;
       color: #86efac;
     }
-    .winner-title.lose { color: #fca5a5; }
-    .winner-sub { margin: 8px 0 16px; color: var(--muted); font-size: 0.86rem; }
-    .rematch-info { margin-top: 8px; font-size: 0.82rem; color: #86efac; min-height: 18px; }
+    .end-title.lose { color: #fca5a5; }
+    .end-sub { margin: 8px 0 16px; color: var(--muted); font-size: 0.84rem; }
+    .rematch-note { margin-top: 8px; font-size: 0.8rem; color: #86efac; min-height: 18px; }
 
-    .error {
-      color: #fca5a5;
+    .err-text {
       text-align: center;
+      color: #fca5a5;
+      font-size: 0.82rem;
       margin-top: 8px;
-      font-size: 0.84rem;
       min-height: 18px;
     }
 
-    .modal-backdrop {
+    /* MODAL */
+    .modal-bg {
       position: fixed;
       inset: 0;
       z-index: 80;
-      background: rgba(0, 0, 0, 0.75);
+      background: rgba(0, 0, 0, 0.78);
       backdrop-filter: blur(6px);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 18px;
     }
 
-    .modal-card {
+    .modal-panel {
       width: 100%;
-      max-width: 400px;
-      background: var(--surface-solid);
+      max-width: 390px;
+      background: var(--surface-elevated);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 22px 20px;
+      padding: 20px 18px;
     }
 
-    .modal-card h3 {
-      margin: 0 0 14px;
+    .modal-panel h3 {
+      margin: 0 0 12px;
       font-family: 'Barlow Condensed', sans-serif;
-      font-size: 1.8rem;
+      font-size: 1.75rem;
       text-transform: uppercase;
     }
 
-    .rule-item {
+    .step-row {
       display: flex;
       gap: 10px;
       margin-bottom: 10px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       color: #cbd5e1;
       line-height: 1.45;
     }
 
-    .rule-num {
+    .step-badge {
       flex-shrink: 0;
       width: 22px;
       height: 22px;
       border-radius: 50%;
-      background: rgba(34, 197, 94, 0.2);
-      color: #86efac;
+      background: var(--pitch);
+      color: var(--text);
       font-weight: 800;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -832,295 +824,300 @@
   </style>
 </head>
 <body>
-  <div class="bg-layer"></div>
-  <div class="bg-vignette"></div>
+  <div class="stadium-bg"></div>
+  <div class="stadium-overlay"></div>
 
-  <!-- 1. ANA GİRİŞ EKRANI -->
-  <section id="home-screen" class="screen">
-    <div class="home-top">
-      <div class="live-pill"><span class="live-dot"></span> Lig Lobileri • 1v1 • Bot</div>
-      <button id="sound-toggle-btn" type="button" class="sound-btn">🔊 Ses Açık</button>
-    </div>
-
-    <div class="home-bottom">
-      <div class="hero-tag">Futbol Bilgisi Düellosu</div>
-      <h1 class="hero-title">Dönek Adamlar</h1>
-      <p class="hero-sub">Liglere özel lobilerde veya tüm kulüplerde ortak futbolcuyu rakibinden önce bul.</p>
-
-      <div class="stats-strip">
-        <div class="stat-box">
-          <div class="stat-val" id="stat-wins">0</div>
-          <div class="stat-lbl">Galibiyet</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val" id="stat-streak">0 🔥</div>
-          <div class="stat-lbl">Seri</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val" id="stat-fastest">-</div>
-          <div class="stat-lbl">En Hızlı</div>
-        </div>
+  <div class="app-shell">
+    <!-- 1. ANA EKRAN -->
+    <section id="home-screen" class="screen">
+      <div class="top-app-bar">
+        <div class="app-badge"><span class="status-dot"></span> Stadyum Düello</div>
+        <button id="sound-toggle-btn" type="button" class="icon-pill-btn">🔊 Ses Açık</button>
       </div>
 
-      <div class="home-actions">
-        <button id="go-online-menu-btn" class="btn-play">⚽ Online Oyna</button>
-        <button id="go-bot-btn" class="btn-bot">🤖 Bilgisayara Karşı</button>
-        <button id="how-to-btn" class="btn-ghost">Nasıl Oynanır?</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- 2A. ONLINE SEÇİM (LOBİ OLUŞTUR / LOBİ KATIL) -->
-  <section id="online-choice-screen" class="screen hidden">
-    <div class="card">
-      <div class="card-nav">
-        <button id="back-from-choice-btn" type="button" class="back-btn">← Ana Menü</button>
-      </div>
-      <div class="card-title">
-        <h2>Online 1v1</h2>
-        <p>Yeni lobi kur veya açık lobilerden birine katıl</p>
+      <div class="home-hero">
+        <div class="home-kicker">1v1 Futbol Bilgisi</div>
+        <h1 class="home-title">Dönek Adamlar</h1>
+        <p class="home-desc">İki kulüpte de forma giymiş ortak futbolcuyu rakibinden önce bul.</p>
       </div>
 
-      <div class="home-actions">
-        <button id="open-create-lobby-btn" class="btn-play">➕ Lobi Oluştur</button>
-        <button id="open-join-lobby-btn" class="btn-bot">📋 Lobi Katıl</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- 2B. LOBİ OLUŞTUR EKRANI -->
-  <section id="create-lobby-screen" class="screen hidden">
-    <div class="card">
-      <div class="card-nav">
-        <button id="back-to-choice-from-create-btn" type="button" class="back-btn">← Geri</button>
-      </div>
-      <div class="card-title">
-        <h2>Lobi Oluştur</h2>
-        <p>Lobi adını, parolayı ve kuralları belirle</p>
-      </div>
-
-      <div class="field">
-        <label for="create-username">Kullanıcı Adın</label>
-        <input id="create-username" type="text" placeholder="Örn: Yasin" maxlength="18" autocomplete="off" />
-      </div>
-
-      <div class="field">
-        <label for="create-room-name">Lobi Adı</label>
-        <input id="create-room-name" type="text" placeholder="Örn: ODTÜ Derbi Odası" maxlength="28" autocomplete="off" />
-      </div>
-
-      <div class="field">
-        <label for="create-password">Lobi Parolası (İsteğe Bağlı)</label>
-        <input id="create-password" type="password" placeholder="Parolasız bırakmak için boş geç" maxlength="20" autocomplete="off" />
-      </div>
-
-      <div class="field">
-        <label for="create-league-select">Lig Lobisi</label>
-        <select id="create-league-select">
-          <option value="all">🌍 Tüm Ligler (Karışık)</option>
-          <option value="super_lig">🇹🇷 Süper Lig</option>
-          <option value="premier_league">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League</option>
-          <option value="la_liga">🇪🇸 La Liga</option>
-          <option value="serie_a">🇮🇹 Serie A</option>
-          <option value="bundesliga">🇩🇪 Bundesliga</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <label>Maç Formatı</label>
-        <div class="seg-group two" id="create-format-group">
-          <button type="button" class="seg-btn active" data-format="classic">🏟️ Klasik (3 Puan)</button>
-          <button type="button" class="seg-btn" data-format="sudden_death">🔥 Tek Can (1 Puan)</button>
-        </div>
-      </div>
-
-      <div class="field">
-        <label>Takım Seçimi</label>
-        <div class="seg-group two" id="create-mode-group">
-          <button type="button" class="seg-btn active" data-random="false">✍️ Takım Yaz</button>
-          <button type="button" class="seg-btn" data-random="true">⚡ Rastgele Eşleş</button>
-        </div>
-      </div>
-
-      <button id="create-lobby-submit-btn" class="btn-primary">Lobiyi Kur</button>
-      <div id="create-lobby-error" class="error"></div>
-    </div>
-  </section>
-
-  <!-- 2C. LOBİ KATIL EKRANI -->
-  <section id="join-lobby-screen" class="screen hidden">
-    <div class="card">
-      <div class="card-nav">
-        <button id="back-to-choice-from-join-btn" type="button" class="back-btn">← Geri</button>
-      </div>
-      <div class="card-title">
-        <h2>Lobi Katıl</h2>
-        <p>Açık lobilerden birini seç veya kodla katıl</p>
-      </div>
-
-      <div class="field">
-        <label for="join-username">Kullanıcı Adın</label>
-        <input id="join-username" type="text" placeholder="Örn: Yasin" maxlength="18" autocomplete="off" />
-      </div>
-
-      <div class="field">
-        <label>Açık Lobiler</label>
-        <div id="public-lobbies-list" class="lobby-list"></div>
-      </div>
-
-      <div class="field">
-        <label for="join-room-code">Seçili veya Manuel Lobi Kodu</label>
-        <input id="join-room-code" type="text" placeholder="Listeden seç veya kod yaz" maxlength="12" autocomplete="off" style="text-transform: uppercase;" />
-      </div>
-
-      <div id="join-password-field" class="field hidden">
-        <label for="join-password">Lobi Parolası</label>
-        <input id="join-password" type="password" placeholder="Bu lobi parolalı, şifreyi gir..." maxlength="20" autocomplete="off" />
-      </div>
-
-      <button id="join-lobby-submit-btn" class="btn-primary">Lobiye Katıl</button>
-      <div id="join-lobby-error" class="error"></div>
-    </div>
-  </section>
-
-  <!-- 2D. BOT AYAR EKRANI -->
-  <section id="bot-setup-screen" class="screen hidden">
-    <div class="card">
-      <div class="card-nav">
-        <button id="back-home-bot-btn" type="button" class="back-btn">← Ana Menü</button>
-      </div>
-      <div class="card-title">
-        <h2>Bilgisayara Karşı</h2>
-        <p>Lig, zorluk ve oyun modunu belirle</p>
-      </div>
-
-      <div class="field">
-        <label for="bot-league-select">Lig Seçimi</label>
-        <select id="bot-league-select">
-          <option value="all">🌍 Tüm Ligler (Karışık)</option>
-          <option value="super_lig">🇹🇷 Süper Lig</option>
-          <option value="premier_league">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League</option>
-          <option value="la_liga">🇪🇸 La Liga</option>
-          <option value="serie_a">🇮🇹 Serie A</option>
-          <option value="bundesliga">🇩🇪 Bundesliga</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <label>Zorluk Seviyesi</label>
-        <div class="seg-group" id="bot-diff-group">
-          <button type="button" class="seg-btn" data-diff="easy">Kolay</button>
-          <button type="button" class="seg-btn active" data-diff="medium">Orta</button>
-          <button type="button" class="seg-btn" data-diff="hard">Zor</button>
-        </div>
-      </div>
-
-      <div class="field">
-        <label>Maç Formatı</label>
-        <div class="seg-group two" id="bot-format-group">
-          <button type="button" class="seg-btn active" data-format="classic">🏟️ Klasik (3 Puan)</button>
-          <button type="button" class="seg-btn" data-format="sudden_death">🔥 Tek Can (1 Puan)</button>
-        </div>
-      </div>
-
-      <div class="field">
-        <label>Takım Seçimi</label>
-        <div class="seg-group two" id="bot-mode-group">
-          <button type="button" class="seg-btn active" data-random="false">✍️ Takım Yaz</button>
-          <button type="button" class="seg-btn" data-random="true">⚡ Rastgele Eşleş</button>
-        </div>
-      </div>
-
-      <button id="start-bot-confirm-btn" class="btn-primary">Maçı Başlat</button>
-    </div>
-  </section>
-
-  <!-- 3. OYUN EKRANI -->
-  <section id="game-screen" class="screen hidden">
-    <div class="card">
-      <div class="room-bar">
-        <button id="leave-game-btn" type="button" class="back-btn">← Çık</button>
-        <div class="room-pill" id="room-pill-wrap">Lobi: <span id="room-title-label"></span></div>
-        <button id="copy-link-btn" type="button" class="copy-btn">🔗 Davet Linki</button>
-      </div>
-
-      <div class="meta-badges">
-        <span class="meta-tag" id="active-league-badge">🌍 Tüm Ligler</span>
-        <span class="meta-tag" id="active-goal-badge">3 Puan</span>
-      </div>
-
-      <div class="scoreboard" id="scoreboard">
-        <div class="player-box"><span class="player-name">Bekleniyor...</span></div>
-      </div>
-
-      <div class="status" id="status-box">Rakip bekleniyor...</div>
-
-      <!-- Aşama 1: Takım Seçimi -->
-      <div id="team-phase" class="hidden">
-        <div class="field autocomplete-wrap">
-          <label for="team-input">Futbol Takımı</label>
-          <input id="team-input" type="text" placeholder="Takım adını yaz ve seç..." autocomplete="off" />
-          <div id="team-ac-list" class="autocomplete-list hidden"></div>
-        </div>
-        <button id="team-btn" class="btn-primary">Takımı Gönder</button>
-      </div>
-
-      <!-- Aşama 2: Futbolcu Tahmini -->
-      <div id="guess-phase" class="hidden">
-        <div class="matchup-box">
-          <span class="team-chip" id="team-a-chip"></span>
-          <span class="matchup-x">VS</span>
-          <span class="team-chip" id="team-b-chip"></span>
-        </div>
-
-        <div class="timer-wrap">
-          <div class="timer-num" id="timer">30</div>
-          <div class="timer-bar-bg">
-            <div class="timer-bar-fill" id="timer-bar"></div>
+      <div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-num" id="stat-wins">0</div>
+            <div class="stat-label">Galibiyet</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="stat-streak">0 🔥</div>
+            <div class="stat-label">Seri</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num" id="stat-fastest">-</div>
+            <div class="stat-label">En Hızlı</div>
           </div>
         </div>
 
-        <div class="field autocomplete-wrap">
-          <input id="guess-input" type="text" placeholder="Futbolcu adını yaz ve seç..." autocomplete="off" />
-          <div id="guess-ac-list" class="autocomplete-list hidden"></div>
-        </div>
-        <button id="guess-btn" class="btn-primary">Tahmin Et</button>
-
-        <div class="action-row">
-          <button id="pass-btn" type="button" class="btn-mini">⏭️ Pas Geç</button>
-          <button id="hint-btn" type="button" class="btn-mini hidden">💡 İpucu (1)</button>
+        <div class="stack-actions">
+          <button id="go-online-menu-btn" class="btn-primary">⚽ Online 1v1</button>
+          <button id="go-bot-btn" class="btn-secondary">🤖 Bilgisayara Karşı</button>
         </div>
 
-        <div id="hint-box" class="hint-box"></div>
-        <div id="guess-feedback" class="error"></div>
+        <div class="bottom-dock">
+          <button type="button" class="dock-btn active" id="dock-home"><span>🏠</span><span>Ana Sayfa</span></button>
+          <button type="button" class="dock-btn" id="dock-lobbies"><span>📋</span><span>Lobiler</span></button>
+          <button type="button" class="dock-btn" id="how-to-btn"><span>📖</span><span>Kurallar</span></button>
+        </div>
       </div>
+    </section>
 
-      <!-- Aşama 3: Maç Sonu -->
-      <div id="gameover-phase" class="gameover-box hidden">
-        <div class="trophy-icon" id="gameover-icon">🏆</div>
-        <h3 class="winner-title" id="winner-title">Maç Bitti</h3>
-        <p class="winner-sub" id="winner-sub"></p>
-        <button id="rematch-btn" class="btn-primary">🔄 Tekrar Oyna</button>
-        <div id="rematch-info" class="rematch-info"></div>
+    <!-- 2A. ONLINE SEÇİM -->
+    <section id="online-choice-screen" class="screen centered">
+      <div class="app-card">
+        <div class="card-header-row">
+          <button id="back-from-choice-btn" type="button" class="back-chip">← Geri</button>
+        </div>
+        <div class="section-heading">
+          <h2>Online 1v1</h2>
+          <p>Yeni lobi oluştur veya açık lobilere katıl</p>
+        </div>
+        <div class="stack-actions">
+          <button id="open-create-lobby-btn" class="btn-primary">➕ Lobi Oluştur</button>
+          <button id="open-join-lobby-btn" class="btn-secondary">📋 Lobi Katıl</button>
+        </div>
       </div>
+    </section>
 
-      <div class="emoji-bar">
-        <button type="button" class="emoji-btn" data-emoji="😂">😂</button>
-        <button type="button" class="emoji-btn" data-emoji="🔥">🔥</button>
-        <button type="button" class="emoji-btn" data-emoji="🤫">🤫</button>
-        <button type="button" class="emoji-btn" data-emoji="👏">👏</button>
-        <button type="button" class="emoji-btn" data-emoji="😱">😱</button>
+    <!-- 2B. LOBİ OLUŞTUR -->
+    <section id="create-lobby-screen" class="screen centered">
+      <div class="app-card">
+        <div class="card-header-row">
+          <button id="back-to-choice-from-create-btn" type="button" class="back-chip">← Geri</button>
+        </div>
+        <div class="section-heading">
+          <h2>Lobi Oluştur</h2>
+          <p>Oda adı, parola ve lig kurallarını ayarla</p>
+        </div>
+
+        <div class="field">
+          <label for="create-username">Kullanıcı Adın</label>
+          <input id="create-username" type="text" placeholder="Örn: Yasin" maxlength="18" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label for="create-room-name">Lobi Adı</label>
+          <input id="create-room-name" type="text" placeholder="Örn: Süper Lig Kapışması" maxlength="28" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label for="create-password">Parola (İsteğe Bağlı)</label>
+          <input id="create-password" type="password" placeholder="Boş bırakırsan parolasız açılır" maxlength="20" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label for="create-league-select">Lig Lobisi</label>
+          <select id="create-league-select">
+            <option value="all">🌍 Tüm Ligler</option>
+            <option value="super_lig">🇹🇷 Süper Lig</option>
+            <option value="premier_league">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League</option>
+            <option value="la_liga">🇪🇸 La Liga</option>
+            <option value="serie_a">🇮🇹 Serie A</option>
+            <option value="bundesliga">🇩🇪 Bundesliga</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Maç Formatı</label>
+          <div class="seg-row two" id="create-format-group">
+            <button type="button" class="seg-btn active" data-format="classic">3 Puan</button>
+            <button type="button" class="seg-btn" data-format="sudden_death">Tek Can</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Takım Modu</label>
+          <div class="seg-row two" id="create-mode-group">
+            <button type="button" class="seg-btn active" data-random="false">Takım Yaz</button>
+            <button type="button" class="seg-btn" data-random="true">Rastgele Eşleş</button>
+          </div>
+        </div>
+
+        <button id="create-lobby-submit-btn" class="btn-primary">Lobiyi Kur</button>
+        <div id="create-lobby-error" class="err-text"></div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- NASIL OYNANIR -->
-  <div id="how-to-modal" class="modal-backdrop hidden">
-    <div class="modal-card">
+    <!-- 2C. LOBİ KATIL -->
+    <section id="join-lobby-screen" class="screen centered">
+      <div class="app-card">
+        <div class="card-header-row">
+          <button id="back-to-choice-from-join-btn" type="button" class="back-chip">← Geri</button>
+        </div>
+        <div class="section-heading">
+          <h2>Lobi Katıl</h2>
+          <p>Açık lobileri seç veya kod ile giriş yap</p>
+        </div>
+
+        <div class="field">
+          <label for="join-username">Kullanıcı Adın</label>
+          <input id="join-username" type="text" placeholder="Örn: Yasin" maxlength="18" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label>Açık Lobiler</label>
+          <div id="public-lobbies-list" class="lobby-list"></div>
+        </div>
+
+        <div class="field">
+          <label for="join-room-code">Lobi Kodu</label>
+          <input id="join-room-code" type="text" placeholder="Listeden seç veya kod yaz" maxlength="12" autocomplete="off" style="text-transform: uppercase;" />
+        </div>
+
+        <div id="join-password-field" class="field hidden">
+          <label for="join-password">Lobi Parolası</label>
+          <input id="join-password" type="password" placeholder="Parolayı gir..." maxlength="20" autocomplete="off" />
+        </div>
+
+        <button id="join-lobby-submit-btn" class="btn-primary">Lobiye Katıl</button>
+        <div id="join-lobby-error" class="err-text"></div>
+      </div>
+    </section>
+
+    <!-- 2D. BOT AYARLARI -->
+    <section id="bot-setup-screen" class="screen centered">
+      <div class="app-card">
+        <div class="card-header-row">
+          <button id="back-home-bot-btn" type="button" class="back-chip">← Geri</button>
+        </div>
+        <div class="section-heading">
+          <h2>Bilgisayara Karşı</h2>
+          <p>Lig, zorluk ve formatı seç</p>
+        </div>
+
+        <div class="field">
+          <label for="bot-league-select">Lig Seçimi</label>
+          <select id="bot-league-select">
+            <option value="all">🌍 Tüm Ligler</option>
+            <option value="super_lig">🇹🇷 Süper Lig</option>
+            <option value="premier_league">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League</option>
+            <option value="la_liga">🇪🇸 La Liga</option>
+            <option value="serie_a">🇮🇹 Serie A</option>
+            <option value="bundesliga">🇩🇪 Bundesliga</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Zorluk</label>
+          <div class="seg-row" id="bot-diff-group">
+            <button type="button" class="seg-btn" data-diff="easy">Kolay</button>
+            <button type="button" class="seg-btn active" data-diff="medium">Orta</button>
+            <button type="button" class="seg-btn" data-diff="hard">Zor</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Maç Formatı</label>
+          <div class="seg-row two" id="bot-format-group">
+            <button type="button" class="seg-btn active" data-format="classic">3 Puan</button>
+            <button type="button" class="seg-btn" data-format="sudden_death">Tek Can</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Takım Modu</label>
+          <div class="seg-row two" id="bot-mode-group">
+            <button type="button" class="seg-btn active" data-random="false">Takım Yaz</button>
+            <button type="button" class="seg-btn" data-random="true">Rastgele Eşleş</button>
+          </div>
+        </div>
+
+        <button id="start-bot-confirm-btn" class="btn-primary">Maçı Başlat</button>
+      </div>
+    </section>
+
+    <!-- 3. MAÇ EKRANI -->
+    <section id="game-screen" class="screen centered">
+      <div class="app-card">
+        <div class="match-topbar">
+          <button id="leave-game-btn" type="button" class="back-chip">← Çık</button>
+          <div class="room-tag" id="room-pill-wrap">Lobi</div>
+          <button id="copy-link-btn" type="button" class="invite-chip">🔗 Davet Linki</button>
+        </div>
+
+        <div class="mode-pills">
+          <span class="mode-pill" id="active-league-badge">🌍 Tüm Ligler</span>
+          <span class="mode-pill" id="active-goal-badge">3 Puan</span>
+        </div>
+
+        <div class="scoreboard" id="scoreboard">
+          <div class="player-col"><span class="player-label">Bekleniyor...</span></div>
+        </div>
+
+        <div class="banner-msg" id="status-box">Rakip bekleniyor...</div>
+
+        <div id="team-phase" class="hidden">
+          <div class="field ac-wrap">
+            <label for="team-input">Futbol Takımı</label>
+            <input id="team-input" type="text" placeholder="Takım adını yaz ve seç..." autocomplete="off" />
+            <div id="team-ac-list" class="ac-list hidden"></div>
+          </div>
+          <button id="team-btn" class="btn-primary">Takımı Gönder</button>
+        </div>
+
+        <div id="guess-phase" class="hidden">
+          <div class="fixture-bar">
+            <span class="club-pill" id="team-a-chip"></span>
+            <span class="fixture-vs">VS</span>
+            <span class="club-pill" id="team-b-chip"></span>
+          </div>
+
+          <div class="clock-box">
+            <div class="clock-num" id="timer">30</div>
+            <div class="clock-track">
+              <div class="clock-fill" id="timer-bar"></div>
+            </div>
+          </div>
+
+          <div class="field ac-wrap">
+            <input id="guess-input" type="text" placeholder="Ortak futbolcuyu yaz ve seç..." autocomplete="off" />
+            <div id="guess-ac-list" class="ac-list hidden"></div>
+          </div>
+          <button id="guess-btn" class="btn-primary">Tahmin Et</button>
+
+          <div class="sub-actions">
+            <button id="pass-btn" type="button" class="btn-sub">⏭️ Pas Geç</button>
+            <button id="hint-btn" type="button" class="btn-sub hidden">💡 İpucu (1)</button>
+          </div>
+
+          <div id="hint-box" class="hint-text"></div>
+          <div id="guess-feedback" class="err-text"></div>
+        </div>
+
+        <div id="gameover-phase" class="end-box hidden">
+          <div class="end-medal" id="gameover-icon">🏆</div>
+          <h3 class="end-title" id="winner-title">Maç Bitti</h3>
+          <p class="end-sub" id="winner-sub"></p>
+          <button id="rematch-btn" class="btn-primary">🔄 Tekrar Oyna</button>
+          <div id="rematch-info" class="rematch-note"></div>
+        </div>
+
+        <div class="emoji-strip">
+          <button type="button" class="emoji-chip" data-emoji="😂">😂</button>
+          <button type="button" class="emoji-chip" data-emoji="🔥">🔥</button>
+          <button type="button" class="emoji-chip" data-emoji="🤫">🤫</button>
+          <button type="button" class="emoji-chip" data-emoji="👏">👏</button>
+          <button type="button" class="emoji-chip" data-emoji="😱">😱</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- KURALLAR MODAL -->
+  <div id="how-to-modal" class="modal-bg hidden">
+    <div class="modal-panel">
       <h3>Nasıl Oynanır?</h3>
-      <div class="rule-item"><span class="rule-num">1</span><span><strong>Lobi Oluştur</strong> ile parolalı/parolasız oda kurabilir, davet linkini paylaşarak arkadaşını parola sormadan içeri alabilirsin.</span></div>
-      <div class="rule-item"><span class="rule-num">2</span><span><strong>Lobi Katıl</strong> ekranında açık odaları 🔒 / 🔓 simgeleriyle görüp katılabilirsin.</span></div>
-      <div class="rule-item"><span class="rule-num">3</span><span>Seçili ligdeki iki kulüpte de oynamış ortak futbolcuyu 30 saniyede ilk bulan puanı alır.</span></div>
+      <div class="step-row"><span class="step-badge">1</span><span><strong>Lobi Oluştur</strong> ile parolalı veya parolasız oda kurabilir, davet linkini paylaşarak arkadaşını parola sormadan içeri alabilirsin.</span></div>
+      <div class="step-row"><span class="step-badge">2</span><span><strong>Lobi Katıl</strong> ekranında açık odaları 🔒 / 🔓 simgeleriyle görüp katılabilirsin.</span></div>
+      <div class="step-row"><span class="step-badge">3</span><span>Her iki kulüpte de oynamış ortak futbolcuyu 30 saniyede ilk bulan puanı alır.</span></div>
       <button id="close-modal-btn" class="btn-primary" style="margin-top: 8px;">Anladım</button>
     </div>
   </div>
@@ -1206,7 +1203,6 @@
       saveStats(s);
     }
 
-    // EKRANLAR
     const homeScreen = document.getElementById('home-screen');
     const onlineChoiceScreen = document.getElementById('online-choice-screen');
     const createLobbyScreen = document.getElementById('create-lobby-screen');
@@ -1215,20 +1211,22 @@
     const gameScreen = document.getElementById('game-screen');
     const howToModal = document.getElementById('how-to-modal');
 
+    const allScreens = [homeScreen, onlineChoiceScreen, createLobbyScreen, joinLobbyScreen, botSetupScreen, gameScreen];
+
     function showOnlyScreen(target) {
-      [homeScreen, onlineChoiceScreen, createLobbyScreen, joinLobbyScreen, botSetupScreen, gameScreen]
-        .forEach(s => s.classList.add('hidden'));
+      allScreens.forEach(s => s.classList.add('hidden'));
       target.classList.remove('hidden');
     }
 
-    // LOBİ OLUŞTURMA ELEMANLARI
+    // Başlangıçta sadece ana ekran açık kalsın
+    showOnlyScreen(homeScreen);
+
     const createUsername = document.getElementById('create-username');
     const createRoomName = document.getElementById('create-room-name');
     const createPassword = document.getElementById('create-password');
     const createLeagueSelect = document.getElementById('create-league-select');
     const createLobbyError = document.getElementById('create-lobby-error');
 
-    // LOBİ KATILMA ELEMANLARI
     const joinUsername = document.getElementById('join-username');
     const publicLobbiesList = document.getElementById('public-lobbies-list');
     const joinRoomCode = document.getElementById('join-room-code');
@@ -1236,10 +1234,8 @@
     const joinPassword = document.getElementById('join-password');
     const joinLobbyError = document.getElementById('join-lobby-error');
 
-    // BOT ELEMANLARI
     const botLeagueSelect = document.getElementById('bot-league-select');
 
-    // OYUN ELEMANLARI
     const scoreboard = document.getElementById('scoreboard');
     const statusBox = document.getElementById('status-box');
     const teamPhase = document.getElementById('team-phase');
@@ -1314,8 +1310,8 @@
 
       if (!latestLobbies.length) {
         publicLobbiesList.innerHTML = `
-          <div class="empty-lobbies">
-            Şu an bekleyen açık lobi yok.<br/>İstersen <strong>Lobi Oluştur</strong> ile yeni oda açabilirsin.
+          <div class="empty-state">
+            Açık lobi bulunamadı.<br/><strong>Lobi Oluştur</strong> ile hemen yeni oda açabilirsin.
           </div>
         `;
         return;
@@ -1324,21 +1320,19 @@
       publicLobbiesList.innerHTML = latestLobbies.map(l => {
         const isSel = l.roomId === selectedCode;
         return `
-          <div class="lobby-item ${isSel ? 'selected' : ''}" data-room-id="${escapeHtml(l.roomId)}">
-            <div class="lobby-info">
-              <div class="lobby-title-row">
-                <span>${escapeHtml(l.roomName)}</span>
-              </div>
-              <div class="lobby-sub">Kurucu: ${escapeHtml(l.hostName)} • ${escapeHtml(l.leagueLabel)} • ${escapeHtml(l.goalText)}</div>
+          <div class="lobby-card ${isSel ? 'selected' : ''}" data-room-id="${escapeHtml(l.roomId)}">
+            <div>
+              <div class="lobby-title">${escapeHtml(l.roomName)}</div>
+              <div class="lobby-meta">${escapeHtml(l.hostName)} • ${escapeHtml(l.leagueLabel)} • ${escapeHtml(l.goalText)}</div>
             </div>
-            <span class="lock-badge ${l.hasPassword ? 'locked' : 'open'}">
+            <span class="lock-pill ${l.hasPassword ? 'locked' : 'open'}">
               ${l.hasPassword ? '🔒 Parolalı' : '🔓 Parolasız'}
             </span>
           </div>
         `;
       }).join('');
 
-      publicLobbiesList.querySelectorAll('.lobby-item').forEach(el => {
+      publicLobbiesList.querySelectorAll('.lobby-card').forEach(el => {
         el.addEventListener('click', () => {
           const rid = el.dataset.roomId;
           joinRoomCode.value = rid;
@@ -1357,7 +1351,6 @@
 
     socket.on('lobbies_updated', renderPublicLobbies);
 
-    // DAVET LİNKİ (?lobi=KOD&davet=TOKEN)
     const urlParams = new URLSearchParams(window.location.search);
     const invRoom = (urlParams.get('lobi') || '').trim().toUpperCase();
     const invToken = (urlParams.get('davet') || '').trim();
@@ -1369,7 +1362,6 @@
       setTimeout(() => joinUsername.focus(), 150);
     }
 
-    // SEÇENEK GRUPLARI
     document.querySelectorAll('#create-mode-group .seg-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('#create-mode-group .seg-btn').forEach(b => b.classList.remove('active'));
@@ -1410,7 +1402,15 @@
       });
     });
 
-    // NAVİGASYON
+    function openJoinScreen() {
+      joinLobbyError.textContent = '';
+      fetch('/api/lobbies').then(r => r.json()).then(renderPublicLobbies).catch(() => {});
+      showOnlyScreen(joinLobbyScreen);
+      setTimeout(() => joinUsername.focus(), 100);
+    }
+
+    document.getElementById('dock-home').addEventListener('click', () => showOnlyScreen(homeScreen));
+    document.getElementById('dock-lobbies').addEventListener('click', openJoinScreen);
     document.getElementById('go-online-menu-btn').addEventListener('click', () => showOnlyScreen(onlineChoiceScreen));
     document.getElementById('back-from-choice-btn').addEventListener('click', () => showOnlyScreen(homeScreen));
 
@@ -1420,13 +1420,7 @@
       setTimeout(() => createUsername.focus(), 100);
     });
 
-    document.getElementById('open-join-lobby-btn').addEventListener('click', () => {
-      joinLobbyError.textContent = '';
-      fetch('/api/lobbies').then(r => r.json()).then(renderPublicLobbies).catch(() => {});
-      showOnlyScreen(joinLobbyScreen);
-      setTimeout(() => joinUsername.focus(), 100);
-    });
-
+    document.getElementById('open-join-lobby-btn').addEventListener('click', openJoinScreen);
     document.getElementById('back-to-choice-from-create-btn').addEventListener('click', () => showOnlyScreen(onlineChoiceScreen));
     document.getElementById('back-to-choice-from-join-btn').addEventListener('click', () => showOnlyScreen(onlineChoiceScreen));
 
@@ -1457,7 +1451,6 @@
     document.getElementById('close-modal-btn').addEventListener('click', () => howToModal.classList.add('hidden'));
     howToModal.addEventListener('click', (e) => { if (e.target === howToModal) howToModal.classList.add('hidden'); });
 
-    // LOBİ OLUŞTUR GÖNDER
     document.getElementById('create-lobby-submit-btn').addEventListener('click', () => {
       const uname = createUsername.value.trim();
       const rname = createRoomName.value.trim();
@@ -1482,7 +1475,6 @@
       });
     });
 
-    // LOBİ KATIL GÖNDER
     joinRoomCode.addEventListener('input', () => {
       renderPublicLobbies(latestLobbies);
       refreshPasswordVisibility(joinRoomCode.value);
@@ -1527,7 +1519,7 @@
       socket.emit('request_hint');
     });
 
-    document.querySelectorAll('.emoji-btn').forEach(btn => {
+    document.querySelectorAll('.emoji-chip').forEach(btn => {
       btn.addEventListener('click', () => socket.emit('send_emoji', { emoji: btn.dataset.emoji }));
     });
 
@@ -1553,7 +1545,7 @@
       }
 
       function updateActive() {
-        const items = listEl.querySelectorAll('.ac-item');
+        const items = listEl.querySelectorAll('.ac-option');
         items.forEach((el, i) => el.classList.toggle('active', i === activeIndex));
         if (activeIndex >= 0 && items[activeIndex]) items[activeIndex].scrollIntoView({ block: 'nearest' });
       }
@@ -1564,12 +1556,10 @@
         if (!items.length) { close(); return; }
 
         listEl.innerHTML = items.map((item, idx) => `
-          <div class="ac-item" data-index="${idx}">
-            <div class="ac-name">${escapeHtml(item.name)}</div>
-          </div>
+          <div class="ac-option" data-index="${idx}">${escapeHtml(item.name)}</div>
         `).join('');
 
-        listEl.querySelectorAll('.ac-item').forEach(el => {
+        listEl.querySelectorAll('.ac-option').forEach(el => {
           el.addEventListener('mousedown', (e) => {
             e.preventDefault();
             const item = results[Number(el.dataset.index)];
@@ -1661,13 +1651,12 @@
       onManualEnter: () => submitPlayerGuess(guessInput.value)
     });
 
-    // DAVET LİNKİ KOPYALAMA (Parolalı lobide bile doğrudan giriş sağlar)
     copyLinkBtn.addEventListener('click', () => {
       if (!currentRoomId) return;
       const tokenParam = currentInviteToken ? `&davet=${encodeURIComponent(currentInviteToken)}` : '';
       const inviteUrl = `${window.location.origin}/?lobi=${encodeURIComponent(currentRoomId)}${tokenParam}`;
       navigator.clipboard.writeText(inviteUrl).then(() => {
-        copyLinkBtn.textContent = '✅ Link Kopyalandı';
+        copyLinkBtn.textContent = '✅ Kopyalandı';
         setTimeout(() => { copyLinkBtn.textContent = '🔗 Davet Linki'; }, 2000);
       });
     });
@@ -1676,25 +1665,25 @@
       if (players.length === 1) {
         const p = players[0];
         scoreboard.innerHTML = `
-          <div class="player-box">
-            <span class="player-name ${p.id === myPlayerId ? 'me' : ''}">${escapeHtml(p.name)}</span>
-            <span class="player-score">${p.score}</span>
+          <div class="player-col">
+            <span class="player-label ${p.id === myPlayerId ? 'me' : ''}">${escapeHtml(p.name)}</span>
+            <span class="score-val">${p.score}</span>
           </div>
-          <span class="vs-badge">VS</span>
-          <div class="player-box">
-            <span class="player-name" style="color:#64748b;">Rakip bekleniyor...</span>
-            <span class="player-score" style="color:#475569;">-</span>
+          <span class="vs-tag">VS</span>
+          <div class="player-col">
+            <span class="player-label" style="color:#64748b;">Rakip bekleniyor...</span>
+            <span class="score-val" style="color:#475569;">-</span>
           </div>
         `;
         return;
       }
 
       scoreboard.innerHTML = players.map(p => `
-        <div class="player-box">
-          <span class="player-name ${p.id === myPlayerId ? 'me' : ''}">${escapeHtml(p.name)}${p.id === myPlayerId && !isBotMode ? ' (Sen)' : ''}</span>
-          <span class="player-score">${p.score}</span>
+        <div class="player-col">
+          <span class="player-label ${p.id === myPlayerId ? 'me' : ''}">${escapeHtml(p.name)}${p.id === myPlayerId && !isBotMode ? ' (Sen)' : ''}</span>
+          <span class="score-val">${p.score}</span>
         </div>
-      `).join('<span class="vs-badge">VS</span>');
+      `).join('<span class="vs-tag">VS</span>');
     }
 
     function updateTimerUI(timeLeft) {
