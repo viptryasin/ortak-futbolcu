@@ -28,35 +28,186 @@ function normalize(text) {
     .replace(/\s+/g, ' ');
 }
 
-const TEAM_ALIASES = {
-  'galatasaray': { id: 'Q495299', label: 'Galatasaray' },
-  'gs': { id: 'Q495299', label: 'Galatasaray' },
-  'fenerbahce': { id: 'Q6601875', label: 'Fenerbahçe' },
-  'fb': { id: 'Q6601875', label: 'Fenerbahçe' },
-  'besiktas': { id: 'Q172567', label: 'Beşiktaş' },
-  'bjk': { id: 'Q172567', label: 'Beşiktaş' },
-  'trabzonspor': { id: 'Q192641', label: 'Trabzonspor' },
-  'ts': { id: 'Q192641', label: 'Trabzonspor' },
-  'antalyaspor': { id: 'Q43710', label: 'Antalyaspor' },
-  'basaksehir': { id: 'Q857938', label: 'Başakşehir' },
-  'barcelona': { id: 'Q7156', label: 'Barcelona' },
-  'barca': { id: 'Q7156', label: 'Barcelona' },
-  'real madrid': { id: 'Q8682', label: 'Real Madrid' },
-  'psg': { id: 'Q483020', label: 'PSG' },
-  'inter': { id: 'Q631', label: 'Inter' },
-  'milan': { id: 'Q1543', label: 'Milan' },
-  'juventus': { id: 'Q1422', label: 'Juventus' },
-  'manchester united': { id: 'Q18656', label: 'Manchester United' },
-  'manchester city': { id: 'Q50602', label: 'Manchester City' },
-  'chelsea': { id: 'Q9616', label: 'Chelsea' },
-  'arsenal': { id: 'Q9617', label: 'Arsenal' },
-  'liverpool': { id: 'Q1130849', label: 'Liverpool' },
-  'bayern munih': { id: 'Q15789', label: 'Bayern Münih' },
-  'bayern munich': { id: 'Q15789', label: 'Bayern Münih' }
-};
+// Anında eşleşme ve hızlı otomatik tamamlama için popüler kulüpler
+const POPULAR_TEAMS = [
+  { id: 'Q495299', label: 'Galatasaray', aliases: ['gs', 'galatasaray'] },
+  { id: 'Q6601875', label: 'Fenerbahçe', aliases: ['fb', 'fenerbahce'] },
+  { id: 'Q172567', label: 'Beşiktaş', aliases: ['bjk', 'besiktas'] },
+  { id: 'Q192641', label: 'Trabzonspor', aliases: ['ts', 'trabzonspor'] },
+  { id: 'Q43710', label: 'Antalyaspor', aliases: ['antalyaspor'] },
+  { id: 'Q857938', label: 'Başakşehir', aliases: ['basaksehir', 'istanbul basaksehir'] },
+  { id: 'Q372599', label: 'Sivasspor', aliases: ['sivasspor'] },
+  { id: 'Q513237', label: 'Konyaspor', aliases: ['konyaspor'] },
+  { id: 'Q216880', label: 'Göztepe', aliases: ['goztepe'] },
+  { id: 'Q329596', label: 'Kasımpaşa', aliases: ['kasimpasa'] },
+  { id: 'Q504964', label: 'Kayserispor', aliases: ['kayserispor'] },
+  { id: 'Q512872', label: 'Alanyaspor', aliases: ['alanyaspor'] },
+  { id: 'Q370506', label: 'Samsunspor', aliases: ['samsunspor'] },
+  { id: 'Q430107', label: 'Adana Demirspor', aliases: ['adana demirspor', 'ads'] },
+  { id: 'Q7156', label: 'Barcelona', aliases: ['barcelona', 'barca', 'fc barcelona'] },
+  { id: 'Q8682', label: 'Real Madrid', aliases: ['real madrid'] },
+  { id: 'Q8701', label: 'Atlético Madrid', aliases: ['atletico madrid'] },
+  { id: 'Q483020', label: 'Paris Saint-Germain', aliases: ['psg', 'paris saint germain'] },
+  { id: 'Q631', label: 'Inter', aliases: ['inter', 'inter milan'] },
+  { id: 'Q1543', label: 'Milan', aliases: ['milan', 'ac milan'] },
+  { id: 'Q1422', label: 'Juventus', aliases: ['juventus', 'juve'] },
+  { id: 'Q2739', label: 'Roma', aliases: ['roma', 'as roma'] },
+  { id: 'Q2641', label: 'Napoli', aliases: ['napoli'] },
+  { id: 'Q18656', label: 'Manchester United', aliases: ['manchester united', 'man utd'] },
+  { id: 'Q50602', label: 'Manchester City', aliases: ['manchester city', 'man city'] },
+  { id: 'Q9616', label: 'Chelsea', aliases: ['chelsea'] },
+  { id: 'Q9617', label: 'Arsenal', aliases: ['arsenal'] },
+  { id: 'Q1130849', label: 'Liverpool', aliases: ['liverpool'] },
+  { id: 'Q18741', label: 'Tottenham Hotspur', aliases: ['tottenham', 'spurs'] },
+  { id: 'Q15789', label: 'Bayern Münih', aliases: ['bayern munih', 'bayern munich', 'bayern'] },
+  { id: 'Q41420', label: 'Borussia Dortmund', aliases: ['borussia dortmund', 'dortmund', 'bvb'] },
+  { id: 'Q81888', label: 'Ajax', aliases: ['ajax'] },
+  { id: 'Q128446', label: 'Porto', aliases: ['porto', 'fc porto'] },
+  { id: 'Q131499', label: 'Benfica', aliases: ['benfica'] }
+];
+
+const TEAM_ALIASES = {};
+for (const t of POPULAR_TEAMS) {
+  for (const alias of t.aliases) {
+    TEAM_ALIASES[alias] = { id: t.id, label: t.label };
+  }
+}
 
 const teamCache = new Map();
 const commonCache = new Map();
+const teamSearchCache = new Map();
+const playerSearchCache = new Map();
+
+// 1) TAKIM OTOMATİK TAMAMLAMA API
+app.get('/api/search-teams', async (req, res) => {
+  const q = (req.query.q || '').trim();
+  if (q.length < 2) return res.json([]);
+
+  const normQ = normalize(q);
+  if (teamSearchCache.has(normQ)) {
+    return res.json(teamSearchCache.get(normQ));
+  }
+
+  // Önce popüler takımlardan eşleşenleri al
+  const results = [];
+  const seenIds = new Set();
+
+  for (const t of POPULAR_TEAMS) {
+    const match =
+      normalize(t.label).includes(normQ) ||
+      t.aliases.some(a => a.includes(normQ));
+    if (match) {
+      results.push({ id: t.id, name: t.label, desc: 'Futbol kulübü' });
+      seenIds.add(t.id);
+      if (results.length >= 6) break;
+    }
+  }
+
+  // Yeterli sonuç yoksa Wikidata'dan tamamla
+  if (results.length < 5) {
+    try {
+      const searchUrl = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(q)}&language=tr&uselang=tr&format=json&limit=10`;
+      const sRes = await fetch(searchUrl, { headers: { 'User-Agent': USER_AGENT } });
+      const sData = await sRes.json();
+
+      const ids = (sData.search || []).map(item => item.id).filter(id => !seenIds.has(id));
+      if (ids.length > 0) {
+        const entUrl = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${ids.join('|')}&props=labels|descriptions|claims&languages=tr|en&format=json`;
+        const eRes = await fetch(entUrl, { headers: { 'User-Agent': USER_AGENT } });
+        const eData = await eRes.json();
+        const entities = eData.entities || {};
+
+        const clubTypes = new Set(['Q476028', 'Q15944511', 'Q103229495', 'Q1478437', 'Q847017']);
+
+        for (const id of ids) {
+          const entity = entities[id];
+          if (!entity || !entity.claims) continue;
+
+          const p31Ids = (entity.claims.P31 || [])
+            .map(c => c.mainsnak?.datavalue?.value?.id)
+            .filter(Boolean);
+
+          const desc = entity.descriptions?.tr?.value || entity.descriptions?.en?.value || '';
+          const isClub =
+            p31Ids.some(cid => clubTypes.has(cid)) ||
+            /futbol kulübü|football club|soccer club/i.test(desc);
+
+          if (!isClub) continue;
+
+          const name = entity.labels?.tr?.value || entity.labels?.en?.value;
+          if (!name) continue;
+
+          results.push({ id, name, desc: desc || 'Futbol kulübü' });
+          seenIds.add(id);
+          if (results.length >= 6) break;
+        }
+      }
+    } catch (err) {
+      console.error('Takım arama hatası:', err);
+    }
+  }
+
+  if (teamSearchCache.size > 300) teamSearchCache.clear();
+  teamSearchCache.set(normQ, results);
+  res.json(results);
+});
+
+// 2) FUTBOLCU OTOMATİK TAMAMLAMA API
+app.get('/api/search-players', async (req, res) => {
+  const q = (req.query.q || '').trim();
+  if (q.length < 2) return res.json([]);
+
+  const normQ = normalize(q);
+  if (playerSearchCache.has(normQ)) {
+    return res.json(playerSearchCache.get(normQ));
+  }
+
+  try {
+    const searchUrl = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(q)}&language=tr&uselang=tr&format=json&limit=12`;
+    const sRes = await fetch(searchUrl, { headers: { 'User-Agent': USER_AGENT } });
+    const sData = await sRes.json();
+
+    const ids = (sData.search || []).map(item => item.id);
+    if (ids.length === 0) return res.json([]);
+
+    const entUrl = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${ids.join('|')}&props=labels|descriptions|claims&languages=tr|en&format=json`;
+    const eRes = await fetch(entUrl, { headers: { 'User-Agent': USER_AGENT } });
+    const eData = await eRes.json();
+    const entities = eData.entities || {};
+
+    const results = [];
+    for (const id of ids) {
+      const entity = entities[id];
+      if (!entity || !entity.claims) continue;
+
+      const isHuman = (entity.claims.P31 || []).some(
+        c => c.mainsnak?.datavalue?.value?.id === 'Q5'
+      );
+      const isFootballer = (entity.claims.P106 || []).some(
+        c => c.mainsnak?.datavalue?.value?.id === 'Q937857'
+      );
+
+      if (!isHuman || !isFootballer) continue;
+
+      const name = entity.labels?.tr?.value || entity.labels?.en?.value;
+      if (!name) continue;
+
+      const desc = entity.descriptions?.tr?.value || entity.descriptions?.en?.value || '';
+      const dobRaw = entity.claims.P569?.[0]?.mainsnak?.datavalue?.value?.time;
+      const birthYear = dobRaw && dobRaw.length >= 5 ? dobRaw.slice(1, 5) : null;
+
+      results.push({ id, name, desc, birthYear });
+      if (results.length >= 6) break;
+    }
+
+    if (playerSearchCache.size > 300) playerSearchCache.clear();
+    playerSearchCache.set(normQ, results);
+    res.json(results);
+  } catch (err) {
+    console.error('Futbolcu arama hatası:', err);
+    res.json([]);
+  }
+});
 
 async function resolveTeam(teamName) {
   const norm = normalize(teamName);
@@ -124,9 +275,11 @@ async function findCommonPlayers(teamAObj, teamBObj) {
   const data = await res.json();
 
   const players = (data.results?.bindings || [])
-    .map(b => b.playerLabel?.value)
-    .filter(name => name && !/^Q\d+$/.test(name))
-    .map(name => ({ name }));
+    .map(b => ({
+      id: b.player?.value?.split('/').pop(),
+      name: b.playerLabel?.value
+    }))
+    .filter(p => p.id && p.name && !/^Q\d+$/.test(p.name));
 
   commonCache.set(cacheKey, players);
   return players;
@@ -199,31 +352,34 @@ io.on('connection', (socket) => {
     }
   });
 
-  socket.on('submit_team', async ({ teamName }) => {
+  socket.on('submit_team', async ({ teamName, teamId }) => {
     const room = rooms[socket.roomId];
     if (!room || room.phase !== 'TEAM_SELECT') return;
     if (!teamName || !teamName.trim()) return;
 
-    room.teamSubmissions[socket.id] = teamName.trim();
+    room.teamSubmissions[socket.id] = {
+      name: teamName.trim(),
+      id: teamId || null
+    };
     socket.emit('team_accepted', { teamName: teamName.trim() });
 
     if (Object.keys(room.teamSubmissions).length === 2) {
       room.phase = 'CHECKING';
-      const [rawTeamA, rawTeamB] = Object.values(room.teamSubmissions);
+      const [subA, subB] = Object.values(room.teamSubmissions);
 
-      if (normalize(rawTeamA) === normalize(rawTeamB)) {
-        resetToTeamSelection(room.id, `İkiniz de aynı takımı (${rawTeamA}) seçtiniz! Farklı takımlar girin.`);
+      if (normalize(subA.name) === normalize(subB.name)) {
+        resetToTeamSelection(room.id, `İkiniz de aynı takımı (${subA.name}) seçtiniz! Farklı takımlar girin.`);
         return;
       }
 
       try {
         const [teamAObj, teamBObj] = await Promise.all([
-          resolveTeam(rawTeamA),
-          resolveTeam(rawTeamB)
+          subA.id ? Promise.resolve({ id: subA.id, label: subA.name }) : resolveTeam(subA.name),
+          subB.id ? Promise.resolve({ id: subB.id, label: subB.name }) : resolveTeam(subB.name)
         ]);
 
         if (!teamAObj || !teamBObj) {
-          const notFound = !teamAObj ? rawTeamA : rawTeamB;
+          const notFound = !teamAObj ? subA.name : subB.name;
           resetToTeamSelection(room.id, `"${notFound}" adında bir futbol kulübü bulunamadı! Yeni takımlar girin.`);
           return;
         }
@@ -275,13 +431,18 @@ io.on('connection', (socket) => {
     }
   });
 
-  socket.on('submit_guess', ({ playerName }) => {
+  socket.on('submit_guess', ({ playerName, playerId }) => {
     const room = rooms[socket.roomId];
     if (!room || room.phase !== 'GUESSING') return;
     if (!playerName || !playerName.trim()) return;
 
-    const normGuess = normalize(playerName);
-    const matched = room.commonPlayers.find(p => normalize(p.name) === normGuess);
+    let matched = null;
+    if (playerId) {
+      matched = room.commonPlayers.find(p => p.id === playerId);
+    } else {
+      const normGuess = normalize(playerName);
+      matched = room.commonPlayers.find(p => normalize(p.name) === normGuess);
+    }
 
     if (matched) {
       const winner = room.players.find(p => p.id === socket.id);
