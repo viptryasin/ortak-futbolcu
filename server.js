@@ -1051,7 +1051,7 @@ function startPreCountdownThenGuessing(room, teamAObj, teamBObj, common, bannerM
   room.commonPlayers = common;
   room.passVotes = new Set();
 
-  let prepLeft = 3;
+  let prepLeft = 5;
 
   io.to(room.id).emit('teams_locked_countdown', {
     playStyle: 'common',
