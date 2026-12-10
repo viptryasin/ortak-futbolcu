@@ -8,9 +8,11 @@ const io = new Server(server);
 
 app.use(express.static('public'));
 
-// Metinleri karşılaştırma için standartlaştır (Türkçe karakter + küçük harf)
+const USER_AGENT = 'OrtakFutbolcuOyunu/1.0 (https://onrender.com)';
+
+// Metinleri karşılaştırma için standartlaştır (Türkçe karakter, aksan ve noktalama temizliği)
 function normalize(text) {
-  return text
+  return (text || '')
     .replace(/İ/g, 'i')
     .replace(/I/g, 'i')
     .toLowerCase()
@@ -23,46 +25,118 @@ function normalize(text) {
     .replace(/ç/g, 'c')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
+    .replace(/['’`\-.,]/g, '')
     .replace(/\s+/g, ' ');
 }
 
-// Örnek Futbolcu - Takım Veritabanı (İstediğin kadar genişletebilirsin)
-const PLAYERS_DB = [
-  { name: "Burak Yılmaz", teams: ["Beşiktaş", "Fenerbahçe", "Galatasaray", "Trabzonspor", "Lille"] },
-  { name: "Caner Erkin", teams: ["Fenerbahçe", "Beşiktaş", "Galatasaray", "Inter", "CSKA Moskova"] },
-  { name: "Sergen Yalçın", teams: ["Beşiktaş", "Fenerbahçe", "Galatasaray", "Trabzonspor"] },
-  { name: "Arda Turan", teams: ["Galatasaray", "Atletico Madrid", "Barcelona", "Başakşehir"] },
-  { name: "Mesut Özil", teams: ["Real Madrid", "Arsenal", "Fenerbahçe", "Başakşehir", "Schalke 04"] },
-  { name: "Zlatan Ibrahimovic", teams: ["Ajax", "Juventus", "Inter", "Barcelona", "Milan", "PSG", "Manchester United"] },
-  { name: "Cristiano Ronaldo", teams: ["Sporting", "Manchester United", "Real Madrid", "Juventus", "Al Nassr"] },
-  { name: "Lionel Messi", teams: ["Barcelona", "PSG", "Inter Miami"] },
-  { name: "Neymar", teams: ["Santos", "Barcelona", "PSG", "Al Hilal"] },
-  { name: "Angel Di Maria", teams: ["Benfica", "Real Madrid", "Manchester United", "PSG", "Juventus"] },
-  { name: "Mauro Icardi", teams: ["Sampdoria", "Inter", "PSG", "Galatasaray"] },
-  { name: "Edin Dzeko", teams: ["Wolfsburg", "Manchester City", "Roma", "Inter", "Fenerbahçe"] },
-  { name: "Michy Batshuayi", teams: ["Chelsea", "Beşiktaş", "Fenerbahçe", "Galatasaray", "Borussia Dortmund"] },
-  { name: "Gheorghe Hagi", teams: ["Real Madrid", "Barcelona", "Galatasaray"] },
-  { name: "Wesley Sneijder", teams: ["Ajax", "Real Madrid", "Inter", "Galatasaray"] },
-  { name: "Didier Drogba", teams: ["Marsilya", "Chelsea", "Galatasaray"] },
-  { name: "Pepe", teams: ["Porto", "Real Madrid", "Beşiktaş"] },
-  { name: "Ricardo Quaresma", teams: ["Sporting", "Barcelona", "Porto", "Inter", "Chelsea", "Beşiktaş"] },
-  { name: "Robert Lewandowski", teams: ["Borussia Dortmund", "Bayern Münih", "Barcelona"] },
-  { name: "Hakan Çalhanoğlu", teams: ["Hamburg", "Bayer Leverkusen", "Milan", "Inter"] },
-  { name: "İlkay Gündoğan", teams: ["Borussia Dortmund", "Manchester City", "Barcelona"] },
-  { name: "Kylian Mbappe", teams: ["Monaco", "PSG", "Real Madrid"] },
-  { name: "Luis Figo", teams: ["Sporting", "Barcelona", "Real Madrid", "Inter"] },
-  { name: "Ronaldo Nazario", teams: ["PSV", "Barcelona", "Inter", "Real Madrid", "Milan"] }
-];
+// Hızlı eşleşme için popüler takımlar ve kısaltmalar (Wikidata QID)
+const TEAM_ALIASES = {
+  'galatasaray': { id: 'Q495299', label: 'Galatasaray' },
+  'gs': { id: 'Q495299', label: 'Galatasaray' },
+  'fenerbahce': { id: 'Q6601875', label: 'Fenerbahçe' },
+  'fb': { id: 'Q6601875', label: 'Fenerbahçe' },
+  'besiktas': { id: 'Q172567', label: 'Beşiktaş' },
+  'bjk': { id: 'Q172567', label: 'Beşiktaş' },
+  'trabzonspor': { id: 'Q192641', label: 'Trabzonspor' },
+  'ts': { id: 'Q192641', label: 'Trabzonspor' },
+  'antalyaspor': { id: 'Q43710', label: 'Antalyaspor' },
+  'basaksehir': { id: 'Q857938', label: 'Başakşehir' },
+  'barcelona': { id: 'Q7156', label: 'Barcelona' },
+  'barca': { id: 'Q7156', label: 'Barcelona' },
+  'real madrid': { id: 'Q8682', label: 'Real Madrid' },
+  'psg': { id: 'Q483020', label: 'PSG' },
+  'inter': { id: 'Q631', label: 'Inter' },
+  'milan': { id: 'Q1543', label: 'Milan' },
+  'juventus': { id: 'Q1422', label: 'Juventus' },
+  'manchester united': { id: 'Q18656', label: 'Manchester United' },
+  'manchester city': { id: 'Q50602', label: 'Manchester City' },
+  'chelsea': { id: 'Q9616', label: 'Chelsea' },
+  'arsenal': { id: 'Q9617', label: 'Arsenal' },
+  'liverpool': { id: 'Q1130849', label: 'Liverpool' },
+  'bayern munih': { id: 'Q15789', label: 'Bayern Münih' },
+  'bayern munich': { id: 'Q15789', label: 'Bayern Münih' }
+};
 
-// İki takımda da oynamış futbolcuları bul
-function findCommonPlayers(teamA, teamB) {
-  const normA = normalize(teamA);
-  const normB = normalize(teamB);
+// Önbellek (Aynı takımlar tekrar sorulduğunda anında cevap vermek için)
+const teamCache = new Map();
+const commonCache = new Map();
 
-  return PLAYERS_DB.filter(player => {
-    const normTeams = player.teams.map(normalize);
-    return normTeams.includes(normA) && normTeams.includes(normB);
+// Takım adını Wikidata'dan futbol kulübü ID'sine çevir
+async function resolveTeam(teamName) {
+  const norm = normalize(teamName);
+  if (TEAM_ALIASES[norm]) return TEAM_ALIASES[norm];
+  if (teamCache.has(norm)) return teamCache.get(norm);
+
+  const searchUrl = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(teamName)}&language=tr&uselang=tr&format=json&limit=6`;
+  const res = await fetch(searchUrl, { headers: { 'User-Agent': USER_AGENT } });
+  const data = await res.json();
+
+  let candidates = (data.search || []).map(item => item.id);
+
+  // Türkçe aramada bulunamazsa İngilizce dene
+  if (candidates.length === 0) {
+    const enUrl = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(teamName)}&language=en&format=json&limit=6`;
+    const enRes = await fetch(enUrl, { headers: { 'User-Agent': USER_AGENT } });
+    const enData = await enRes.json();
+    candidates = (enData.search || []).map(item => item.id);
+  }
+
+  if (candidates.length === 0) return null;
+
+  // Adaylar arasından gerçekten futbol kulübü (Q476028) olanı seç
+  const values = candidates.map(id => `wd:${id}`).join(' ');
+  const sparql = `
+    SELECT ?club ?clubLabel WHERE {
+      VALUES ?club { ${values} }
+      ?club wdt:P31/wdt:P279* wd:Q476028 .
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "tr,en". }
+    }
+    LIMIT 1
+  `;
+
+  const sparqlUrl = `https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(sparql)}`;
+  const sRes = await fetch(sparqlUrl, {
+    headers: { 'User-Agent': USER_AGENT, 'Accept': 'application/sparql-results+json' }
   });
+  const sData = await sRes.json();
+  const binding = sData.results?.bindings?.[0];
+
+  if (!binding) return null;
+
+  const qid = binding.club.value.split('/').pop();
+  const result = { id: qid, label: binding.clubLabel?.value || teamName };
+  teamCache.set(norm, result);
+  return result;
+}
+
+// İki takımda da oynamış futbolcuları Wikidata'dan çek
+async function findCommonPlayers(teamAObj, teamBObj) {
+  const cacheKey = [teamAObj.id, teamBObj.id].sort().join('_');
+  if (commonCache.has(cacheKey)) return commonCache.get(cacheKey);
+
+  const sparql = `
+    SELECT DISTINCT ?player ?playerLabel WHERE {
+      ?player wdt:P106 wd:Q937857 .
+      ?player wdt:P54 wd:${teamAObj.id} .
+      ?player wdt:P54 wd:${teamBObj.id} .
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "tr,en,es,fr,de,it,pt". }
+    }
+    LIMIT 100
+  `;
+
+  const url = `https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(sparql)}`;
+  const res = await fetch(url, {
+    headers: { 'User-Agent': USER_AGENT, 'Accept': 'application/sparql-results+json' }
+  });
+  const data = await res.json();
+
+  const players = (data.results?.bindings || [])
+    .map(b => b.playerLabel?.value)
+    .filter(name => name && !/^Q\d+$/.test(name)) // İsmi olmayan ham ID'leri ele
+    .map(name => ({ name }));
+
+  commonCache.set(cacheKey, players);
+  return players;
 }
 
 // Aktif lobiler
@@ -92,7 +166,6 @@ function resetToTeamSelection(roomId, message) {
 }
 
 io.on('connection', (socket) => {
-  // Lobiye katıl veya oluştur
   socket.on('join_room', ({ roomId, username }) => {
     const cleanRoomId = (roomId || '').trim().toUpperCase();
     const cleanUser = (username || '').trim();
@@ -102,7 +175,7 @@ io.on('connection', (socket) => {
       rooms[cleanRoomId] = {
         id: cleanRoomId,
         players: [],
-        phase: 'WAITING', // WAITING | TEAM_SELECT | GUESSING
+        phase: 'WAITING',
         teamSubmissions: {},
         commonPlayers: [],
         timeLeft: 30,
@@ -129,14 +202,12 @@ io.on('connection', (socket) => {
     socket.emit('joined_success', { roomId: cleanRoomId, playerId: socket.id });
     io.to(cleanRoomId).emit('room_update', { players: room.players });
 
-    // 2 kişi tamamlandıysa oyunu başlat
     if (room.players.length === 2) {
       resetToTeamSelection(cleanRoomId, '2 oyuncu hazır! Herkes bir futbol takımı ismi girsin.');
     }
   });
 
-  // Takım ismi gönderme
-  socket.on('submit_team', ({ teamName }) => {
+  socket.on('submit_team', async ({ teamName }) => {
     const room = rooms[socket.roomId];
     if (!room || room.phase !== 'TEAM_SELECT') return;
     if (!teamName || !teamName.trim()) return;
@@ -144,56 +215,74 @@ io.on('connection', (socket) => {
     room.teamSubmissions[socket.id] = teamName.trim();
     socket.emit('team_accepted', { teamName: teamName.trim() });
 
-    // İki oyuncu da takımını girdiyse kontrol et
     if (Object.keys(room.teamSubmissions).length === 2) {
-      const teams = Object.values(room.teamSubmissions);
-      const [teamA, teamB] = teams;
+      room.phase = 'CHECKING'; // Çift tıklamayı engelle
+      const [rawTeamA, rawTeamB] = Object.values(room.teamSubmissions);
 
-      if (normalize(teamA) === normalize(teamB)) {
-        resetToTeamSelection(room.id, `İkiniz de aynı takımı (${teamA}) seçtiniz! Lütfen farklı takımlar girin.`);
+      if (normalize(rawTeamA) === normalize(rawTeamB)) {
+        resetToTeamSelection(room.id, `İkiniz de aynı takımı (${rawTeamA}) seçtiniz! Farklı takımlar girin.`);
         return;
       }
 
-      // Ortak futbolcuları önceden belirle
-      const common = findCommonPlayers(teamA, teamB);
+      try {
+        const [teamAObj, teamBObj] = await Promise.all([
+          resolveTeam(rawTeamA),
+          resolveTeam(rawTeamB)
+        ]);
 
-      if (common.length === 0) {
-        resetToTeamSelection(
-          room.id,
-          `${teamA} ve ${teamB} takımlarında ortak oynamış futbolcu bulunamadı! Yeni takım isimleri girin.`
-        );
-        return;
-      }
+        if (!teamAObj || !teamBObj) {
+          const notFound = !teamAObj ? rawTeamA : rawTeamB;
+          resetToTeamSelection(room.id, `"${notFound}" adında bir futbol kulübü bulunamadı! Yeni takımlar girin.`);
+          return;
+        }
 
-      // Ortak futbolcu var -> 30 saniyelik tahmin aşamasını başlat
-      room.phase = 'GUESSING';
-      room.commonPlayers = common;
-      room.timeLeft = 30;
+        if (teamAObj.id === teamBObj.id) {
+          resetToTeamSelection(room.id, `İkiniz de aynı takımı (${teamAObj.label}) seçtiniz! Farklı takımlar girin.`);
+          return;
+        }
 
-      io.to(room.id).emit('phase_guessing', {
-        teamA,
-        teamB,
-        commonCount: common.length,
-        timeLeft: room.timeLeft
-      });
+        const common = await findCommonPlayers(teamAObj, teamBObj);
 
-      clearRoomTimer(room);
-      room.timerInterval = setInterval(() => {
-        room.timeLeft -= 1;
-        io.to(room.id).emit('timer_tick', { timeLeft: room.timeLeft });
-
-        if (room.timeLeft <= 0) {
-          const missedNames = room.commonPlayers.map(p => p.name).join(', ');
+        if (common.length === 0) {
           resetToTeamSelection(
             room.id,
-            `Süre doldu! Kimse puan alamadı. (Ortak futbolcular: ${missedNames}) Yeni takımlar girin.`
+            `${teamAObj.label} ve ${teamBObj.label} takımlarında ortak oynamış futbolcu bulunamadı! Yeni takımlar girin.`
           );
+          return;
         }
-      }, 1000);
+
+        room.phase = 'GUESSING';
+        room.commonPlayers = common;
+        room.timeLeft = 30;
+
+        io.to(room.id).emit('phase_guessing', {
+          teamA: teamAObj.label,
+          teamB: teamBObj.label,
+          commonCount: common.length,
+          timeLeft: room.timeLeft
+        });
+
+        clearRoomTimer(room);
+        room.timerInterval = setInterval(() => {
+          room.timeLeft -= 1;
+          io.to(room.id).emit('timer_tick', { timeLeft: room.timeLeft });
+
+          if (room.timeLeft <= 0) {
+            const sampleNames = room.commonPlayers.slice(0, 8).map(p => p.name).join(', ');
+            const extra = room.commonPlayers.length > 8 ? ` (+${room.commonPlayers.length - 8} kişi daha)` : '';
+            resetToTeamSelection(
+              room.id,
+              `Süre doldu! Kimse puan alamadı. (Ortak futbolcular: ${sampleNames}${extra}) Yeni takımlar girin.`
+            );
+          }
+        }, 1000);
+      } catch (err) {
+        console.error('Wikidata hatası:', err);
+        resetToTeamSelection(room.id, 'Veritabanına bağlanırken geçici bir sorun oluştu. Lütfen takımları tekrar girin.');
+      }
     }
   });
 
-  // Futbolcu tahmini gönderme
   socket.on('submit_guess', ({ playerName }) => {
     const room = rooms[socket.roomId];
     if (!room || room.phase !== 'GUESSING') return;
@@ -203,21 +292,19 @@ io.on('connection', (socket) => {
     const matched = room.commonPlayers.find(p => normalize(p.name) === normGuess);
 
     if (matched) {
-      // İlk bulan kişiye puan ver
       const winner = room.players.find(p => p.id === socket.id);
       if (winner) winner.score += 1;
 
-      const allCommon = room.commonPlayers.map(p => p.name).join(', ');
+      const sampleNames = room.commonPlayers.slice(0, 6).map(p => p.name).join(', ');
       resetToTeamSelection(
         room.id,
-        `🎉 ${winner.name} doğru bildi: ${matched.name}! (+1 Puan) | Diğer olası cevaplar: ${allCommon}`
+        `🎉 ${winner.name} doğru bildi: ${matched.name}! (+1 Puan) | Örnek cevaplar: ${sampleNames}`
       );
     } else {
       socket.emit('wrong_guess', { guess: playerName.trim() });
     }
   });
 
-  // Oyuncu ayrıldığında
   socket.on('disconnect', () => {
     const roomId = socket.roomId;
     if (!roomId || !rooms[roomId]) return;
