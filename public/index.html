@@ -845,22 +845,44 @@
     const socket = io();
     function vibrate(pattern) { if (navigator.vibrate) { try { navigator.vibrate(pattern); } catch {} } }
 
-    // --- GELİŞMİŞ WEB AUDIO SES MOTORU (MÜZİK + TRİBÜN + GOL + EFEKTLER) ---
+   // --- GERÇEK MP3 / MP4 SES MOTORU (MENÜ + TRİBÜN + UZUN GOL) ---
     function loadAudioSettings() {
       try {
         const s = JSON.parse(localStorage.getItem('da_audio_v2'));
         if (s) return s;
       } catch {}
-      return { musicOn: true, musicVol: 0.45, crowdOn: true, crowdVol: 0.55, sfxOn: true, sfxVol: 0.8 };
+      return { musicOn: true, musicVol: 0.55, crowdOn: true, crowdVol: 0.45, sfxOn: true, sfxVol: 0.9 };
     }
 
     let audioCfg = loadAudioSettings();
     let audioCtx = null;
-    let musicInterval = null;
-    let musicStep = 0;
-    let crowdNode = null;
-    let crowdGainNode = null;
     let isInMatchScreen = false;
+    let audioUnlocked = false;
+    let goalDuckTimer = null;
+
+    // 1. Ana Menü Müziği (menu.mp3 yoksa otomatik menu.mp4 dener)
+    const menuAudio = new Audio('/menu.mp3');
+    menuAudio.loop = true;
+    menuAudio.preload = 'auto';
+    menuAudio.addEventListener('error', () => {
+      if (!menuAudio.dataset.triedMp4) {
+        menuAudio.dataset.triedMp4 = '1';
+        menuAudio.src = '/menu.mp4';
+        menuAudio.load();
+        if (audioUnlocked && !isInMatchScreen && audioCfg.musicOn && audioCfg.musicVol > 0) {
+          menuAudio.play().catch(() => {});
+        }
+      }
+    });
+
+    // 2. Maç İçi Tribün / Galatasaray Tezahüratı
+    const crowdAudio = new Audio('/tribun.mp3');
+    crowdAudio.loop = true;
+    crowdAudio.preload = 'auto';
+
+    // 3. Uzun Gol Sesi (3-4 sn)
+    const goalAudio = new Audio('/gol.mp3');
+    goalAudio.preload = 'auto';
 
     function saveAudioSettings() {
       localStorage.setItem('da_audio_v2', JSON.stringify(audioCfg));
@@ -877,11 +899,11 @@
       return audioCtx;
     }
 
-    function playTone(freq, duration, type = 'sine', gainVal = 0.14, delay = 0, useSfxVol = true) {
-      if (useSfxVol && (!audioCfg.sfxOn || audioCfg.sfxVol <= 0)) return;
+    function playTone(freq, duration, type = 'sine', gainVal = 0.14, delay = 0) {
+      if (!audioCfg.sfxOn || audioCfg.sfxVol <= 0) return;
       const ctx = getAudioCtx();
       if (!ctx) return;
-      const vol = useSfxVol ? gainVal * audioCfg.sfxVol : gainVal;
+      const vol = gainVal * audioCfg.sfxVol;
       if (vol <= 0.001) return;
       const now = ctx.currentTime + delay;
       const osc = ctx.createOscillator();
@@ -896,101 +918,32 @@
       osc.stop(now + duration);
     }
 
-    // ANA MENÜ MÜZİĞİ (TEMPOLU STADYUM SYNTH DÖNGÜSÜ)
-    const MENU_MELODY = [261.63, 329.63, 392.0, 523.25, 392.0, 329.63, 293.66, 392.0, 440.0, 523.25, 440.0, 392.0, 349.23, 440.0, 392.0, 329.63];
-    const MENU_BASS = [130.81, 130.81, 196.0, 196.0, 146.83, 146.83, 196.0, 196.0];
-
-    function startMenuMusic() {
-      if (musicInterval || !audioCfg.musicOn || audioCfg.musicVol <= 0 || isInMatchScreen) return;
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-
-      musicInterval = setInterval(() => {
-        if (!audioCfg.musicOn || audioCfg.musicVol <= 0 || isInMatchScreen) {
-          stopMenuMusic();
-          return;
-        }
-        const note = MENU_MELODY[musicStep % MENU_MELODY.length];
-        const bass = MENU_BASS[Math.floor(musicStep / 2) % MENU_BASS.length];
-        playTone(note, 0.22, 'triangle', 0.09 * audioCfg.musicVol, 0, false);
-        if (musicStep % 2 === 0) {
-          playTone(bass, 0.34, 'sine', 0.11 * audioCfg.musicVol, 0, false);
-        }
-        musicStep++;
-      }, 250);
-    }
-
-    function stopMenuMusic() {
-      if (musicInterval) {
-        clearInterval(musicInterval);
-        musicInterval = null;
-      }
-    }
-
-    // TRİBÜN UĞULTUSU (FİLTRELENMİŞ CANLI STADYUM SESİ)
-    function startCrowdAmbience() {
-      if (crowdNode || !audioCfg.crowdOn || audioCfg.crowdVol <= 0 || !isInMatchScreen) return;
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-
-      const bufferSize = ctx.sampleRate * 3;
-      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      let lastOut = 0;
-      for (let i = 0; i < bufferSize; i++) {
-        const white = Math.random() * 2 - 1;
-        data[i] = (lastOut + 0.04 * white) / 1.04;
-        lastOut = data[i];
-        data[i] *= 2.8;
-      }
-
-      const source = ctx.createBufferSource();
-      source.buffer = buffer;
-      source.loop = true;
-
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.value = 620;
-      filter.Q.value = 0.7;
-
-      const gain = ctx.createGain();
-      gain.gain.value = 0.14 * audioCfg.crowdVol;
-
-      source.connect(filter);
-      filter.connect(gain);
-      gain.connect(ctx.destination);
-      source.start();
-
-      crowdNode = source;
-      crowdGainNode = gain;
-    }
-
-    function stopCrowdAmbience() {
-      if (crowdNode) {
-        try { crowdNode.stop(); } catch {}
-        crowdNode = null;
-        crowdGainNode = null;
-      }
-    }
-
     function updateAmbientAudio() {
+      menuAudio.volume = audioCfg.musicOn ? audioCfg.musicVol : 0;
+      crowdAudio.volume = audioCfg.crowdOn ? audioCfg.crowdVol : 0;
+      goalAudio.volume = audioCfg.sfxOn ? audioCfg.sfxVol : 0;
+
+      if (!audioUnlocked) return;
+
       if (isInMatchScreen) {
-        stopMenuMusic();
+        menuAudio.pause();
         if (audioCfg.crowdOn && audioCfg.crowdVol > 0) {
-          if (crowdGainNode) crowdGainNode.gain.value = 0.14 * audioCfg.crowdVol;
-          else startCrowdAmbience();
+          crowdAudio.play().catch(() => {});
         } else {
-          stopCrowdAmbience();
+          crowdAudio.pause();
         }
       } else {
-        stopCrowdAmbience();
-        if (audioCfg.musicOn && audioCfg.musicVol > 0) startMenuMusic();
-        else stopMenuMusic();
+        crowdAudio.pause();
+        if (audioCfg.musicOn && audioCfg.musicVol > 0) {
+          menuAudio.play().catch(() => {});
+        } else {
+          menuAudio.pause();
+        }
       }
     }
 
-    // İLK DOKUNUŞTA SES MOTORUNU UYANDIR
     function unlockAudioOnFirstGesture() {
+      audioUnlocked = true;
       getAudioCtx();
       updateAmbientAudio();
       window.removeEventListener('pointerdown', unlockAudioOnFirstGesture);
@@ -999,40 +952,20 @@
     window.addEventListener('pointerdown', unlockAudioOnFirstGesture);
     window.addEventListener('keydown', unlockAudioOnFirstGesture);
 
-    // GOL SESİ (TRİBÜN PATLAMASI + KORNA + FANFAR)
     function playGoalSound() {
       if (!audioCfg.sfxOn || audioCfg.sfxVol <= 0) return;
-      const ctx = getAudioCtx();
-      if (!ctx) return;
+      goalAudio.volume = audioCfg.sfxVol;
+      goalAudio.currentTime = 0;
+      goalAudio.play().catch(() => {});
 
-      // Tribün kükremesi
-      const dur = 1.9;
-      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
-      const ch = buf.getChannelData(0);
-      let last = 0;
-      for (let i = 0; i < ch.length; i++) {
-        const w = Math.random() * 2 - 1;
-        ch[i] = (last + 0.06 * w) / 1.06;
-        last = ch[i];
+      // Gol sesi çalarken tribünü hafif kıs, 4 saniye sonra geri aç
+      if (isInMatchScreen && audioCfg.crowdOn && audioCfg.crowdVol > 0) {
+        crowdAudio.volume = audioCfg.crowdVol * 0.3;
+        clearTimeout(goalDuckTimer);
+        goalDuckTimer = setTimeout(() => {
+          crowdAudio.volume = audioCfg.crowdOn ? audioCfg.crowdVol : 0;
+        }, 4200);
       }
-      const src = ctx.createBufferSource();
-      src.buffer = buf;
-      const filt = ctx.createBiquadFilter();
-      filt.type = 'bandpass';
-      filt.frequency.value = 900;
-      const g = ctx.createGain();
-      const now = ctx.currentTime;
-      g.gain.setValueAtTime(0.01, now);
-      g.gain.linearRampToValueAtTime(0.38 * audioCfg.sfxVol, now + 0.18);
-      g.gain.exponentialRampToValueAtTime(0.005, now + dur);
-      src.connect(filt); filt.connect(g); g.connect(ctx.destination);
-      src.start(now);
-
-      // Stadyum kornası & zafer fanfarı
-      playTone(392.0, 0.18, 'sawtooth', 0.12, 0);
-      playTone(523.25, 0.22, 'sawtooth', 0.14, 0.14);
-      playTone(659.25, 0.24, 'sawtooth', 0.14, 0.28);
-      playTone(783.99, 0.55, 'triangle', 0.18, 0.42);
     }
 
     const sfx = {
