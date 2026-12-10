@@ -835,13 +835,19 @@ function handleRoundWin(room, winner, matchedPlayer) {
 
   io.to(room.id).emit('round_won', {
     winnerId: winner ? winner.id : null,
+    winnerName: winner ? winner.name : 'Oyuncu',
+    answer: matchedPlayer.name,
     elapsedSec,
     players: room.players
   });
 
   const sampleNames = room.commonPlayers.slice(0, 5).map(p => p.name).join(', ');
-  const msg = `🎉 ${winner.name}: ${matchedPlayer.name} (+1) | ${sampleNames}`;
-  proceedNextRound(room.id, msg);
+  const msg = `⚽ ${winner.name}: ${matchedPlayer.name} (+1) | ${sampleNames}`;
+  room.nextRoundTimeout = setTimeout(() => {
+    if (!rooms[room.id]) return;
+    if (room.randomMode) startRandomRound(room.id, msg);
+    else resetToTeamSelection(room.id, msg);
+  }, 2200);
 }
 
 function startPreCountdownThenGuessing(room, teamAObj, teamBObj, common, bannerMsg = '') {
