@@ -34,7 +34,7 @@
       overflow-x: hidden;
     }
 
-    /* TAM EKRAN KARŞILAMA (SPLASH) EKRANI */
+    /* KARŞILAMA EKRANI */
     #splash-screen {
       position: fixed;
       inset: 0;
@@ -61,7 +61,6 @@
       user-select: none;
     }
 
-    /* Telefon gibi dikey ekranlarda yazıların kesilmemesi için */
     @media (max-aspect-ratio: 4/3) {
       #splash-screen img {
         object-fit: contain;
@@ -85,7 +84,7 @@
       50% { opacity: 1; }
     }
 
-    /* OYUN ALANI ARKA PLANI */
+    /* OYUN ALANI ARKA PLANI (.jpeg ve .jpg destekli) */
     .app-wrapper {
       min-height: 100vh;
       padding: 20px;
@@ -93,9 +92,15 @@
       justify-content: center;
       align-items: center;
       position: relative;
-      background:
+      background-color: var(--bg-dark);
+      background-image:
         linear-gradient(rgba(11, 18, 25, 0.82), rgba(11, 18, 25, 0.92)),
-        url('/kapak.jpg') center/cover no-repeat fixed;
+        url('/kapak.jpeg'),
+        url('/kapak.jpg');
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
     }
 
     .card {
@@ -392,7 +397,11 @@
 <body>
   <!-- KARŞILAMA EKRANI -->
   <div id="splash-screen" title="Oyuna başlamak için tıklayın">
-    <img src="/kapak.jpg" alt="Dönek Adamlar - Oyuna Başlamak İçin Tıklayın" />
+    <img
+      src="/kapak.jpeg"
+      onerror="this.onerror=null; this.src='/kapak.jpg';"
+      alt="Dönek Adamlar - Oyuna Başlamak İçin Tıklayın"
+    />
     <div class="splash-hint">Devam etmek için ekrana tıkla</div>
   </div>
 
@@ -499,7 +508,6 @@
     let myPlayerId = null;
     let currentRoomId = '';
 
-    // Karşılama ekranını kapatıp lobiye geç
     function enterGame() {
       splashScreen.classList.add('fade-out');
       setTimeout(() => usernameInput.focus(), 300);
