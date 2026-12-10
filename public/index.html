@@ -16,6 +16,8 @@
       --green: #16a34a;
       --green-bright: #22c55e;
       --green-glow: rgba(34, 197, 94, 0.38);
+      --blue: #0284c7;
+      --blue-bright: #0ea5e9;
       --slate: #1b2838;
       --text: #f8fafc;
       --muted: #94a3b8;
@@ -39,7 +41,6 @@
       overflow-x: hidden;
     }
 
-    /* ORTAK TAM EKRAN ARKA PLAN */
     .bg-layer {
       position: fixed;
       inset: 0;
@@ -62,12 +63,11 @@
         linear-gradient(180deg,
           rgba(7, 13, 20, 0.72) 0%,
           rgba(7, 13, 20, 0.28) 38%,
-          rgba(7, 13, 20, 0.82) 72%,
+          rgba(7, 13, 20, 0.84) 70%,
           rgba(7, 13, 20, 0.98) 100%
         );
     }
 
-    /* EKRAN YÖNETİMİ */
     .screen {
       position: relative;
       z-index: 2;
@@ -95,9 +95,7 @@
     .shake { animation: shake 0.35s ease; }
     .hidden { display: none !important; }
 
-    /* =========================================
-       1. ANA GİRİŞ EKRANI (UYGULAMA GÖRÜNÜMÜ)
-       ========================================= */
+    /* ANA GİRİŞ EKRANI */
     #home-screen {
       justify-content: space-between;
       padding: 24px 20px 34px;
@@ -168,8 +166,8 @@
     }
 
     .hero-sub {
-      margin: 12px 0 26px;
-      font-size: 0.92rem;
+      margin: 12px 0 24px;
+      font-size: 0.9rem;
       color: #cbd5e1;
       max-width: 340px;
       line-height: 1.45;
@@ -179,53 +177,75 @@
       width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 10px;
     }
 
     .btn-play {
       width: 100%;
-      padding: 17px 20px;
+      padding: 16px 20px;
       border: none;
       border-radius: 14px;
       background: linear-gradient(135deg, var(--green-bright), var(--green));
       color: #fff;
-      font-size: 1.08rem;
+      font-size: 1.05rem;
       font-weight: 800;
-      letter-spacing: 1px;
+      letter-spacing: 0.8px;
       text-transform: uppercase;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
-      box-shadow: 0 12px 30px var(--green-glow);
+      box-shadow: 0 12px 28px var(--green-glow);
       transition: transform 0.14s ease, filter 0.2s ease;
     }
 
     .btn-play:hover { filter: brightness(1.07); }
     .btn-play:active { transform: scale(0.98); }
 
+    .btn-bot {
+      width: 100%;
+      padding: 15px 20px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(2, 132, 199, 0.35));
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #fff;
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      transition: transform 0.14s ease, background 0.2s ease;
+    }
+
+    .btn-bot:hover { background: linear-gradient(135deg, rgba(14, 165, 233, 0.42), rgba(2, 132, 199, 0.5)); }
+    .btn-bot:active { transform: scale(0.98); }
+
     .btn-ghost {
       width: 100%;
-      padding: 14px 18px;
+      padding: 13px 18px;
       border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       background: rgba(13, 21, 32, 0.72);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
-      color: #e2e8f0;
-      font-size: 0.9rem;
+      color: #cbd5e1;
+      font-size: 0.88rem;
       font-weight: 700;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
       cursor: pointer;
       transition: background 0.2s ease;
     }
 
-    .btn-ghost:hover { background: rgba(27, 40, 56, 0.85); }
+    .btn-ghost:hover { background: rgba(27, 40, 56, 0.88); color: #fff; }
 
-    /* =========================================
-       2. LOBİ VE OYUN KARTI
-       ========================================= */
+    /* KART YAPISI */
     .card {
       width: 100%;
       max-width: 460px;
@@ -242,7 +262,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .back-btn {
@@ -252,7 +272,7 @@
       border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.06);
       color: #cbd5e1;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -363,7 +383,8 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 14px;
-      font-size: 0.82rem;
+      gap: 8px;
+      font-size: 0.8rem;
     }
 
     .room-pill {
@@ -560,6 +581,45 @@
       text-align: center;
     }
 
+    /* MAÇ SONU EKRANI */
+    .gameover-box {
+      text-align: center;
+      padding: 14px 8px 4px;
+    }
+
+    .trophy-icon {
+      font-size: 3.4rem;
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+
+    .winner-title {
+      margin: 0;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-style: italic;
+      font-weight: 800;
+      font-size: 2.3rem;
+      text-transform: uppercase;
+      color: #86efac;
+      line-height: 1.05;
+    }
+
+    .winner-title.lose { color: #fca5a5; }
+
+    .winner-sub {
+      margin: 8px 0 18px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .rematch-info {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: #86efac;
+      min-height: 20px;
+    }
+
     .error {
       color: #fca5a5;
       text-align: center;
@@ -624,7 +684,6 @@
   </style>
 </head>
 <body>
-  <!-- ARKA PLAN -->
   <div class="bg-layer"></div>
   <div class="bg-vignette"></div>
 
@@ -633,23 +692,24 @@
     <div class="home-top">
       <div class="live-pill">
         <span class="live-dot"></span>
-        Online 1v1
+        Online 1v1 • Bot Modu
       </div>
     </div>
 
     <div class="home-bottom">
       <div class="hero-tag">Futbol Bilgisi Düellosu</div>
       <h1 class="hero-title">Dönek Adamlar</h1>
-      <p class="hero-sub">İki takım seç, her iki kulüpte de forma giymiş ortak futbolcuyu rakibinden önce bul.</p>
+      <p class="hero-sub">İki takım seç, her iki kulüpte de forma giymiş ortak futbolcuyu rakibinden önce bul. İlk 3 puanı alan kazanır.</p>
 
       <div class="home-actions">
         <button id="go-online-btn" class="btn-play">⚽ Online Oyna</button>
+        <button id="play-bot-btn" class="btn-bot">🤖 Bilgisayara Karşı</button>
         <button id="how-to-btn" class="btn-ghost">Nasıl Oynanır?</button>
       </div>
     </div>
   </section>
 
-  <!-- 2. LOBİ GİRİŞ EKRANI -->
+  <!-- 2. ONLINE LOBİ GİRİŞ EKRANI -->
   <section id="lobby-screen" class="screen hidden">
     <div class="card">
       <div class="card-nav">
@@ -658,7 +718,7 @@
 
       <div class="card-title">
         <h2>Online Lobi</h2>
-        <p>Arkadaşınla aynı lobi koduna girerek maçı başlat</p>
+        <p>Arkadaşınla aynı lobi koduna girerek 1v1 maçı başlat</p>
       </div>
 
       <div class="field">
@@ -683,8 +743,9 @@
   <section id="game-screen" class="screen hidden">
     <div class="card">
       <div class="room-bar">
-        <div class="room-pill">Lobi: <span id="room-code-label"></span></div>
-        <button id="copy-room-btn" type="button" class="copy-btn">📋 Kodu Kopyala</button>
+        <button id="leave-game-btn" type="button" class="back-btn">← Çık</button>
+        <div class="room-pill" id="room-pill-wrap">Lobi: <span id="room-code-label"></span></div>
+        <button id="copy-room-btn" type="button" class="copy-btn">📋 Kopyala</button>
       </div>
 
       <div class="scoreboard" id="scoreboard">
@@ -725,24 +786,33 @@
         <button id="guess-btn" class="btn-primary">Tahmin Et</button>
         <div id="guess-feedback" class="error"></div>
       </div>
+
+      <!-- Aşama 3: Maç Sonu -->
+      <div id="gameover-phase" class="gameover-box hidden">
+        <div class="trophy-icon" id="gameover-icon">🏆</div>
+        <h3 class="winner-title" id="winner-title">Maç Bitti</h3>
+        <p class="winner-sub" id="winner-sub"></p>
+        <button id="rematch-btn" class="btn-primary">🔄 Tekrar Oyna</button>
+        <div id="rematch-info" class="rematch-info"></div>
+      </div>
     </div>
   </section>
 
-  <!-- NASIL OYNANIR PENCERESİ -->
+  <!-- NASIL OYNANIR -->
   <div id="how-to-modal" class="modal-backdrop hidden">
     <div class="modal-card">
       <h3>Nasıl Oynanır?</h3>
       <div class="rule-item">
         <span class="rule-num">1</span>
-        <span>İki oyuncu aynı lobi koduna girerek 1v1 eşleşir.</span>
+        <span>Online lobide arkadaşınla veya tek başına bilgisayara karşı oynayabilirsin.</span>
       </div>
       <div class="rule-item">
         <span class="rule-num">2</span>
-        <span>Her iki oyuncu da gizlice birer futbol kulübü seçer.</span>
+        <span>İki farklı futbol kulübü seçilir (bot modunda sen seçersin, bilgisayar eşleşen takımı bulur).</span>
       </div>
       <div class="rule-item">
         <span class="rule-num">3</span>
-        <span>İki kulüpte de oynamış ortak futbolcuyu 30 saniye içinde ilk yazan +1 puanı kapar.</span>
+        <span>İki kulüpte de oynamış ortak futbolcuyu 30 saniyede ilk bulan +1 puan alır. <strong>3 puana ilk ulaşan</strong> maçı kazanır.</span>
       </div>
       <button id="close-modal-btn" class="btn-primary" style="margin-top: 10px;">Anladım</button>
     </div>
@@ -761,6 +831,13 @@
     const statusBox = document.getElementById('status-box');
     const teamPhase = document.getElementById('team-phase');
     const guessPhase = document.getElementById('guess-phase');
+    const gameoverPhase = document.getElementById('gameover-phase');
+    const gameoverIcon = document.getElementById('gameover-icon');
+    const winnerTitle = document.getElementById('winner-title');
+    const winnerSub = document.getElementById('winner-sub');
+    const rematchBtn = document.getElementById('rematch-btn');
+    const rematchInfo = document.getElementById('rematch-info');
+
     const usernameInput = document.getElementById('username');
     const roomIdInput = document.getElementById('room-id');
     const teamInput = document.getElementById('team-input');
@@ -775,11 +852,13 @@
     const timerBar = document.getElementById('timer-bar');
     const guessFeedback = document.getElementById('guess-feedback');
     const lobbyError = document.getElementById('lobby-error');
+    const roomPillWrap = document.getElementById('room-pill-wrap');
     const roomCodeLabel = document.getElementById('room-code-label');
     const copyRoomBtn = document.getElementById('copy-room-btn');
 
     let myPlayerId = null;
     let currentRoomId = '';
+    let isBotMode = false;
 
     // Ekran geçişleri
     document.getElementById('go-online-btn').addEventListener('click', () => {
@@ -788,10 +867,23 @@
       setTimeout(() => usernameInput.focus(), 100);
     });
 
+    document.getElementById('play-bot-btn').addEventListener('click', () => {
+      const savedName = usernameInput.value.trim() || 'Sen';
+      socket.emit('start_bot_game', { username: savedName });
+    });
+
     document.getElementById('back-home-btn').addEventListener('click', () => {
       lobbyScreen.classList.add('hidden');
       homeScreen.classList.remove('hidden');
       lobbyError.textContent = '';
+    });
+
+    document.getElementById('leave-game-btn').addEventListener('click', () => {
+      socket.emit('leave_room');
+      teamAC.close();
+      guessAC.close();
+      gameScreen.classList.add('hidden');
+      homeScreen.classList.remove('hidden');
     });
 
     document.getElementById('how-to-btn').addEventListener('click', () => {
@@ -806,13 +898,18 @@
       if (e.target === howToModal) howToModal.classList.add('hidden');
     });
 
+    rematchBtn.addEventListener('click', () => {
+      rematchBtn.disabled = true;
+      rematchBtn.textContent = isBotMode ? 'Başlatılıyor...' : 'Rakip Bekleniyor...';
+      socket.emit('request_rematch');
+    });
+
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, m => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[m]));
     }
 
-    // Ortak Otomatik Tamamlama (Sadece Ad Soyad / Takım Adı)
     function setupAutocomplete({ input, listEl, endpoint, loadingText, onSelect, onManualEnter }) {
       let results = [];
       let activeIndex = -1;
@@ -967,7 +1064,7 @@
       if (!currentRoomId) return;
       navigator.clipboard.writeText(currentRoomId).then(() => {
         copyRoomBtn.textContent = '✅ Kopyalandı';
-        setTimeout(() => { copyRoomBtn.textContent = '📋 Kodu Kopyala'; }, 1800);
+        setTimeout(() => { copyRoomBtn.textContent = '📋 Kopyala'; }, 1800);
       });
     });
 
@@ -990,7 +1087,7 @@
 
       scoreboard.innerHTML = players.map(p => `
         <div class="player-box">
-          <span class="player-name ${p.id === myPlayerId ? 'me' : ''}">${escapeHtml(p.name)}${p.id === myPlayerId ? ' (Sen)' : ''}</span>
+          <span class="player-name ${p.id === myPlayerId ? 'me' : ''}">${escapeHtml(p.name)}${p.id === myPlayerId && !isBotMode ? ' (Sen)' : ''}</span>
           <span class="player-score">${p.score}</span>
         </div>
       `).join('<span class="vs-badge">VS</span>');
@@ -1043,14 +1140,26 @@
       lobbyError.textContent = msg;
     });
 
-    socket.on('joined_success', ({ roomId, playerId }) => {
+    socket.on('joined_success', ({ roomId, playerId, isBotMode: botFlag }) => {
       myPlayerId = playerId;
       currentRoomId = roomId;
-      roomCodeLabel.textContent = roomId;
+      isBotMode = Boolean(botFlag);
+
+      if (isBotMode) {
+        roomPillWrap.textContent = '🤖 Bilgisayara Karşı';
+        copyRoomBtn.classList.add('hidden');
+      } else {
+        roomPillWrap.innerHTML = `Lobi: <span id="room-code-label">${escapeHtml(roomId)}</span>`;
+        copyRoomBtn.classList.remove('hidden');
+      }
+
       homeScreen.classList.add('hidden');
       lobbyScreen.classList.add('hidden');
       gameScreen.classList.remove('hidden');
-      statusBox.textContent = `Lobi (${roomId}) hazır! Kodu arkadaşına gönderip katılmasını bekle.`;
+      gameoverPhase.classList.add('hidden');
+      if (!isBotMode) {
+        statusBox.textContent = `Lobi (${roomId}) hazır! Kodu arkadaşına gönderip katılmasını bekle.`;
+      }
     });
 
     socket.on('room_update', ({ players }) => {
@@ -1063,6 +1172,7 @@
       renderScoreboard(players);
       statusBox.textContent = message;
       guessPhase.classList.add('hidden');
+      gameoverPhase.classList.add('hidden');
       teamPhase.classList.remove('hidden');
       teamInput.value = '';
       teamInput.disabled = false;
@@ -1073,7 +1183,9 @@
 
     socket.on('team_accepted', ({ teamName }) => {
       teamAC.close();
-      statusBox.textContent = `Takımın (${teamName}) alındı. Rakibin takımı bekleniyor ve ortak oyuncular taranıyor...`;
+      statusBox.textContent = isBotMode
+        ? `Takımın (${teamName}) alındı. Bilgisayar eşleşen rakip takımı seçiyor...`
+        : `Takımın (${teamName}) alındı. Rakibin takımı bekleniyor ve ortak oyuncular taranıyor...`;
       teamInput.disabled = true;
       teamBtn.disabled = true;
     });
@@ -1082,6 +1194,7 @@
       teamAC.close();
       guessAC.close();
       teamPhase.classList.add('hidden');
+      gameoverPhase.classList.add('hidden');
       guessPhase.classList.remove('hidden');
       teamAChip.textContent = teamA;
       teamBChip.textContent = teamB;
@@ -1101,6 +1214,30 @@
       guessInput.classList.add('shake');
     });
 
+    socket.on('game_over', ({ winner, lastAnswer, players }) => {
+      teamAC.close();
+      guessAC.close();
+      renderScoreboard(players);
+      teamPhase.classList.add('hidden');
+      guessPhase.classList.add('hidden');
+      gameoverPhase.classList.remove('hidden');
+
+      const iWon = winner.id === myPlayerId;
+      gameoverIcon.textContent = iWon ? '🏆' : '🥈';
+      winnerTitle.textContent = iWon ? 'KAZANDIN!' : `${winner.name} KAZANDI!`;
+      winnerTitle.classList.toggle('lose', !iWon);
+      winnerSub.textContent = `Son gol: ${lastAnswer} ile 3 puana ulaşıldı.`;
+      statusBox.textContent = `Maç sona erdi! Kazanan: ${winner.name}`;
+
+      rematchBtn.disabled = false;
+      rematchBtn.textContent = '🔄 Tekrar Oyna';
+      rematchInfo.textContent = '';
+    });
+
+    socket.on('rematch_status', ({ message }) => {
+      rematchInfo.textContent = message;
+    });
+
     socket.on('opponent_left', ({ message, players }) => {
       teamAC.close();
       guessAC.close();
@@ -1108,6 +1245,7 @@
       statusBox.textContent = message;
       teamPhase.classList.add('hidden');
       guessPhase.classList.add('hidden');
+      gameoverPhase.classList.add('hidden');
     });
   </script>
 </body>
