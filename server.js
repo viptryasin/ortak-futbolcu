@@ -11,6 +11,12 @@ app.use(express.static('public'));
 const USER_AGENT = 'DonekAdamlarOyunu/1.0 (https://onrender.com)';
 const WIN_SCORE = 3;
 
+const BOT_DELAYS = {
+  easy: [18, 26],
+  medium: [10, 18],
+  hard: [5, 11]
+};
+
 function normalize(text) {
   return (text || '')
     .replace(/İ/g, 'i')
@@ -78,15 +84,13 @@ const commonCache = new Map();
 const teamSearchCache = new Map();
 const playerSearchCache = new Map();
 
-// 1) TAKIM OTOMATİK TAMAMLAMA API
+// TAKIM OTOMATİK TAMAMLAMA
 app.get('/api/search-teams', async (req, res) => {
   const q = (req.query.q || '').trim();
   if (q.length < 2) return res.json([]);
 
   const normQ = normalize(q);
-  if (teamSearchCache.has(normQ)) {
-    return res.json(teamSearchCache.get(normQ));
-  }
+  if (teamSearchCache.has(normQ)) return res.json(teamSearchCache.get(normQ));
 
   const results = [];
   const seenIds = new Set();
@@ -114,27 +118,17 @@ app.get('/api/search-teams', async (req, res) => {
         const eRes = await fetch(entUrl, { headers: { 'User-Agent': USER_AGENT } });
         const eData = await eRes.json();
         const entities = eData.entities || {};
-
         const clubTypes = new Set(['Q476028', 'Q15944511', 'Q103229495', 'Q1478437', 'Q847017']);
 
         for (const id of ids) {
           const entity = entities[id];
           if (!entity || !entity.claims) continue;
-
-          const p31Ids = (entity.claims.P31 || [])
-            .map(c => c.mainsnak?.datavalue?.value?.id)
-            .filter(Boolean);
-
+          const p31Ids = (entity.claims.P31 || []).map(c => c.mainsnak?.datavalue?.value?.id).filter(Boolean);
           const desc = entity.descriptions?.tr?.value || entity.descriptions?.en?.value || '';
-          const isClub =
-            p31Ids.some(cid => clubTypes.has(cid)) ||
-            /futbol kulübü|football club|soccer club/i.test(desc);
-
+          const isClub = p31Ids.some(cid => clubTypes.has(cid)) || /futbol kulübü|football club|soccer club/i.test(desc);
           if (!isClub) continue;
-
           const name = entity.labels?.tr?.value || entity.labels?.en?.value;
           if (!name) continue;
-
           results.push({ id, name });
           seenIds.add(id);
           if (results.length >= 6) break;
@@ -150,15 +144,13 @@ app.get('/api/search-teams', async (req, res) => {
   res.json(results);
 });
 
-// 2) FUTBOLCU OTOMATİK TAMAMLAMA API
+// FUTBOLCU OTOMATİK TAMAMLAMA
 app.get('/api/search-players', async (req, res) => {
   const q = (req.query.q || '').trim();
   if (q.length < 2) return res.json([]);
 
   const normQ = normalize(q);
-  if (playerSearchCache.has(normQ)) {
-    return res.json(playerSearchCache.get(normQ));
-  }
+  if (playerSearchCache.has(normQ)) return res.json(playerSearchCache.get(normQ));
 
   try {
     const searchUrl = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(q)}&language=tr&uselang=tr&format=json&limit=12`;
@@ -177,19 +169,11 @@ app.get('/api/search-players', async (req, res) => {
     for (const id of ids) {
       const entity = entities[id];
       if (!entity || !entity.claims) continue;
-
-      const isHuman = (entity.claims.P31 || []).some(
-        c => c.mainsnak?.datavalue?.value?.id === 'Q5'
-      );
-      const isFootballer = (entity.claims.P106 || []).some(
-        c => c.mainsnak?.datavalue?.value?.id === 'Q937857'
-      );
-
+      const isHuman = (entity.claims.P31 || []).some(c => c.mainsnak?.datavalue?.value?.id === 'Q5');
+      const isFootballer = (entity.claims.P106 || []).some(c => c.mainsnak?.datavalue?.value?.id === 'Q937857');
       if (!isHuman || !isFootballer) continue;
-
       const name = entity.labels?.tr?.value || entity.labels?.en?.value;
       if (!name) continue;
-
       results.push({ id, name });
       if (results.length >= 6) break;
     }
@@ -213,14 +197,12 @@ async function resolveTeam(teamName) {
   const data = await res.json();
 
   let candidates = (data.search || []).map(item => item.id);
-
   if (candidates.length === 0) {
     const enUrl = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(teamName)}&language=en&format=json&limit=6`;
     const enRes = await fetch(enUrl, { headers: { 'User-Agent': USER_AGENT } });
     const enData = await enRes.json();
     candidates = (enData.search || []).map(item => item.id);
   }
-
   if (candidates.length === 0) return null;
 
   const values = candidates.map(id => `wd:${id}`).join(' ');
@@ -239,7 +221,6 @@ async function resolveTeam(teamName) {
   });
   const sData = await sRes.json();
   const binding = sData.results?.bindings?.[0];
-
   if (!binding) return null;
 
   const qid = binding.club.value.split('/').pop();
@@ -290,6 +271,51 @@ function clearRoomTimers(room) {
     clearTimeout(room.botGuessTimeout);
     room.botGuessTimeout = null;
   }
+  if (room.nextRoundTimeout) {
+    clearTimeout(room.nextRoundTimeout);
+    room.nextRoundTimeout = null;
+  }
+}
+
+async function startRandomRound(roomId, prefixMessage) {
+  const room = rooms[roomId];
+  if (!room) return;
+
+  clearRoomTimers(room);
+  room.phase = 'CHECKING';
+  room.passVotes = new Set();
+
+  io.to(roomId).emit('random_loading', {
+    message: `${prefixMessage} Rastgele takımlar seçiliyor...`,
+    players: room.players
+  });
+
+  const pool = POPULAR_TEAMS.slice().sort(() => Math.random() - 0.5);
+  for (let i = 0; i < 8; i++) {
+    const teamA = pool[i % pool.length];
+    const teamB = pool[(i + 5) % pool.length];
+    if (teamA.id === teamB.id) continue;
+    try {
+      const common = await findCommonPlayers(teamA, teamB);
+      if (common.length >= 2) {
+        if (!rooms[roomId]) return;
+        startGuessingPhase(room, teamA, teamB, common, prefixMessage);
+        return;
+      }
+    } catch (err) {
+      console.error('Rastgele tur hatası:', err);
+    }
+  }
+
+  // Yedek garanti eşleşme
+  const fallbackA = POPULAR_TEAMS[0]; // Galatasaray
+  const fallbackB = POPULAR_TEAMS[1]; // Fenerbahçe
+  const common = await findCommonPlayers(fallbackA, fallbackB).catch(() => []);
+  if (rooms[roomId] && common.length > 0) {
+    startGuessingPhase(room, fallbackA, fallbackB, common, prefixMessage);
+  } else if (rooms[roomId]) {
+    resetToTeamSelection(roomId, 'Rastgele eşleşme bulunamadı, takımları manuel girin.');
+  }
 }
 
 function resetToTeamSelection(roomId, message) {
@@ -300,6 +326,7 @@ function resetToTeamSelection(roomId, message) {
   room.phase = 'TEAM_SELECT';
   room.teamSubmissions = {};
   room.commonPlayers = [];
+  room.passVotes = new Set();
   room.timeLeft = 30;
 
   io.to(roomId).emit('phase_team_select', {
@@ -308,8 +335,24 @@ function resetToTeamSelection(roomId, message) {
   });
 }
 
+function proceedNextRound(roomId, message) {
+  const room = rooms[roomId];
+  if (!room) return;
+  if (room.randomMode) {
+    room.nextRoundTimeout = setTimeout(() => {
+      startRandomRound(roomId, message);
+    }, 1800);
+  } else {
+    resetToTeamSelection(roomId, message);
+  }
+}
+
 function handleRoundWin(room, winner, matchedPlayer) {
   clearRoomTimers(room);
+  const elapsedSec = room.roundStartTime
+    ? Math.max(0.5, Number(((Date.now() - room.roundStartTime) / 1000).toFixed(1)))
+    : null;
+
   if (winner) winner.score += 1;
 
   if (winner && winner.score >= WIN_SCORE) {
@@ -319,36 +362,45 @@ function handleRoundWin(room, winner, matchedPlayer) {
     io.to(room.id).emit('game_over', {
       winner: { id: winner.id, name: winner.name },
       lastAnswer: matchedPlayer.name,
+      elapsedSec,
       players: room.players,
       isBotMode: room.isBotMode
     });
     return;
   }
 
-  const sampleNames = room.commonPlayers.slice(0, 6).map(p => p.name).join(', ');
-  resetToTeamSelection(
-    room.id,
-    `🎉 ${winner.name} doğru bildi: ${matchedPlayer.name}! (+1 Puan) | Örnek cevaplar: ${sampleNames}`
-  );
+  io.to(room.id).emit('round_won', {
+    winnerId: winner ? winner.id : null,
+    elapsedSec,
+    players: room.players
+  });
+
+  const sampleNames = room.commonPlayers.slice(0, 5).map(p => p.name).join(', ');
+  const msg = `🎉 ${winner.name} doğru bildi: ${matchedPlayer.name}! (+1 Puan) | Örnekler: ${sampleNames}`;
+  proceedNextRound(room.id, msg);
 }
 
-function startGuessingPhase(room, teamAObj, teamBObj, common) {
+function startGuessingPhase(room, teamAObj, teamBObj, common, bannerMsg = '') {
   room.phase = 'GUESSING';
   room.commonPlayers = common;
+  room.passVotes = new Set();
   room.timeLeft = 30;
+  room.roundStartTime = Date.now();
 
   io.to(room.id).emit('phase_guessing', {
     teamA: teamAObj.label,
     teamB: teamBObj.label,
     commonCount: common.length,
-    timeLeft: room.timeLeft
+    timeLeft: room.timeLeft,
+    bannerMsg,
+    hintAvailable: room.isBotMode && !room.hintUsed
   });
 
   clearRoomTimers(room);
 
-  // Bot modundaysa bilgisayar 11-22 saniye arasında bir ortak futbolcu tahmin eder
   if (room.isBotMode) {
-    const botDelayMs = (11 + Math.floor(Math.random() * 12)) * 1000;
+    const [minSec, maxSec] = BOT_DELAYS[room.botDifficulty] || BOT_DELAYS.medium;
+    const delaySec = minSec + Math.floor(Math.random() * (maxSec - minSec + 1));
     room.botGuessTimeout = setTimeout(() => {
       if (!rooms[room.id] || room.phase !== 'GUESSING') return;
       const botPlayer = room.players.find(p => p.id === 'BOT');
@@ -356,7 +408,7 @@ function startGuessingPhase(room, teamAObj, teamBObj, common) {
       if (botPlayer && randomCommon) {
         handleRoundWin(room, botPlayer, randomCommon);
       }
-    }, botDelayMs);
+    }, delaySec * 1000);
   }
 
   room.timerInterval = setInterval(() => {
@@ -364,11 +416,11 @@ function startGuessingPhase(room, teamAObj, teamBObj, common) {
     io.to(room.id).emit('timer_tick', { timeLeft: room.timeLeft });
 
     if (room.timeLeft <= 0) {
-      const sampleNames = room.commonPlayers.slice(0, 8).map(p => p.name).join(', ');
-      const extra = room.commonPlayers.length > 8 ? ` (+${room.commonPlayers.length - 8} kişi daha)` : '';
-      resetToTeamSelection(
+      const sampleNames = room.commonPlayers.slice(0, 6).map(p => p.name).join(', ');
+      const extra = room.commonPlayers.length > 6 ? ` (+${room.commonPlayers.length - 6})` : '';
+      proceedNextRound(
         room.id,
-        `Süre doldu! Kimse puan alamadı. (Ortak futbolcular: ${sampleNames}${extra}) Yeni takım girin.`
+        `⏱️ Süre doldu! (Ortak futbolcular: ${sampleNames}${extra})`
       );
     }
   }, 1000);
@@ -401,8 +453,7 @@ function leaveCurrentRoom(socket) {
 }
 
 io.on('connection', (socket) => {
-  // ONLINE LOBİYE KATIL
-  socket.on('join_room', ({ roomId, username }) => {
+  socket.on('join_room', ({ roomId, username, randomMode }) => {
     leaveCurrentRoom(socket);
 
     const cleanRoomId = (roomId || '').trim().toUpperCase();
@@ -413,13 +464,17 @@ io.on('connection', (socket) => {
       rooms[cleanRoomId] = {
         id: cleanRoomId,
         isBotMode: false,
+        randomMode: Boolean(randomMode),
         players: [],
         phase: 'WAITING',
         teamSubmissions: {},
         commonPlayers: [],
+        passVotes: new Set(),
+        hintUsed: false,
         timeLeft: 30,
         timerInterval: null,
-        botGuessTimeout: null
+        botGuessTimeout: null,
+        nextRoundTimeout: null
       };
     }
 
@@ -433,59 +488,78 @@ io.on('connection', (socket) => {
     socket.join(cleanRoomId);
     socket.roomId = cleanRoomId;
 
-    room.players.push({
-      id: socket.id,
-      name: cleanUser,
-      score: 0
-    });
+    room.players.push({ id: socket.id, name: cleanUser, score: 0 });
 
-    socket.emit('joined_success', { roomId: cleanRoomId, playerId: socket.id, isBotMode: false });
+    socket.emit('joined_success', {
+      roomId: cleanRoomId,
+      playerId: socket.id,
+      isBotMode: false,
+      randomMode: room.randomMode
+    });
     io.to(cleanRoomId).emit('room_update', { players: room.players });
 
     if (room.players.length === 2) {
-      resetToTeamSelection(cleanRoomId, `2 oyuncu hazır! İlk ${WIN_SCORE} puana ulaşan kazanır. Herkes bir takım girsin.`);
+      if (room.randomMode) {
+        startRandomRound(cleanRoomId, `2 oyuncu hazır! İlk ${WIN_SCORE} puana ulaşan kazanır.`);
+      } else {
+        resetToTeamSelection(cleanRoomId, `2 oyuncu hazır! İlk ${WIN_SCORE} puana ulaşan kazanır. Herkes bir takım girsin.`);
+      }
     }
   });
 
-  // BİLGİSAYARA KARŞI (BOT) MAÇ BAŞLAT
-  socket.on('start_bot_game', ({ username }) => {
+  socket.on('start_bot_game', ({ username, difficulty, randomMode }) => {
     leaveCurrentRoom(socket);
 
     const cleanUser = (username || 'Sen').trim() || 'Sen';
+    const diff = BOT_DELAYS[difficulty] ? difficulty : 'medium';
+    const diffLabels = { easy: 'Kolay', medium: 'Orta', hard: 'Zor' };
     const botRoomId = `BOT_${socket.id}`;
 
     rooms[botRoomId] = {
       id: botRoomId,
       isBotMode: true,
+      botDifficulty: diff,
+      randomMode: Boolean(randomMode),
       players: [
         { id: socket.id, name: cleanUser, score: 0 },
-        { id: 'BOT', name: '🤖 Bilgisayar', score: 0 }
+        { id: 'BOT', name: `🤖 Bot (${diffLabels[diff]})`, score: 0 }
       ],
       phase: 'TEAM_SELECT',
       teamSubmissions: {},
       commonPlayers: [],
+      passVotes: new Set(),
+      hintUsed: false,
       timeLeft: 30,
       timerInterval: null,
-      botGuessTimeout: null
+      botGuessTimeout: null,
+      nextRoundTimeout: null
     };
 
     socket.join(botRoomId);
     socket.roomId = botRoomId;
 
-    socket.emit('joined_success', { roomId: 'BOT', playerId: socket.id, isBotMode: true });
-    resetToTeamSelection(
-      botRoomId,
-      `Bilgisayara karşı maç başladı! İlk ${WIN_SCORE} puana ulaşan kazanır. Bir futbol takımı seç.`
-    );
+    socket.emit('joined_success', {
+      roomId: 'BOT',
+      playerId: socket.id,
+      isBotMode: true,
+      randomMode: Boolean(randomMode)
+    });
+
+    if (randomMode) {
+      startRandomRound(botRoomId, `Hızlı Bot Maçı (${diffLabels[diff]}) başladı!`);
+    } else {
+      resetToTeamSelection(
+        botRoomId,
+        `Bot Maçı (${diffLabels[diff]}) başladı! İlk ${WIN_SCORE} puana ulaşan kazanır. Takımını seç.`
+      );
+    }
   });
 
-  // TAKIM GÖNDERME
   socket.on('submit_team', async ({ teamName, teamId }) => {
     const room = rooms[socket.roomId];
     if (!room || room.phase !== 'TEAM_SELECT') return;
     if (!teamName || !teamName.trim()) return;
 
-    // BİLGİSAYARA KARŞI MOD
     if (room.isBotMode) {
       room.phase = 'CHECKING';
       socket.emit('team_accepted', { teamName: teamName.trim() });
@@ -500,11 +574,7 @@ io.on('connection', (socket) => {
           return;
         }
 
-        // Bilgisayar popüler takımlar arasından ortak oyuncusu olan bir rakip takım seçer
-        const shuffled = POPULAR_TEAMS
-          .filter(t => t.id !== userTeamObj.id)
-          .sort(() => Math.random() - 0.5);
-
+        const shuffled = POPULAR_TEAMS.filter(t => t.id !== userTeamObj.id).sort(() => Math.random() - 0.5);
         let chosenBotTeam = null;
         let common = [];
 
@@ -518,26 +588,19 @@ io.on('connection', (socket) => {
         }
 
         if (!chosenBotTeam || common.length === 0) {
-          resetToTeamSelection(
-            room.id,
-            `${userTeamObj.label} ile eşleşecek ortak futbolcu bulunamadı! Başka bir takım dene.`
-          );
+          resetToTeamSelection(room.id, `${userTeamObj.label} ile eşleşecek ortak futbolcu bulunamadı! Başka bir takım dene.`);
           return;
         }
 
         startGuessingPhase(room, userTeamObj, chosenBotTeam, common);
       } catch (err) {
         console.error('Bot takım hatası:', err);
-        resetToTeamSelection(room.id, 'Veritabanına bağlanırken geçici bir sorun oluştu. Lütfen tekrar dene.');
+        resetToTeamSelection(room.id, 'Veritabanına bağlanırken geçici bir sorun oluştu. Tekrar dene.');
       }
       return;
     }
 
-    // ONLINE 1V1 MOD
-    room.teamSubmissions[socket.id] = {
-      name: teamName.trim(),
-      id: teamId || null
-    };
+    room.teamSubmissions[socket.id] = { name: teamName.trim(), id: teamId || null };
     socket.emit('team_accepted', { teamName: teamName.trim() });
 
     if (Object.keys(room.teamSubmissions).length === 2) {
@@ -567,24 +630,19 @@ io.on('connection', (socket) => {
         }
 
         const common = await findCommonPlayers(teamAObj, teamBObj);
-
         if (common.length === 0) {
-          resetToTeamSelection(
-            room.id,
-            `${teamAObj.label} ve ${teamBObj.label} takımlarında ortak oynamış futbolcu bulunamadı! Yeni takımlar girin.`
-          );
+          resetToTeamSelection(room.id, `${teamAObj.label} ve ${teamBObj.label} için ortak futbolcu bulunamadı! Yeni takımlar girin.`);
           return;
         }
 
         startGuessingPhase(room, teamAObj, teamBObj, common);
       } catch (err) {
         console.error('Wikidata hatası:', err);
-        resetToTeamSelection(room.id, 'Veritabanına bağlanırken geçici bir sorun oluştu. Lütfen takımları tekrar girin.');
+        resetToTeamSelection(room.id, 'Veritabanına bağlanırken geçici bir sorun oluştu. Tekrar girin.');
       }
     }
   });
 
-  // TAHMİN GÖNDERME
   socket.on('submit_guess', ({ playerName, playerId }) => {
     const room = rooms[socket.roomId];
     if (!room || room.phase !== 'GUESSING') return;
@@ -606,6 +664,60 @@ io.on('connection', (socket) => {
     }
   });
 
+  // PAS İSTEĞİ
+  socket.on('request_pass', () => {
+    const room = rooms[socket.roomId];
+    if (!room || room.phase !== 'GUESSING') return;
+
+    if (room.isBotMode) {
+      const sampleNames = room.commonPlayers.slice(0, 5).map(p => p.name).join(', ');
+      proceedNextRound(room.id, `⏭️ Pas geçildi! (Ortak futbolcular: ${sampleNames})`);
+      return;
+    }
+
+    if (!room.passVotes) room.passVotes = new Set();
+    room.passVotes.add(socket.id);
+
+    if (room.passVotes.size >= 2) {
+      const sampleNames = room.commonPlayers.slice(0, 5).map(p => p.name).join(', ');
+      proceedNextRound(room.id, `⏭️ İki oyuncu da pas geçti! (Ortak futbolcular: ${sampleNames})`);
+    } else {
+      const voter = room.players.find(p => p.id === socket.id);
+      io.to(room.id).emit('pass_status', {
+        message: `${voter ? voter.name : 'Rakip'} pas geçmek istiyor (1/2)...`
+      });
+    }
+  });
+
+  // İPUCU İSTEĞİ (BOT MODU - MAÇ BAŞINA 1 KEZ)
+  socket.on('request_hint', () => {
+    const room = rooms[socket.roomId];
+    if (!room || !room.isBotMode || room.phase !== 'GUESSING' || room.hintUsed) return;
+    if (!room.commonPlayers.length) return;
+
+    room.hintUsed = true;
+    const sample = room.commonPlayers[Math.floor(Math.random() * room.commonPlayers.length)];
+    const parts = sample.name.split(' ');
+    const masked = parts.map(w => w.length > 1 ? w[0] + '*'.repeat(Math.min(w.length - 1, 4)) : w).join(' ');
+
+    socket.emit('hint_received', {
+      hint: `💡 İpucu: ${masked}`
+    });
+  });
+
+  // HIZLI EMOJİ TEPKİSİ
+  socket.on('send_emoji', ({ emoji }) => {
+    const room = rooms[socket.roomId];
+    if (!room) return;
+    const allowed = ['😂', '🔥', '🤫', '👏', '😱'];
+    if (!allowed.includes(emoji)) return;
+    const sender = room.players.find(p => p.id === socket.id);
+    io.to(room.id).emit('receive_emoji', {
+      emoji,
+      senderName: sender ? sender.name : ''
+    });
+  });
+
   // TEKRAR OYNA
   socket.on('request_rematch', () => {
     const room = rooms[socket.roomId];
@@ -613,7 +725,12 @@ io.on('connection', (socket) => {
 
     if (room.isBotMode) {
       room.players.forEach(p => { p.score = 0; });
-      resetToTeamSelection(room.id, `🔥 Yeni maç başladı! İlk ${WIN_SCORE} puana ulaşan kazanır. Takımını seç.`);
+      room.hintUsed = false;
+      if (room.randomMode) {
+        startRandomRound(room.id, '🔥 Yeni maç başladı!');
+      } else {
+        resetToTeamSelection(room.id, `🔥 Yeni maç başladı! İlk ${WIN_SCORE} puana ulaşan kazanır. Takımını seç.`);
+      }
       return;
     }
 
@@ -623,7 +740,11 @@ io.on('connection', (socket) => {
     if (room.rematchVotes.size >= 2 && room.players.length === 2) {
       room.players.forEach(p => { p.score = 0; });
       room.rematchVotes.clear();
-      resetToTeamSelection(room.id, `🔥 Yeni maç başladı! İlk ${WIN_SCORE} puana ulaşan kazanır. Takımları girin.`);
+      if (room.randomMode) {
+        startRandomRound(room.id, '🔥 Yeni maç başladı!');
+      } else {
+        resetToTeamSelection(room.id, `🔥 Yeni maç başladı! İlk ${WIN_SCORE} puana ulaşan kazanır. Takımları girin.`);
+      }
     } else {
       const voter = room.players.find(p => p.id === socket.id);
       io.to(room.id).emit('rematch_status', {
@@ -632,14 +753,8 @@ io.on('connection', (socket) => {
     }
   });
 
-  // LOBİDEN / MAÇTAN ÇIKIŞ
-  socket.on('leave_room', () => {
-    leaveCurrentRoom(socket);
-  });
-
-  socket.on('disconnect', () => {
-    leaveCurrentRoom(socket);
-  });
+  socket.on('leave_room', () => leaveCurrentRoom(socket));
+  socket.on('disconnect', () => leaveCurrentRoom(socket));
 });
 
 const PORT = process.env.PORT || 3000;
