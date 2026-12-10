@@ -207,6 +207,82 @@ function loadLocalDatabase() {
 }
 
 loadLocalDatabase();
+async function repairSparseClubs() {
+  const sparseClubs = CLUBS.filter(c => (CLUB_PLAYERS_MAP.get(c.id) || []).length < 40);
+  if (!sparseClubs.length) return;
+
+  const knownIds = new Set(CLUBS.map(c => c.id));
+  let updated = false;
+
+  for (const club of sparseClubs) {
+    const currentList = CLUB_PLAYERS_MAP.get(club.id) || [];
+    const candidateIds = new Set();
+    const queries = [club.name, `${club.name} futbol`, `${club.name} FK`, `${club.name} SK`];
+
+    for (const q of queries) {
+      for (const lang of ['tr', 'en']) {
+        try {
+          const url = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(q)}&language=${lang}&format=json&limit=8`;
+          const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(6000) });
+          const data = await res.json();
+          for (const item of data.search || []) {
+            if (!knownIds.has(item.id)) candidateIds.add(item.id);
+          }
+        } catch {}
+      }
+      if (candidateIds.size >= 8) break;
+    }
+
+    let bestList = currentList;
+    for (const candId of Array.from(candidateIds).slice(0, 8)) {
+      try {
+        const sparql = `SELECT DISTINCT ?player ?playerLabel WHERE { ?player wdt:P54 wd:${candId} . SERVICE wikibase:label { bd:serviceParam wikibase:language "tr,en". } } LIMIT 1500`;
+        const url = `https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(sparql)}`;
+        const res = await fetch(url, {
+          headers: { 'User-Agent': USER_AGENT, 'Accept': 'application/sparql-results+json' },
+          signal: AbortSignal.timeout(12000)
+        });
+        if (!res.ok) continue;
+        const data = await res.json();
+        const parsed = [];
+        const seen = new Set();
+        for (const b of data.results?.bindings || []) {
+          const id = b.player?.value?.split('/').pop();
+          const name = b.playerLabel?.value;
+          const norm = normalizeText(name);
+          if (!id || !name || !norm || /^Q\d+$/.test(name) || seen.has(id)) continue;
+          seen.add(id);
+          parsed.push({ id, name, norm });
+        }
+        if (parsed.length > bestList.length) bestList = parsed;
+        if (bestList.length >= 200) break;
+      } catch {}
+    }
+
+    if (bestList.length > currentList.length) {
+      CLUB_PLAYERS_MAP.set(club.id, bestList);
+      updated = true;
+      console.log(`Eksik takım onarıldı: ${club.name} (${currentList.length} -> ${bestList.length} futbolcu)`);
+    }
+  }
+
+  if (updated) {
+    const dbPath = path.join(__dirname, 'data', 'teams_30y.json');
+    const outObj = {};
+    for (const c of CLUBS) {
+      outObj[c.id] = {
+        label: c.name,
+        players: (CLUB_PLAYERS_MAP.get(c.id) || []).map(p => ({ id: p.id, name: p.name }))
+      };
+    }
+    try {
+      fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+      fs.writeFileSync(dbPath, JSON.stringify(outObj, null, 2), 'utf8');
+    } catch {}
+  }
+}
+
+setTimeout(repairSparseClubs, 3000);
 
 function getCommonPlayers(teamAId, teamBId) {
   const listA = CLUB_PLAYERS_MAP.get(teamAId) || [];
