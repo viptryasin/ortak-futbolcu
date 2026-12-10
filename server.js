@@ -396,6 +396,38 @@ for (const t of ALL_KNOWN_CLUBS) {
 }
 
 const teamCache = new Map();
+// --- 30 YILLIK YEREL TAKIM BLOKLARI VERİTABANI ---
+let LOCAL_TEAM_DB = {};
+const GLOBAL_PLAYER_INDEX = []; // Tüm takımlardaki benzersiz futbolcular (anlık öneri için)
+
+function loadLocalTeamDatabase() {
+  const dbPath = path.join(__dirname, 'data', 'teams_30y.json');
+  if (!fs.existsSync(dbPath)) {
+    console.log('Yerel teams_30y.json bulunamadı, canlı Wikidata modu kullanılacak.');
+    return;
+  }
+  try {
+    LOCAL_TEAM_DB = JSON.parse(fs.readFileSync(dbPath, 'utf8'));
+    const seen = new Set();
+    for (const clubBlock of Object.values(LOCAL_TEAM_DB)) {
+      for (const p of clubBlock.players || []) {
+        const norm = normalize(p.name);
+        if (!norm || seen.has(norm)) continue;
+        seen.add(norm);
+        GLOBAL_PLAYER_INDEX.push({
+          id: p.id,
+          name: p.name,
+          norm,
+          tokens: norm.split(' ')
+        });
+      }
+    }
+    console.log(`Yerel veritabanı yüklendi: ${Object.keys(LOCAL_TEAM_DB).length} takım, ${GLOBAL_PLAYER_INDEX.length} benzersiz futbolcu.`);
+  } catch (err) {
+    console.error('teams_30y.json okuma hatası:', err);
+  }
+}
+loadLocalTeamDatabase();
 const commonCache = new Map();
 const clubPlayersCache = new Map();
 const teamSearchCache = new Map();
