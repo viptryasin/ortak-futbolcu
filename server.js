@@ -1681,14 +1681,28 @@ io.on('connection', (socket) => {
     io.to(room.id).emit('receive_emoji', { emoji, senderName: sender ? sender.name : '', senderSide: idx === 1 ? 'right' : 'left' });
   });
 
-  socket.on('send_taunt', ({ text }) => {
+ socket.on('send_taunt', ({ text }) => {
     const room = rooms[socket.roomId];
     if (!room) return;
-    const allowed = ['Çok kolaydı!', 'Nasıl bildin?!', 'Hakem!', 'Şans!'];
+    const allowed = ['Çok kolaydı!', 'Nasıl bildin?!', '47 NUMARA', 'BOOOOOKKKK'];
     if (!allowed.includes(text)) return;
     const idx = room.players.findIndex(p => p.id === socket.id);
     const sender = room.players[idx];
     io.to(room.id).emit('receive_taunt', { text, senderName: sender ? sender.name : '', senderSide: idx === 1 ? 'right' : 'left' });
+  });
+
+  socket.on('send_taunt_sound', () => {
+    const room = rooms[socket.roomId];
+    if (!room) return;
+    const now = Date.now();
+    if (socket.lastTauntSoundAt && now - socket.lastTauntSoundAt < 3500) return;
+    socket.lastTauntSoundAt = now;
+    const idx = room.players.findIndex(p => p.id === socket.id);
+    const sender = room.players[idx];
+    io.to(room.id).emit('receive_taunt_sound', {
+      senderName: sender ? sender.name : 'Oyuncu',
+      senderSide: idx === 1 ? 'right' : 'left'
+    });
   });
 
   socket.on('request_rematch', () => {
