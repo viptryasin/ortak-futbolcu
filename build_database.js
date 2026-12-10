@@ -1,9 +1,8 @@
 const fs = require('fs');
 const path = require('path');
 
-const USER_AGENT = 'DonekAdamlarDBBuilder/1.0 (https://onrender.com)';
+const USER_AGENT = 'DonekAdamlarDBBuilder/3.0 (https://onrender.com)';
 
-// Oyundaki tüm kulüpler (Takım Blokları)
 const CLUBS = [
   // Süper Lig
   { id: 'Q495299', label: 'Galatasaray' },
@@ -11,111 +10,128 @@ const CLUBS = [
   { id: 'Q172567', label: 'Beşiktaş' },
   { id: 'Q192641', label: 'Trabzonspor' },
   { id: 'Q43710', label: 'Antalyaspor' },
-  { id: 'Q857938', label: 'Başakşehir' },
+  { id: 'Q857938', label: 'Başakşehir', searchName: 'İstanbul Başakşehir FK' },
   { id: 'Q372599', label: 'Sivasspor' },
   { id: 'Q513237', label: 'Konyaspor' },
-  { id: 'Q216880', label: 'Göztepe' },
-  { id: 'Q329596', label: 'Kasımpaşa' },
+  { id: 'Q216880', label: 'Göztepe', searchName: 'Göztepe SK' },
+  { id: 'Q329596', label: 'Kasımpaşa', searchName: 'Kasımpaşa SK' },
   { id: 'Q504964', label: 'Kayserispor' },
   { id: 'Q512872', label: 'Alanyaspor' },
   { id: 'Q370506', label: 'Samsunspor' },
   { id: 'Q430107', label: 'Adana Demirspor' },
-  { id: 'Q218998', label: 'Gençlerbirliği' },
+  { id: 'Q218998', label: 'Gençlerbirliği', searchName: 'Gençlerbirliği SK' },
   { id: 'Q223438', label: 'Bursaspor' },
   { id: 'Q223448', label: 'MKE Ankaragücü' },
   { id: 'Q223453', label: 'Çaykur Rizespor' },
   // Premier League
   { id: 'Q18656', label: 'Manchester United' },
   { id: 'Q50602', label: 'Manchester City' },
-  { id: 'Q9616', label: 'Chelsea' },
-  { id: 'Q9617', label: 'Arsenal' },
-  { id: 'Q1130849', label: 'Liverpool' },
+  { id: 'Q9616', label: 'Chelsea', searchName: 'Chelsea F.C.' },
+  { id: 'Q9617', label: 'Arsenal', searchName: 'Arsenal F.C.' },
+  { id: 'Q1130849', label: 'Liverpool', searchName: 'Liverpool F.C.' },
   { id: 'Q18741', label: 'Tottenham Hotspur' },
   { id: 'Q18732', label: 'Aston Villa' },
   { id: 'Q18729', label: 'Newcastle United' },
   { id: 'Q18750', label: 'West Ham United' },
-  { id: 'Q5794', label: 'Everton' },
+  { id: 'Q5794', label: 'Everton', searchName: 'Everton F.C.' },
   { id: 'Q19477', label: 'Leicester City' },
   // La Liga
-  { id: 'Q7156', label: 'Barcelona' },
+  { id: 'Q7156', label: 'Barcelona', searchName: 'FC Barcelona' },
   { id: 'Q8682', label: 'Real Madrid' },
   { id: 'Q8701', label: 'Atlético Madrid' },
-  { id: 'Q10372', label: 'Sevilla' },
-  { id: 'Q10378', label: 'Valencia' },
-  { id: 'Q12297', label: 'Villarreal' },
-  { id: 'Q8673', label: 'Athletic Bilbao' },
+  { id: 'Q10372', label: 'Sevilla', searchName: 'Sevilla FC' },
+  { id: 'Q10378', label: 'Valencia', searchName: 'Valencia CF' },
+  { id: 'Q12297', label: 'Villarreal', searchName: 'Villarreal CF' },
+  { id: 'Q8673', label: 'Athletic Bilbao', searchName: 'Athletic Bilbao' },
   { id: 'Q10375', label: 'Real Sociedad' },
   { id: 'Q8705', label: 'Real Betis' },
   // Serie A
-  { id: 'Q631', label: 'Inter' },
-  { id: 'Q1543', label: 'Milan' },
-  { id: 'Q1422', label: 'Juventus' },
-  { id: 'Q2739', label: 'Roma' },
-  { id: 'Q2641', label: 'Napoli' },
-  { id: 'Q2609', label: 'Lazio' },
-  { id: 'Q2052', label: 'Fiorentina' },
-  { id: 'Q1893', label: 'Atalanta' },
+  { id: 'Q631', label: 'Inter', searchName: 'Inter Milan' },
+  { id: 'Q1543', label: 'Milan', searchName: 'AC Milan' },
+  { id: 'Q1422', label: 'Juventus', searchName: 'Juventus F.C.' },
+  { id: 'Q2739', label: 'Roma', searchName: 'AS Roma' },
+  { id: 'Q2641', label: 'Napoli', searchName: 'SSC Napoli' },
+  { id: 'Q2609', label: 'Lazio', searchName: 'SS Lazio' },
+  { id: 'Q2052', label: 'Fiorentina', searchName: 'ACF Fiorentina' },
+  { id: 'Q1893', label: 'Atalanta', searchName: 'Atalanta BC' },
   // Bundesliga
-  { id: 'Q15789', label: 'Bayern Münih' },
+  { id: 'Q15789', label: 'Bayern Münih', searchName: 'FC Bayern Munich' },
   { id: 'Q41420', label: 'Borussia Dortmund' },
   { id: 'Q104765', label: 'Bayer Leverkusen' },
   { id: 'Q154191', label: 'RB Leipzig' },
   { id: 'Q38245', label: 'Eintracht Frankfurt' },
   { id: 'Q2228', label: 'VfB Stuttgart' },
-  { id: 'Q44329', label: 'Schalke 04' },
+  { id: 'Q44329', label: 'Schalke 04', searchName: 'FC Schalke 04' },
   // Avrupa Devleri
   { id: 'Q483020', label: 'Paris Saint-Germain' },
   { id: 'Q48288', label: 'Olympique Lyonnais' },
   { id: 'Q132885', label: 'Olympique de Marseille' },
   { id: 'Q180323', label: 'AS Monaco' },
-  { id: 'Q81888', label: 'Ajax' },
+  { id: 'Q81888', label: 'Ajax', searchName: 'AFC Ajax' },
   { id: 'Q11934', label: 'PSV Eindhoven' },
   { id: 'Q124727', label: 'Feyenoord' },
-  { id: 'Q128446', label: 'Porto' },
-  { id: 'Q131499', label: 'Benfica' },
+  { id: 'Q128446', label: 'Porto', searchName: 'FC Porto' },
+  { id: 'Q131499', label: 'Benfica', searchName: 'S.L. Benfica' },
   { id: 'Q756784', label: 'Sporting CP' }
 ];
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
-async function fetchLast30YearsForClub(club) {
-  // 1996 ve sonrası oynamış (veya tarih bilgisi eksik olan) tüm futbolcular
+// 0 futbolcu dönerse kulübün gerçek Wikidata Q-kodunu otomatik bul
+async function findRealClubQid(searchTerm) {
+  try {
+    const url = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(searchTerm)}&language=en&format=json&limit=5`;
+    const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(8000) });
+    const data = await res.json();
+    for (const item of data.search || []) {
+      const desc = (item.description || '').toLowerCase();
+      if (desc.includes('football') || desc.includes('soccer') || desc.includes('sports club')) {
+        return item.id;
+      }
+    }
+    return data.search?.[0]?.id || null;
+  } catch {
+    return null;
+  }
+}
+
+async function queryPlayersByQid(qid, attempt = 1) {
+  // En hafif SPARQL sorgusu (P31 Q5 kaldırıldı -> çok hızlı)
   const sparql = `
     SELECT DISTINCT ?player ?playerLabel WHERE {
-      ?player wdt:P31 wd:Q5 ;
-              p:P54 ?st .
-      ?st ps:P54 wd:${club.id} .
-      OPTIONAL { ?st pq:P580 ?start . }
-      OPTIONAL { ?st pq:P582 ?end . }
-      FILTER (
-        (!BOUND(?start) && !BOUND(?end)) ||
-        (BOUND(?start) && YEAR(?start) >= 1996) ||
-        (BOUND(?end) && YEAR(?end) >= 1996)
-      )
-      SERVICE wikibase:label { bd:serviceParam wikibase:language "tr,en,es,fr,de,it,pt". }
+      ?player wdt:P54 wd:${qid} .
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "tr,en". }
     }
-    LIMIT 2500
+    LIMIT 1500
   `;
 
   const url = `https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(sparql)}`;
-  const res = await fetch(url, {
-    headers: { 'User-Agent': USER_AGENT, 'Accept': 'application/sparql-results+json' },
-    signal: AbortSignal.timeout(20000)
-  });
+  try {
+    const res = await fetch(url, {
+      headers: { 'User-Agent': USER_AGENT, 'Accept': 'application/sparql-results+json' },
+      signal: AbortSignal.timeout(25000)
+    });
 
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const data = await res.json();
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
 
-  const players = [];
-  const seen = new Set();
-  for (const b of data.results?.bindings || []) {
-    const id = b.player?.value?.split('/').pop();
-    const name = b.playerLabel?.value;
-    if (!id || !name || /^Q\d+$/.test(name) || seen.has(id)) continue;
-    seen.add(id);
-    players.push({ id, name });
+    const players = [];
+    const seen = new Set();
+    for (const b of data.results?.bindings || []) {
+      const id = b.player?.value?.split('/').pop();
+      const name = b.playerLabel?.value;
+      if (!id || !name || /^Q\d+$/.test(name) || seen.has(id)) continue;
+      seen.add(id);
+      players.push({ id, name });
+    }
+    return players;
+  } catch (err) {
+    if (attempt < 3) {
+      await sleep(2500);
+      return queryPlayersByQid(qid, attempt + 1);
+    }
+    throw err;
   }
-  return players;
 }
 
 async function main() {
@@ -126,14 +142,28 @@ async function main() {
   for (let i = 0; i < CLUBS.length; i++) {
     const club = CLUBS[i];
     try {
-      const players = await fetchLast30YearsForClub(club);
+      let players = await queryPlayersByQid(club.id);
+
+      // Eğer 0 dönerse gerçek Q-kodunu otomatik bulup tekrar çek
+      if (players.length === 0) {
+        const realQid = await findRealClubQid(club.searchName || club.label);
+        if (realQid && realQid !== club.id) {
+          await sleep(800);
+          players = await queryPlayersByQid(realQid);
+          console.log(`[${i + 1}/${CLUBS.length}] ${club.label} (oto-düzeltildi: ${realQid}): ${players.length} futbolcu`);
+        } else {
+          console.log(`[${i + 1}/${CLUBS.length}] ${club.label}: 0 futbolcu`);
+        }
+      } else {
+        console.log(`[${i + 1}/${CLUBS.length}] ${club.label}: ${players.length} futbolcu`);
+      }
+
       db[club.id] = { label: club.label, players };
-      console.log(`[${i + 1}/${CLUBS.length}] ${club.label}: ${players.length} futbolcu`);
     } catch (err) {
       console.error(`[HATA] ${club.label}:`, err.message);
       db[club.id] = { label: club.label, players: [] };
     }
-    await sleep(1200); // Wikidata limitine takılmamak için 1.2sn bekleme
+    await sleep(900);
   }
 
   const outPath = path.join(outDir, 'teams_30y.json');
