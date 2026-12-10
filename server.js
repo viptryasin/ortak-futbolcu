@@ -449,6 +449,19 @@ io.on('connection', (socket) => {
       const winner = room.players.find(p => p.id === socket.id);
       if (winner) winner.score += 1;
 
+      if (winner && winner.score >= WIN_SCORE) {
+        clearRoomTimer(room);
+        room.phase = 'GAME_OVER';
+        room.rematchVotes = new Set();
+
+        io.to(room.id).emit('game_over', {
+          winner: { id: winner.id, name: winner.name },
+          lastAnswer: matched.name,
+          players: room.players
+        });
+        return;
+      }
+
       const sampleNames = room.commonPlayers.slice(0, 6).map(p => p.name).join(', ');
       resetToTeamSelection(
         room.id,
