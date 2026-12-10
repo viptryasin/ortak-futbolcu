@@ -45,14 +45,62 @@
       overflow-x: hidden;
     }
 
+    /* CANLI STADYUM ARKA PLANI & MAÇTA BULANIKLIK */
     .full-bg {
       position: fixed;
-      inset: 0;
+      inset: -14px;
       z-index: 0;
-      background: url('/kapak.jpeg'), url('/kapak.jpg'), radial-gradient(circle at 50% 25%, #1d3557 0%, #070c14 100%);
-      background-position: center 22%;
+      background: url('/kapak.jpg'), url('/kapak.jpeg'), radial-gradient(circle at 50% 25%, #1d3557 0%, #070c14 100%);
+      background-position: center center;
       background-size: cover;
       background-repeat: no-repeat;
+      transition: filter 0.6s ease, transform 0.6s ease;
+    }
+
+    body.in-match .full-bg {
+      filter: blur(6px) brightness(0.75);
+      transform: scale(1.04);
+    }
+
+    /* HAREKETLİ STADYUM PROJEKTÖR IŞIK HÜZMELERİ */
+    .stadium-beams {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .beam {
+      position: absolute;
+      top: -20%;
+      width: 42vw;
+      height: 140vh;
+      opacity: 0.22;
+      filter: blur(26px);
+      transform-origin: top center;
+    }
+
+    .beam.left-beam {
+      left: 6%;
+      background: linear-gradient(180deg, rgba(254, 202, 202, 0.85) 0%, rgba(239, 68, 68, 0.25) 45%, transparent 85%);
+      animation: sweepLeft 7s ease-in-out infinite alternate;
+    }
+
+    .beam.right-beam {
+      right: 6%;
+      background: linear-gradient(180deg, rgba(191, 219, 254, 0.85) 0%, rgba(59, 130, 246, 0.25) 45%, transparent 85%);
+      animation: sweepRight 8s ease-in-out infinite alternate;
+    }
+
+    @keyframes sweepLeft {
+      0% { transform: rotate(-18deg); opacity: 0.16; }
+      100% { transform: rotate(14deg); opacity: 0.3; }
+    }
+
+    @keyframes sweepRight {
+      0% { transform: rotate(18deg); opacity: 0.16; }
+      100% { transform: rotate(-14deg); opacity: 0.3; }
     }
 
     .full-vignette {
@@ -60,7 +108,14 @@
       inset: 0;
       z-index: 1;
       pointer-events: none;
-      background: linear-gradient(180deg, rgba(7, 12, 20, 0.72) 0%, rgba(7, 12, 20, 0.22) 45%, rgba(16, 48, 22, 0.55) 78%, rgba(7, 12, 20, 0.94) 100%);
+      background: linear-gradient(180deg, rgba(7, 12, 20, 0.58) 0%, rgba(7, 12, 20, 0.18) 45%, rgba(7, 12, 20, 0.45) 78%, rgba(7, 12, 20, 0.9) 100%);
+      transition: background 0.5s ease;
+    }
+
+    body.in-match .full-vignette {
+      background:
+        linear-gradient(90deg, rgba(220, 38, 38, 0.28) 0%, rgba(7, 12, 20, 0.55) 50%, rgba(37, 99, 235, 0.28) 100%),
+        linear-gradient(180deg, rgba(7, 12, 20, 0.72) 0%, rgba(7, 12, 20, 0.45) 50%, rgba(7, 12, 20, 0.92) 100%);
     }
 
     .panic-edges {
@@ -85,16 +140,7 @@
       background: #000;
     }
 
-    .vs-half {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 20px 12px;
-      overflow: hidden;
-    }
-
+    .vs-half { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 12px; overflow: hidden; }
     .vs-half.left { background: linear-gradient(180deg, #1d4ed8 0%, #0284c7 50%, #1e40af 100%); border-right: 4px solid #070c14; }
     .vs-half.right { background: linear-gradient(180deg, #15803d 0%, #10b981 50%, #047857 100%); border-left: 4px solid #070c14; }
 
@@ -105,82 +151,25 @@
       background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0px, rgba(255, 255, 255, 0.28) 3px, transparent 3px, transparent 16px, rgba(255, 255, 255, 0.14) 16px, rgba(255, 255, 255, 0.14) 22px, transparent 22px, transparent 44px);
       animation: speedRush 0.35s linear infinite;
     }
-
     @keyframes speedRush { 0% { transform: translateX(0); opacity: 0.85; } 50% { transform: translateX(14px); opacity: 1; } 100% { transform: translateX(0); opacity: 0.85; } }
 
     .vs-intro-char { position: relative; z-index: 2; filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.65)); }
     .vs-half.left .vs-intro-char { animation: introSlideL 0.55s cubic-bezier(0.16, 1, 0.3, 1); }
     .vs-half.right .vs-intro-char { animation: introSlideR 0.55s cubic-bezier(0.16, 1, 0.3, 1); }
-
     @keyframes introSlideL { 0% { transform: translateX(-140px) scale(0.7); opacity: 0; } 100% { transform: translateX(0) scale(1); opacity: 1; } }
     @keyframes introSlideR { 0% { transform: translateX(140px) scale(0.7); opacity: 0; } 100% { transform: translateX(0) scale(1); opacity: 1; } }
 
-    .vs-plate {
-      position: relative;
-      z-index: 2;
-      margin-top: 12px;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(7, 12, 20, 0.86);
-      border: 2px solid rgba(255, 255, 255, 0.35);
-      border-radius: 999px;
-      padding: 6px 16px 6px 8px;
-      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.55);
-    }
-
-    .vs-star-badge {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #a855f7, #6d28d9);
-      border: 2px solid #facc15;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Barlow Condensed', sans-serif;
-      font-weight: 800;
-      font-size: 1.1rem;
-      color: #fff;
-    }
-
+    .vs-plate { position: relative; z-index: 2; margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; background: rgba(7, 12, 20, 0.86); border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 999px; padding: 6px 16px 6px 8px; box-shadow: 0 10px 22px rgba(0, 0, 0, 0.55); }
+    .vs-star-badge { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #a855f7, #6d28d9); border: 2px solid #facc15; display: flex; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 1.1rem; color: #fff; }
     .vs-plate-info { text-align: left; }
     .vs-plate-name { font-size: 0.92rem; font-weight: 900; color: #facc15; line-height: 1.05; }
     .vs-plate-team { font-size: 0.74rem; font-weight: 800; color: #fff; text-transform: uppercase; }
 
     .vs-center-emblem { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
-
-    .vs-3d-badge {
-      font-family: 'Barlow Condensed', sans-serif;
-      font-style: italic;
-      font-weight: 800;
-      font-size: clamp(4.8rem, 16vw, 7.6rem);
-      line-height: 0.85;
-      background: linear-gradient(180deg, #fef08a 0%, #facc15 45%, #ea580c 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      -webkit-text-stroke: 3px #451a03;
-      filter: drop-shadow(0 8px 0 #451a03) drop-shadow(0 0 32px rgba(250, 204, 21, 0.9));
-      animation: vsSlam 0.45s cubic-bezier(0.18, 0.95, 0.3, 1.2);
-    }
-
+    .vs-3d-badge { font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: clamp(4.8rem, 16vw, 7.6rem); line-height: 0.85; background: linear-gradient(180deg, #fef08a 0%, #facc15 45%, #ea580c 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; -webkit-text-stroke: 3px #451a03; filter: drop-shadow(0 8px 0 #451a03) drop-shadow(0 0 32px rgba(250, 204, 21, 0.9)); animation: vsSlam 0.45s cubic-bezier(0.18, 0.95, 0.3, 1.2); }
     @keyframes vsSlam { 0% { transform: scale(2.8) rotate(-12deg); opacity: 0; } 75% { transform: scale(0.92) rotate(3deg); opacity: 1; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
 
-    .vs-intro-count {
-      margin-top: 10px;
-      padding: 6px 22px;
-      border-radius: 999px;
-      background: rgba(7, 12, 20, 0.9);
-      border: 2px solid var(--gold);
-      font-family: 'Barlow Condensed', sans-serif;
-      font-style: italic;
-      font-weight: 800;
-      font-size: clamp(2.2rem, 7vw, 3.2rem);
-      color: var(--gold);
-      box-shadow: 0 0 24px rgba(250, 204, 21, 0.7);
-      animation: digitPulse 0.9s ease infinite;
-    }
-
+    .vs-intro-count { margin-top: 10px; padding: 6px 22px; border-radius: 999px; background: rgba(7, 12, 20, 0.9); border: 2px solid var(--gold); font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: clamp(2.2rem, 7vw, 3.2rem); color: var(--gold); box-shadow: 0 0 24px rgba(250, 204, 21, 0.7); animation: digitPulse 0.9s ease infinite; }
     @keyframes digitPulse { 0% { transform: scale(0.8); } 45% { transform: scale(1.15); } 100% { transform: scale(1); } }
 
     /* TAM EKRAN 5 SANİYELİK GOL / TUR SONU SAHNESİ */
@@ -224,7 +213,7 @@
     .shake { animation: shake 0.3s ease; }
     .hidden { display: none !important; }
 
-    /* KAFA TOPU 2 ÜST HUD BARI */
+    /* ÜST HUD */
     .hud-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .hud-chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .hud-chip { display: inline-flex; align-items: center; gap: 6px; background: rgba(7, 12, 20, 0.85); border: 2px solid rgba(255, 255, 255, 0.2); border-radius: 999px; padding: 5px 12px 5px 6px; font-size: 0.78rem; font-weight: 900; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5); }
@@ -232,7 +221,7 @@
     .hud-ico.star { background: linear-gradient(135deg, #a855f7, #6d28d9); border: 1px solid var(--gold); }
     .hud-ico.fire { background: linear-gradient(135deg, #f97316, #dc2626); }
     .hud-ico.bolt { background: linear-gradient(135deg, #38bdf8, #2563eb); }
-    .hud-icon-btn { width: 40px; height: 40px; border-radius: 50%; background: rgba(7, 12, 20, 0.85); border: 2px solid rgba(255, 255, 255, 0.25); color: #fff; font-size: 1.05rem; display: flex; align-items: center; justify-content: center; padding: 0; }
+    .hud-icon-btn { width: 42px; height: 42px; border-radius: 50%; background: rgba(7, 12, 20, 0.88); border: 2px solid rgba(250, 204, 21, 0.5); color: #fff; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; padding: 0; }
 
     /* ANA EKRAN GÖVDESİ */
     .lobby-hub-grid { display: grid; grid-template-columns: 1fr 1.25fr; align-items: center; gap: 20px; margin: auto 0; padding: 12px 0; }
@@ -247,7 +236,7 @@
     .podium-hint { margin-top: 6px; font-size: 0.66rem; font-weight: 800; color: var(--gold); text-transform: uppercase; letter-spacing: 0.7px; }
 
     .hub-cards { display: flex; flex-direction: column; gap: 10px; }
-    .arena-hero-card { position: relative; min-height: 128px; border-radius: 20px; border: 3px solid #f8fafc; background: linear-gradient(135deg, rgba(220, 38, 38, 0.72) 0%, rgba(15, 23, 42, 0.9) 50%, rgba(37, 99, 235, 0.72) 100%); padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between; text-align: left; color: #fff; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65); overflow: hidden; }
+    .arena-hero-card { position: relative; min-height: 128px; border-radius: 20px; border: 3px solid #f8fafc; background: linear-gradient(135deg, rgba(220, 38, 38, 0.75) 0%, rgba(15, 23, 42, 0.9) 50%, rgba(37, 99, 235, 0.75) 100%); padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between; text-align: left; color: #fff; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65); overflow: hidden; }
     .arena-card-title { font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 2.4rem; line-height: 0.9; text-transform: uppercase; text-shadow: 0 4px 14px rgba(0, 0, 0, 0.8); }
     .arena-card-sub { font-size: 0.76rem; font-weight: 800; color: var(--gold); text-transform: uppercase; letter-spacing: 0.8px; }
 
@@ -264,6 +253,44 @@
     .hb-dock-item { min-height: 54px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px; }
     .hb-dock-item .di { font-size: 1.25rem; line-height: 1; }
     .hb-dock-item .dl { font-size: 0.65rem; font-weight: 800; text-transform: uppercase; color: var(--muted); }
+
+    /* SES AYARLARI SLIDER SATIRLARI */
+    .audio-row {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .audio-row-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .audio-toggle {
+      width: auto;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      background: var(--green);
+      color: #fff;
+    }
+
+    .audio-toggle.off {
+      background: #334155;
+      color: #94a3b8;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
 
     button { width: 100%; border: none; font-weight: 800; cursor: pointer; transition: transform 0.08s, filter 0.15s; }
     button:active:not(:disabled) { transform: translateY(2px) scale(0.98); }
@@ -382,6 +409,10 @@
 </head>
 <body>
   <div class="full-bg"></div>
+  <div class="stadium-beams">
+    <div class="beam left-beam"></div>
+    <div class="beam right-beam"></div>
+  </div>
   <div class="full-vignette"></div>
   <div class="panic-edges" id="panic-edges"></div>
 
@@ -441,7 +472,7 @@
           <div class="hud-chip"><span class="hud-ico fire">🔥</span><span id="stat-streak">0</span> Seri</div>
           <div class="hud-chip"><span class="hud-ico bolt">⚡</span><span id="stat-fastest">-</span></div>
         </div>
-        <button id="sound-toggle-btn" type="button" class="hud-icon-btn" title="Ses">🔊</button>
+        <button id="open-audio-btn" type="button" class="hud-icon-btn" title="Ses Ayarları">🔊</button>
       </div>
 
       <div class="lobby-hub-grid">
@@ -496,7 +527,7 @@
       </div>
     </section>
 
-    <!-- 2B. LOBİ OLUŞTUR (İSİM SORMAZ, PROFİLDEN ALIR) -->
+    <!-- 2B. LOBİ OLUŞTUR -->
     <section id="create-lobby-screen" class="screen center-col hidden">
       <div class="glass-box">
         <div class="box-top">
@@ -555,7 +586,7 @@
       </div>
     </section>
 
-    <!-- 2C. LOBİ KATIL (İSİM SORMAZ, PROFİLDEN ALIR) -->
+    <!-- 2C. LOBİ KATIL -->
     <section id="join-lobby-screen" class="screen center-col hidden">
       <div class="glass-box">
         <div class="box-top">
@@ -741,27 +772,59 @@
     </section>
   </div>
 
+  <!-- SES AYARLARI MODALI -->
+  <div id="audio-modal" class="modal-bg hidden">
+    <div class="modal-box">
+      <h3>🔊 Ses Ayarları</h3>
+
+      <div class="audio-row">
+        <div class="audio-row-head">
+          <span>🎵 Ana Menü Müziği</span>
+          <button type="button" class="audio-toggle" id="toggle-music-btn">Açık</button>
+        </div>
+        <input type="range" id="vol-music" min="0" max="100" value="45" />
+      </div>
+
+      <div class="audio-row">
+        <div class="audio-row-head">
+          <span>🏟️ Tribün Sesleri</span>
+          <button type="button" class="audio-toggle" id="toggle-crowd-btn">Açık</button>
+        </div>
+        <input type="range" id="vol-crowd" min="0" max="100" value="55" />
+      </div>
+
+      <div class="audio-row">
+        <div class="audio-row-head">
+          <span>⚽ Gol &amp; Oyun Efektleri</span>
+          <button type="button" class="audio-toggle" id="toggle-sfx-btn">Açık</button>
+        </div>
+        <input type="range" id="vol-sfx" min="0" max="100" value="80" />
+      </div>
+
+      <div class="stack" style="margin-top: 12px;">
+        <button type="button" id="mute-all-btn" class="btn-big btn-red">🔇 Tümünü Sessize Al</button>
+        <button type="button" id="close-audio-btn" class="btn-big btn-green">Tamam</button>
+      </div>
+    </div>
+  </div>
+
   <!-- İSİM, KARAKTER & FORMA MODALI -->
   <div id="avatar-modal" class="modal-bg hidden">
     <div class="modal-box">
       <h3>Oyuncu Profili</h3>
       <div class="custom-preview" id="modal-avatar-preview"></div>
-
       <div class="field">
         <label for="profile-username">Oyuncu Adın</label>
         <input id="profile-username" type="text" placeholder="Adını yaz..." maxlength="18" autocomplete="off" />
       </div>
-
       <div class="field">
         <label>Karakter Seç</label>
         <div class="picker-grid" id="head-picker"></div>
       </div>
-
       <div class="field">
         <label>Forma Giydir</label>
         <div class="picker-grid six" id="jersey-picker"></div>
       </div>
-
       <button id="save-avatar-btn" class="btn-big btn-green">Kaydet</button>
     </div>
   </div>
@@ -782,7 +845,252 @@
     const socket = io();
     function vibrate(pattern) { if (navigator.vibrate) { try { navigator.vibrate(pattern); } catch {} } }
 
-    // --- GELİŞMİŞ GÖLGELİ ÇİZGİ KARAKTER & FORMA MOTORU ---
+    // --- GELİŞMİŞ WEB AUDIO SES MOTORU (MÜZİK + TRİBÜN + GOL + EFEKTLER) ---
+    function loadAudioSettings() {
+      try {
+        const s = JSON.parse(localStorage.getItem('da_audio_v2'));
+        if (s) return s;
+      } catch {}
+      return { musicOn: true, musicVol: 0.45, crowdOn: true, crowdVol: 0.55, sfxOn: true, sfxVol: 0.8 };
+    }
+
+    let audioCfg = loadAudioSettings();
+    let audioCtx = null;
+    let musicInterval = null;
+    let musicStep = 0;
+    let crowdNode = null;
+    let crowdGainNode = null;
+    let isInMatchScreen = false;
+
+    function saveAudioSettings() {
+      localStorage.setItem('da_audio_v2', JSON.stringify(audioCfg));
+      syncAudioUI();
+      updateAmbientAudio();
+    }
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = 'sine', gainVal = 0.14, delay = 0, useSfxVol = true) {
+      if (useSfxVol && (!audioCfg.sfxOn || audioCfg.sfxVol <= 0)) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const vol = useSfxVol ? gainVal * audioCfg.sfxVol : gainVal;
+      if (vol <= 0.001) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    // ANA MENÜ MÜZİĞİ (TEMPOLU STADYUM SYNTH DÖNGÜSÜ)
+    const MENU_MELODY = [261.63, 329.63, 392.0, 523.25, 392.0, 329.63, 293.66, 392.0, 440.0, 523.25, 440.0, 392.0, 349.23, 440.0, 392.0, 329.63];
+    const MENU_BASS = [130.81, 130.81, 196.0, 196.0, 146.83, 146.83, 196.0, 196.0];
+
+    function startMenuMusic() {
+      if (musicInterval || !audioCfg.musicOn || audioCfg.musicVol <= 0 || isInMatchScreen) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      musicInterval = setInterval(() => {
+        if (!audioCfg.musicOn || audioCfg.musicVol <= 0 || isInMatchScreen) {
+          stopMenuMusic();
+          return;
+        }
+        const note = MENU_MELODY[musicStep % MENU_MELODY.length];
+        const bass = MENU_BASS[Math.floor(musicStep / 2) % MENU_BASS.length];
+        playTone(note, 0.22, 'triangle', 0.09 * audioCfg.musicVol, 0, false);
+        if (musicStep % 2 === 0) {
+          playTone(bass, 0.34, 'sine', 0.11 * audioCfg.musicVol, 0, false);
+        }
+        musicStep++;
+      }, 250);
+    }
+
+    function stopMenuMusic() {
+      if (musicInterval) {
+        clearInterval(musicInterval);
+        musicInterval = null;
+      }
+    }
+
+    // TRİBÜN UĞULTUSU (FİLTRELENMİŞ CANLI STADYUM SESİ)
+    function startCrowdAmbience() {
+      if (crowdNode || !audioCfg.crowdOn || audioCfg.crowdVol <= 0 || !isInMatchScreen) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      const bufferSize = ctx.sampleRate * 3;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      let lastOut = 0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        data[i] = (lastOut + 0.04 * white) / 1.04;
+        lastOut = data[i];
+        data[i] *= 2.8;
+      }
+
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 620;
+      filter.Q.value = 0.7;
+
+      const gain = ctx.createGain();
+      gain.gain.value = 0.14 * audioCfg.crowdVol;
+
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      source.start();
+
+      crowdNode = source;
+      crowdGainNode = gain;
+    }
+
+    function stopCrowdAmbience() {
+      if (crowdNode) {
+        try { crowdNode.stop(); } catch {}
+        crowdNode = null;
+        crowdGainNode = null;
+      }
+    }
+
+    function updateAmbientAudio() {
+      if (isInMatchScreen) {
+        stopMenuMusic();
+        if (audioCfg.crowdOn && audioCfg.crowdVol > 0) {
+          if (crowdGainNode) crowdGainNode.gain.value = 0.14 * audioCfg.crowdVol;
+          else startCrowdAmbience();
+        } else {
+          stopCrowdAmbience();
+        }
+      } else {
+        stopCrowdAmbience();
+        if (audioCfg.musicOn && audioCfg.musicVol > 0) startMenuMusic();
+        else stopMenuMusic();
+      }
+    }
+
+    // İLK DOKUNUŞTA SES MOTORUNU UYANDIR
+    function unlockAudioOnFirstGesture() {
+      getAudioCtx();
+      updateAmbientAudio();
+      window.removeEventListener('pointerdown', unlockAudioOnFirstGesture);
+      window.removeEventListener('keydown', unlockAudioOnFirstGesture);
+    }
+    window.addEventListener('pointerdown', unlockAudioOnFirstGesture);
+    window.addEventListener('keydown', unlockAudioOnFirstGesture);
+
+    // GOL SESİ (TRİBÜN PATLAMASI + KORNA + FANFAR)
+    function playGoalSound() {
+      if (!audioCfg.sfxOn || audioCfg.sfxVol <= 0) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      // Tribün kükremesi
+      const dur = 1.9;
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+      const ch = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < ch.length; i++) {
+        const w = Math.random() * 2 - 1;
+        ch[i] = (last + 0.06 * w) / 1.06;
+        last = ch[i];
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const filt = ctx.createBiquadFilter();
+      filt.type = 'bandpass';
+      filt.frequency.value = 900;
+      const g = ctx.createGain();
+      const now = ctx.currentTime;
+      g.gain.setValueAtTime(0.01, now);
+      g.gain.linearRampToValueAtTime(0.38 * audioCfg.sfxVol, now + 0.18);
+      g.gain.exponentialRampToValueAtTime(0.005, now + dur);
+      src.connect(filt); filt.connect(g); g.connect(ctx.destination);
+      src.start(now);
+
+      // Stadyum kornası & zafer fanfarı
+      playTone(392.0, 0.18, 'sawtooth', 0.12, 0);
+      playTone(523.25, 0.22, 'sawtooth', 0.14, 0.14);
+      playTone(659.25, 0.24, 'sawtooth', 0.14, 0.28);
+      playTone(783.99, 0.55, 'triangle', 0.18, 0.42);
+    }
+
+    const sfx = {
+      whistle: () => { playTone(1650, 0.14, 'triangle', 0.14, 0); playTone(1850, 0.22, 'triangle', 0.14, 0.12); },
+      tick: () => playTone(880, 0.06, 'square', 0.06, 0),
+      win: () => { playTone(523, 0.12, 'sine', 0.14, 0); playTone(659, 0.12, 'sine', 0.14, 0.1); playTone(784, 0.28, 'sine', 0.18, 0.2); },
+      wrong: () => { playTone(210, 0.14, 'sawtooth', 0.11, 0); playTone(165, 0.18, 'sawtooth', 0.11, 0.12); },
+      goal: playGoalSound
+    };
+
+    // SES AYARLARI MODALI
+    const audioModal = document.getElementById('audio-modal');
+    const openAudioBtn = document.getElementById('open-audio-btn');
+    const toggleMusicBtn = document.getElementById('toggle-music-btn');
+    const toggleCrowdBtn = document.getElementById('toggle-crowd-btn');
+    const toggleSfxBtn = document.getElementById('toggle-sfx-btn');
+    const volMusicInput = document.getElementById('vol-music');
+    const volCrowdInput = document.getElementById('vol-crowd');
+    const volSfxInput = document.getElementById('vol-sfx');
+
+    function syncAudioUI() {
+      const anyOn = (audioCfg.musicOn && audioCfg.musicVol > 0) || (audioCfg.crowdOn && audioCfg.crowdVol > 0) || (audioCfg.sfxOn && audioCfg.sfxVol > 0);
+      openAudioBtn.textContent = anyOn ? '🔊' : '🔇';
+
+      toggleMusicBtn.textContent = audioCfg.musicOn ? 'Açık' : 'Kapalı';
+      toggleMusicBtn.classList.toggle('off', !audioCfg.musicOn);
+      volMusicInput.value = Math.round(audioCfg.musicVol * 100);
+
+      toggleCrowdBtn.textContent = audioCfg.crowdOn ? 'Açık' : 'Kapalı';
+      toggleCrowdBtn.classList.toggle('off', !audioCfg.crowdOn);
+      volCrowdInput.value = Math.round(audioCfg.crowdVol * 100);
+
+      toggleSfxBtn.textContent = audioCfg.sfxOn ? 'Açık' : 'Kapalı';
+      toggleSfxBtn.classList.toggle('off', !audioCfg.sfxOn);
+      volSfxInput.value = Math.round(audioCfg.sfxVol * 100);
+    }
+    syncAudioUI();
+
+    openAudioBtn.addEventListener('click', () => { syncAudioUI(); audioModal.classList.remove('hidden'); });
+    document.getElementById('close-audio-btn').addEventListener('click', () => audioModal.classList.add('hidden'));
+    audioModal.addEventListener('click', (e) => { if (e.target === audioModal) audioModal.classList.add('hidden'); });
+
+    toggleMusicBtn.addEventListener('click', () => { audioCfg.musicOn = !audioCfg.musicOn; saveAudioSettings(); });
+    toggleCrowdBtn.addEventListener('click', () => { audioCfg.crowdOn = !audioCfg.crowdOn; saveAudioSettings(); });
+    toggleSfxBtn.addEventListener('click', () => { audioCfg.sfxOn = !audioCfg.sfxOn; saveAudioSettings(); if (audioCfg.sfxOn) sfx.tick(); });
+
+    volMusicInput.addEventListener('input', () => { audioCfg.musicVol = Number(volMusicInput.value) / 100; if (audioCfg.musicVol > 0) audioCfg.musicOn = true; saveAudioSettings(); });
+    volCrowdInput.addEventListener('input', () => { audioCfg.crowdVol = Number(volCrowdInput.value) / 100; if (audioCfg.crowdVol > 0) audioCfg.crowdOn = true; saveAudioSettings(); });
+    volSfxInput.addEventListener('input', () => { audioCfg.sfxVol = Number(volSfxInput.value) / 100; if (audioCfg.sfxVol > 0) audioCfg.sfxOn = true; saveAudioSettings(); });
+
+    document.getElementById('mute-all-btn').addEventListener('click', () => {
+      audioCfg.musicOn = false;
+      audioCfg.crowdOn = false;
+      audioCfg.sfxOn = false;
+      saveAudioSettings();
+    });
+
+    // --- AVATAR & FORMA SVG MOTORU ---
     const HEADS = [
       { id: 'spiky', skin1: '#fbd3b0', skin2: '#df9e6e', hair1: '#6b3e26', hair2: '#3a1f10', eye: '#4a2c1d', beard: true, style: 'spiky' },
       { id: 'blonde', skin1: '#ffe0c4', skin2: '#e6ae82', hair1: '#fde047', hair2: '#ca8a04', eye: '#0284c7', beard: false, style: 'wave' },
@@ -806,77 +1114,37 @@
     }
     let myAvatar = loadMyAvatar();
     let myUsername = (localStorage.getItem('da_username') || '').trim() || 'Dönek Adam';
-
     let svgUidCounter = 0;
 
     function buildHeadSVG(headId) {
       const h = HEADS.find(x => x.id === headId) || HEADS[0];
       const uid = ++svgUidCounter;
       let hairSvg = '';
+      if (h.style === 'spiky') hairSvg = `<path d="M23 36 Q20 12 38 14 L46 4 L55 12 L68 6 L66 17 Q78 16 77 36 Q68 23 50 22 Q32 23 23 36 Z" fill="url(#hair_${uid})" stroke="#090d16" stroke-width="2.4" stroke-linejoin="round"/><path d="M36 16 Q48 11 60 15" stroke="rgba(255,255,255,0.35)" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+      else if (h.style === 'wave') hairSvg = `<path d="M22 38 Q20 10 52 9 Q78 10 78 35 Q66 20 44 23 Q30 25 22 38 Z" fill="url(#hair_${uid})" stroke="#090d16" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 16 Q50 12 66 18" stroke="rgba(255,255,255,0.45)" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+      else if (h.style === 'mohawk') hairSvg = `<path d="M40 24 L44 3 L50 8 L56 3 L60 24 Q50 20 40 24 Z" fill="url(#hair_${uid})" stroke="#090d16" stroke-width="2.4" stroke-linejoin="round"/><path d="M34 32 L36 35" stroke="${h.skin1}" stroke-width="2.2"/>`;
+      else if (h.style === 'dreads') hairSvg = `<path d="M21 48 Q19 12 50 10 Q81 12 79 48 L72 45 Q71 23 50 23 Q29 23 28 45 Z" fill="url(#hair_${uid})" stroke="#090d16" stroke-width="2.4"/><circle cx="25" cy="40" r="2.2" fill="#facc15"/><circle cx="75" cy="40" r="2.2" fill="#facc15"/>`;
+      else if (h.style === 'bandana') hairSvg = `<path d="M23 39 Q22 12 50 11 Q78 12 77 39 Z" fill="url(#hair_${uid})" stroke="#090d16" stroke-width="2.4"/><path d="M24 25 Q50 21 76 25 L76 32 Q50 28 24 32 Z" fill="#dc2626" stroke="#090d16" stroke-width="2"/><path d="M26 28 Q50 25 74 28" stroke="#facc15" stroke-width="2" fill="none"/>`;
 
-      if (h.style === 'spiky') {
-        hairSvg = `
-          <path d="M23 36 Q20 12 38 14 L46 4 L55 12 L68 6 L66 17 Q78 16 77 36 Q68 23 50 22 Q32 23 23 36 Z" fill="url(#hair_${uid})" stroke="#090d16" stroke-width="2.4" stroke-linejoin="round"/>
-          <path d="M36 16 Q48 11 60 15" stroke="rgba(255,255,255,0.35)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-        `;
-      } else if (h.style === 'wave') {
-        hairSvg = `
-          <path d="M22 38 Q20 10 52 9 Q78 10 78 35 Q66 20 44 23 Q30 25 22 38 Z" fill="url(#hair_${uid})" stroke="#090d16" stroke-width="2.4" stroke-linejoin="round"/>
-          <path d="M32 16 Q50 12 66 18" stroke="rgba(255,255,255,0.45)" stroke-width="3" fill="none" stroke-linecap="round"/>
-        `;
-      } else if (h.style === 'mohawk') {
-        hairSvg = `
-          <path d="M40 24 L44 3 L50 8 L56 3 L60 24 Q50 20 40 24 Z" fill="url(#hair_${uid})" stroke="#090d16" stroke-width="2.4" stroke-linejoin="round"/>
-          <path d="M34 32 L36 35" stroke="${h.skin1}" stroke-width="2.2"/>
-        `;
-      } else if (h.style === 'dreads') {
-        hairSvg = `
-          <path d="M21 48 Q19 12 50 10 Q81 12 79 48 L72 45 Q71 23 50 23 Q29 23 28 45 Z" fill="url(#hair_${uid})" stroke="#090d16" stroke-width="2.4"/>
-          <circle cx="25" cy="40" r="2.2" fill="#facc15"/><circle cx="75" cy="40" r="2.2" fill="#facc15"/>
-        `;
-      } else if (h.style === 'bandana') {
-        hairSvg = `
-          <path d="M23 39 Q22 12 50 11 Q78 12 77 39 Z" fill="url(#hair_${uid})" stroke="#090d16" stroke-width="2.4"/>
-          <path d="M24 25 Q50 21 76 25 L76 32 Q50 28 24 32 Z" fill="#dc2626" stroke="#090d16" stroke-width="2"/>
-          <path d="M26 28 Q50 25 74 28" stroke="#facc15" stroke-width="2" fill="none"/>
-        `;
-      }
-
-      const beardSvg = h.beard
-        ? `<path d="M29 48 Q33 67 50 68 Q67 67 71 48 Q65 60 50 61 Q35 60 29 48 Z" fill="url(#hair_${uid})" opacity="0.58"/>`
-        : '';
-
+      const beardSvg = h.beard ? `<path d="M29 48 Q33 67 50 68 Q67 67 71 48 Q65 60 50 61 Q35 60 29 48 Z" fill="url(#hair_${uid})" opacity="0.58"/>` : '';
       return `
         <defs>
-          <radialGradient id="skin_${uid}" cx="40%" cy="32%" r="65%">
-            <stop offset="0%" stop-color="${h.skin1}"/>
-            <stop offset="100%" stop-color="${h.skin2}"/>
-          </radialGradient>
-          <linearGradient id="hair_${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="${h.hair1}"/>
-            <stop offset="100%" stop-color="${h.hair2}"/>
-          </linearGradient>
+          <radialGradient id="skin_${uid}" cx="40%" cy="32%" r="65%"><stop offset="0%" stop-color="${h.skin1}"/><stop offset="100%" stop-color="${h.skin2}"/></radialGradient>
+          <linearGradient id="hair_${uid}" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="${h.hair1}"/><stop offset="100%" stop-color="${h.hair2}"/></linearGradient>
         </defs>
         <ellipse cx="24" cy="44" rx="6" ry="7.5" fill="url(#skin_${uid})" stroke="#090d16" stroke-width="2.4"/>
         <ellipse cx="76" cy="44" rx="6" ry="7.5" fill="url(#skin_${uid})" stroke="#090d16" stroke-width="2.4"/>
         <path d="M26 32 C26 16 74 16 74 32 L73 48 C72 62 62 68 50 68 C38 68 28 62 27 48 Z" fill="url(#skin_${uid})" stroke="#090d16" stroke-width="2.6"/>
         <ellipse cx="34" cy="49" rx="4.5" ry="2.5" fill="#ef4444" opacity="0.18"/>
         <ellipse cx="66" cy="49" rx="4.5" ry="2.5" fill="#ef4444" opacity="0.18"/>
-        ${beardSvg}
-        ${hairSvg}
-        <!-- İFADECİ GÖZLER & PARILTI -->
+        ${beardSvg}${hairSvg}
         <ellipse cx="39" cy="41" rx="5.5" ry="6" fill="#fff" stroke="#090d16" stroke-width="1.8"/>
         <ellipse cx="61" cy="41" rx="5.5" ry="6" fill="#fff" stroke="#090d16" stroke-width="1.8"/>
-        <circle cx="40" cy="41.5" r="3.4" fill="${h.eye}"/>
-        <circle cx="62" cy="41.5" r="3.4" fill="${h.eye}"/>
-        <circle cx="40.5" cy="41.5" r="1.6" fill="#090d16"/>
-        <circle cx="62.5" cy="41.5" r="1.6" fill="#090d16"/>
-        <circle cx="38.5" cy="39.5" r="1.4" fill="#fff"/>
-        <circle cx="60.5" cy="39.5" r="1.4" fill="#fff"/>
-        <!-- KAŞLAR -->
+        <circle cx="40" cy="41.5" r="3.4" fill="${h.eye}"/><circle cx="62" cy="41.5" r="3.4" fill="${h.eye}"/>
+        <circle cx="40.5" cy="41.5" r="1.6" fill="#090d16"/><circle cx="62.5" cy="41.5" r="1.6" fill="#090d16"/>
+        <circle cx="38.5" cy="39.5" r="1.4" fill="#fff"/><circle cx="60.5" cy="39.5" r="1.4" fill="#fff"/>
         <path d="M32 33 Q39 29 46 33" stroke="${h.hair2}" stroke-width="3.2" fill="none" stroke-linecap="round"/>
         <path d="M54 33 Q61 29 68 33" stroke="${h.hair2}" stroke-width="3.2" fill="none" stroke-linecap="round"/>
-        <!-- BURUN & GÜLÜŞ -->
         <path d="M49 44 Q51 48 48 49" stroke="${h.skin2}" stroke-width="2" fill="none" stroke-linecap="round"/>
         <path d="M39 53 Q50 62 61 53 Q50 56 39 53 Z" fill="#fff" stroke="#090d16" stroke-width="1.8" stroke-linejoin="round"/>
       `;
@@ -892,19 +1160,10 @@
       else pat = `<rect x="16" y="64" width="68" height="50" fill="${j.c1}"/><rect x="16" y="80" width="68" height="11" fill="${j.c2}"/>`;
       return `
         <defs>
-          <clipPath id="jclip_${uid}">
-            <path d="M31 66 L69 66 L86 83 L76 96 L69 89 L69 112 L31 112 L31 89 L24 96 L14 83 Z"/>
-          </clipPath>
-          <linearGradient id="jshade_${uid}" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="rgba(0,0,0,0.28)"/>
-            <stop offset="35%" stop-color="rgba(255,255,255,0.16)"/>
-            <stop offset="100%" stop-color="rgba(0,0,0,0.32)"/>
-          </linearGradient>
+          <clipPath id="jclip_${uid}"><path d="M31 66 L69 66 L86 83 L76 96 L69 89 L69 112 L31 112 L31 89 L24 96 L14 83 Z"/></clipPath>
+          <linearGradient id="jshade_${uid}" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="rgba(0,0,0,0.28)"/><stop offset="35%" stop-color="rgba(255,255,255,0.16)"/><stop offset="100%" stop-color="rgba(0,0,0,0.32)"/></linearGradient>
         </defs>
-        <g clip-path="url(#jclip_${uid})">
-          ${pat}
-          <rect x="14" y="64" width="72" height="50" fill="url(#jshade_${uid})"/>
-        </g>
+        <g clip-path="url(#jclip_${uid})">${pat}<rect x="14" y="64" width="72" height="50" fill="url(#jshade_${uid})"/></g>
         <path d="M31 66 L69 66 L86 83 L76 96 L69 89 L69 112 L31 112 L31 89 L24 96 L14 83 Z" fill="none" stroke="#090d16" stroke-width="2.6" stroke-linejoin="round"/>
         <path d="M40 66 Q50 76 60 66" fill="none" stroke="#f8fafc" stroke-width="3"/>
       `;
@@ -935,12 +1194,7 @@
       jerseyPicker.querySelectorAll('.pick-tile').forEach(btn => btn.addEventListener('click', () => { myAvatar.jersey = btn.dataset.jersey; updateAvatarUI(); sfx.tick(); }));
     }
 
-    function openAvatarModal() {
-      profileUsernameInput.value = myUsername;
-      updateAvatarUI();
-      avatarModal.classList.remove('hidden');
-    }
-
+    function openAvatarModal() { profileUsernameInput.value = myUsername; updateAvatarUI(); avatarModal.classList.remove('hidden'); }
     document.getElementById('open-avatar-btn').addEventListener('click', openAvatarModal);
     document.getElementById('dock-avatar').addEventListener('click', openAvatarModal);
     document.getElementById('save-avatar-btn').addEventListener('click', () => {
@@ -953,45 +1207,6 @@
       sfx.win();
     });
     avatarModal.addEventListener('click', (e) => { if (e.target === avatarModal) avatarModal.classList.add('hidden'); });
-
-    // --- SES VE İSTATİSTİK ---
-    let soundEnabled = localStorage.getItem('da_sound') !== 'off';
-    let audioCtx = null;
-
-    function getAudioCtx() {
-      if (!audioCtx) { const Ctx = window.AudioContext || window.webkitAudioContext; if (Ctx) audioCtx = new Ctx(); }
-      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-      return audioCtx;
-    }
-
-    function playTone(freq, duration, type = 'sine', gainVal = 0.12, delay = 0) {
-      if (!soundEnabled) return;
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const now = ctx.currentTime + delay;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(gainVal, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + duration);
-    }
-
-    const sfx = {
-      whistle: () => { playTone(1650, 0.14, 'triangle', 0.12, 0); playTone(1850, 0.22, 'triangle', 0.12, 0.12); },
-      tick: () => playTone(880, 0.06, 'square', 0.05, 0),
-      win: () => { playTone(523, 0.12, 'sine', 0.14, 0); playTone(659, 0.12, 'sine', 0.14, 0.1); playTone(784, 0.28, 'sine', 0.18, 0.2); },
-      wrong: () => { playTone(210, 0.14, 'sawtooth', 0.1, 0); playTone(165, 0.18, 'sawtooth', 0.1, 0.12); }
-    };
-
-    const soundToggleBtn = document.getElementById('sound-toggle-btn');
-    function updateSoundBtn() { soundToggleBtn.textContent = soundEnabled ? '🔊' : '🔇'; }
-    updateSoundBtn();
-    soundToggleBtn.addEventListener('click', () => { soundEnabled = !soundEnabled; localStorage.setItem('da_sound', soundEnabled ? 'on' : 'off'); updateSoundBtn(); if (soundEnabled) sfx.tick(); });
 
     function loadStats() {
       try { return JSON.parse(localStorage.getItem('da_stats')) || { wins: 0, streak: 0, fastest: null }; }
@@ -1070,6 +1285,7 @@
       panicEdges.classList.remove('active');
       hideVsIntroOverlay();
       vibrate([80, 40, 120]);
+      sfx.goal();
       const idx = Array.isArray(players) ? players.findIndex(p => p.id === winnerId) : -1;
       const isBlue = idx === 1;
       const av = winnerAvatar || (idx >= 0 ? players[idx].avatar : null);
@@ -1140,7 +1356,13 @@
     const howToModal = document.getElementById('how-to-modal');
 
     const allScreens = [homeScreen, onlineChoiceScreen, createLobbyScreen, joinLobbyScreen, botSetupScreen, gameScreen];
-    function showOnlyScreen(target) { allScreens.forEach(s => s.classList.add('hidden')); target.classList.remove('hidden'); }
+    function showOnlyScreen(target) {
+      allScreens.forEach(s => s.classList.add('hidden'));
+      target.classList.remove('hidden');
+      isInMatchScreen = (target === gameScreen);
+      document.body.classList.toggle('in-match', isInMatchScreen);
+      updateAmbientAudio();
+    }
     showOnlyScreen(homeScreen);
 
     const createRoomName = document.getElementById('create-room-name');
@@ -1225,23 +1447,12 @@
       freezeBanner.textContent = '';
     }
 
-    function clearTurnHighlights() {
-      leftSideBox.classList.remove('active-turn-red');
-      rightSideBox.classList.remove('active-turn-blue');
-    }
-
-    function resetPickedTeams() {
-      leftPickedTeam.classList.add('hidden');
-      rightPickedTeam.classList.add('hidden');
-      leftPickedTeam.textContent = '-';
-      rightPickedTeam.textContent = '-';
-    }
+    function clearTurnHighlights() { leftSideBox.classList.remove('active-turn-red'); rightSideBox.classList.remove('active-turn-blue'); }
+    function resetPickedTeams() { leftPickedTeam.classList.add('hidden'); rightPickedTeam.classList.add('hidden'); leftPickedTeam.textContent = '-'; rightPickedTeam.textContent = '-'; }
 
     function setPickedTeams(leftTeam, rightTeam) {
-      if (leftTeam) { leftPickedTeam.textContent = leftTeam; leftPickedTeam.classList.remove('hidden'); }
-      else leftPickedTeam.classList.add('hidden');
-      if (rightTeam) { rightPickedTeam.textContent = rightTeam; rightPickedTeam.classList.remove('hidden'); }
-      else rightPickedTeam.classList.add('hidden');
+      if (leftTeam) { leftPickedTeam.textContent = leftTeam; leftPickedTeam.classList.remove('hidden'); } else leftPickedTeam.classList.add('hidden');
+      if (rightTeam) { rightPickedTeam.textContent = rightTeam; rightPickedTeam.classList.remove('hidden'); } else rightPickedTeam.classList.add('hidden');
     }
 
     function renderSplitScoreboard(players) {
@@ -1253,15 +1464,8 @@
       leftPlayerName.textContent = p1 ? p1.name : 'Oyuncu 1';
       leftPlayerScore.textContent = p1 ? p1.score : 0;
 
-      if (p2) {
-        rightPlayerAvatar.innerHTML = renderAvatarSVG(p2.avatar, 58);
-        rightPlayerName.textContent = p2.name;
-        rightPlayerScore.textContent = p2.score;
-      } else {
-        rightPlayerAvatar.innerHTML = '';
-        rightPlayerName.textContent = 'Bekleniyor...';
-        rightPlayerScore.textContent = '-';
-      }
+      if (p2) { rightPlayerAvatar.innerHTML = renderAvatarSVG(p2.avatar, 58); rightPlayerName.textContent = p2.name; rightPlayerScore.textContent = p2.score; }
+      else { rightPlayerAvatar.innerHTML = ''; rightPlayerName.textContent = 'Bekleniyor...'; rightPlayerScore.textContent = '-'; }
     }
 
     function renderRelayChips(list) {
@@ -1281,9 +1485,7 @@
       else { statusBox.textContent = `⏳ Sıra ${turnPlayerName}'de...`; }
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    }
+    function escapeHtml(str) { return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
 
     function refreshPasswordVisibility(code) {
       const clean = (code || '').trim().toUpperCase();
@@ -1295,7 +1497,6 @@
     function renderPublicLobbies(lobbies) {
       latestLobbies = lobbies || [];
       const selectedCode = joinRoomCode.value.trim().toUpperCase();
-
       if (!latestLobbies.length) { publicLobbiesList.innerHTML = `<div class="empty-box">Açık lobi yok</div>`; return; }
 
       publicLobbiesList.innerHTML = latestLobbies.map(l => {
@@ -1338,69 +1539,27 @@
       showOnlyScreen(joinLobbyScreen);
     }
 
-    document.querySelectorAll('#create-playstyle-group .seg-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#create-playstyle-group .seg-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        createPlayStyle = btn.dataset.style;
-        createTeamModeField.classList.toggle('hidden', createPlayStyle === 'relay');
-      });
-    });
+    document.querySelectorAll('#create-playstyle-group .seg-btn').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('#create-playstyle-group .seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      createPlayStyle = btn.dataset.style;
+      createTeamModeField.classList.toggle('hidden', createPlayStyle === 'relay');
+    }));
 
-    document.querySelectorAll('#bot-playstyle-group .seg-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#bot-playstyle-group .seg-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        botPlayStyle = btn.dataset.style;
-        botTeamModeField.classList.toggle('hidden', botPlayStyle === 'relay');
-      });
-    });
+    document.querySelectorAll('#bot-playstyle-group .seg-btn').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('#bot-playstyle-group .seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      botPlayStyle = btn.dataset.style;
+      botTeamModeField.classList.toggle('hidden', botPlayStyle === 'relay');
+    }));
 
-    document.querySelectorAll('#create-mode-group .seg-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#create-mode-group .seg-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        createRandomMode = btn.dataset.random === 'true';
-      });
-    });
+    document.querySelectorAll('#create-mode-group .seg-btn').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('#create-mode-group .seg-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); createRandomMode = btn.dataset.random === 'true'; }));
+    document.querySelectorAll('#create-format-group .seg-btn').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('#create-format-group .seg-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); createFormat = btn.dataset.format; }));
+    document.querySelectorAll('#bot-diff-group .seg-btn').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('#bot-diff-group .seg-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); botDifficulty = btn.dataset.diff; }));
+    document.querySelectorAll('#bot-format-group .seg-btn').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('#bot-format-group .seg-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); botFormat = btn.dataset.format; }));
+    document.querySelectorAll('#bot-mode-group .seg-btn').forEach(btn => btn.addEventListener('click', () => { document.querySelectorAll('#bot-mode-group .seg-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); botRandomMode = btn.dataset.random === 'true'; }));
 
-    document.querySelectorAll('#create-format-group .seg-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#create-format-group .seg-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        createFormat = btn.dataset.format;
-      });
-    });
-
-    document.querySelectorAll('#bot-diff-group .seg-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#bot-diff-group .seg-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        botDifficulty = btn.dataset.diff;
-      });
-    });
-
-    document.querySelectorAll('#bot-format-group .seg-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#bot-format-group .seg-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        botFormat = btn.dataset.format;
-      });
-    });
-
-    document.querySelectorAll('#bot-mode-group .seg-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#bot-mode-group .seg-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        botRandomMode = btn.dataset.random === 'true';
-      });
-    });
-
-    function openJoinScreen() {
-      joinLobbyError.textContent = '';
-      fetch('/api/lobbies').then(r => r.json()).then(renderPublicLobbies).catch(() => {});
-      showOnlyScreen(joinLobbyScreen);
-    }
+    function openJoinScreen() { joinLobbyError.textContent = ''; fetch('/api/lobbies').then(r => r.json()).then(renderPublicLobbies).catch(() => {}); showOnlyScreen(joinLobbyScreen); }
 
     document.getElementById('dock-lobbies').addEventListener('click', openJoinScreen);
     document.getElementById('go-online-menu-btn').addEventListener('click', () => showOnlyScreen(onlineChoiceScreen));
@@ -1409,22 +1568,10 @@
 
     document.getElementById('quick-relay-bot-btn').addEventListener('click', () => {
       activeLeagueId = 'all';
-      socket.emit('start_bot_game', {
-        username: myUsername,
-        avatar: myAvatar,
-        difficulty: 'medium',
-        randomMode: true,
-        league: 'all',
-        gameMode: 'classic',
-        playStyle: 'relay'
-      });
+      socket.emit('start_bot_game', { username: myUsername, avatar: myAvatar, difficulty: 'medium', randomMode: true, league: 'all', gameMode: 'classic', playStyle: 'relay' });
     });
 
-    document.getElementById('open-create-lobby-btn').addEventListener('click', () => {
-      createLobbyError.textContent = '';
-      showOnlyScreen(createLobbyScreen);
-    });
-
+    document.getElementById('open-create-lobby-btn').addEventListener('click', () => { createLobbyError.textContent = ''; showOnlyScreen(createLobbyScreen); });
     document.getElementById('open-join-lobby-btn').addEventListener('click', openJoinScreen);
     document.getElementById('back-to-choice-from-create-btn').addEventListener('click', () => showOnlyScreen(onlineChoiceScreen));
     document.getElementById('back-to-choice-from-join-btn').addEventListener('click', () => showOnlyScreen(onlineChoiceScreen));
@@ -1433,23 +1580,14 @@
 
     document.getElementById('start-bot-confirm-btn').addEventListener('click', () => {
       activeLeagueId = botLeagueSelect.value;
-      socket.emit('start_bot_game', {
-        username: myUsername,
-        avatar: myAvatar,
-        difficulty: botDifficulty,
-        randomMode: botRandomMode,
-        league: activeLeagueId,
-        gameMode: botFormat,
-        playStyle: botPlayStyle
-      });
+      socket.emit('start_bot_game', { username: myUsername, avatar: myAvatar, difficulty: botDifficulty, randomMode: botRandomMode, league: activeLeagueId, gameMode: botFormat, playStyle: botPlayStyle });
     });
 
     document.getElementById('leave-game-btn').addEventListener('click', () => {
       panicEdges.classList.remove('active');
       hideVsIntroOverlay();
       socket.emit('leave_room');
-      teamAC.close();
-      guessAC.close();
+      teamAC.close(); guessAC.close();
       showOnlyScreen(homeScreen);
     });
 
@@ -1462,16 +1600,7 @@
       const pwd = createPassword.value.trim();
       createLobbyError.textContent = '';
       activeLeagueId = createLeagueSelect.value;
-      socket.emit('create_room', {
-        username: myUsername,
-        avatar: myAvatar,
-        roomName: rname,
-        password: pwd,
-        league: activeLeagueId,
-        gameMode: createFormat,
-        playStyle: createPlayStyle,
-        randomMode: createRandomMode
-      });
+      socket.emit('create_room', { username: myUsername, avatar: myAvatar, roomName: rname, password: pwd, league: activeLeagueId, gameMode: createFormat, playStyle: createPlayStyle, randomMode: createRandomMode });
     });
 
     joinRoomCode.addEventListener('input', () => { renderPublicLobbies(latestLobbies); refreshPasswordVisibility(joinRoomCode.value); });
@@ -1482,22 +1611,10 @@
       joinLobbyError.textContent = '';
       if (!rid) { joinLobbyError.textContent = 'Lobi seç veya kod gir.'; return; }
       const tokenToUse = (rid === pendingInviteRoom && pendingInviteToken) ? pendingInviteToken : '';
-      socket.emit('join_room', {
-        roomId: rid,
-        username: myUsername,
-        avatar: myAvatar,
-        password: pwd,
-        inviteToken: tokenToUse
-      });
+      socket.emit('join_room', { roomId: rid, username: myUsername, avatar: myAvatar, password: pwd, inviteToken: tokenToUse });
     });
 
-    function triggerPower(powerType, btnEl) {
-      if (btnEl.disabled) return;
-      btnEl.disabled = true;
-      btnEl.classList.add('used');
-      socket.emit('use_power', { powerType });
-    }
-
+    function triggerPower(powerType, btnEl) { if (btnEl.disabled) return; btnEl.disabled = true; btnEl.classList.add('used'); socket.emit('use_power', { powerType }); }
     powerFreezeBtn.addEventListener('click', () => triggerPower('freeze', powerFreezeBtn));
     powerTimeBtn.addEventListener('click', () => triggerPower('time_boost', powerTimeBtn));
     powerHintBtn.addEventListener('click', () => triggerPower('hint', powerHintBtn));
@@ -1511,11 +1628,7 @@
     function setupAutocomplete({ input, listEl, buildUrl, onSelect, onManualEnter }) {
       let results = [], activeIndex = -1, debounceTimer = null, abortController = null;
       function close() { listEl.classList.add('hidden'); listEl.innerHTML = ''; results = []; activeIndex = -1; }
-      function updateActive() {
-        const items = listEl.querySelectorAll('.ac-item');
-        items.forEach((el, i) => el.classList.toggle('active', i === activeIndex));
-        if (activeIndex >= 0 && items[activeIndex]) items[activeIndex].scrollIntoView({ block: 'nearest' });
-      }
+      function updateActive() { const items = listEl.querySelectorAll('.ac-item'); items.forEach((el, i) => el.classList.toggle('active', i === activeIndex)); if (activeIndex >= 0 && items[activeIndex]) items[activeIndex].scrollIntoView({ block: 'nearest' }); }
       function render(items) {
         results = items; activeIndex = -1;
         if (!items.length) { close(); return; }
@@ -1761,7 +1874,6 @@
       clearTurnHighlights();
       renderSplitScoreboard(players);
       triggerGoalCelebration({ winnerId, winnerName, winnerAvatar, answer, players });
-      sfx.win();
       if (winnerId === myPlayerId) recordFastest(elapsedSec);
     });
 
@@ -1793,7 +1905,7 @@
 
       const iWon = winner.id === myPlayerId;
       recordMatchResult(iWon);
-      if (iWon) { sfx.win(); recordFastest(elapsedSec); }
+      if (iWon) recordFastest(elapsedSec);
 
       gameoverIcon.textContent = iWon ? '🏆' : '🥈';
       winnerTitle.textContent = iWon ? 'KAZANDIN' : 'KAYBETTİN';
