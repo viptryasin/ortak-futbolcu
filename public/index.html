@@ -3,79 +3,474 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ortak Futbolcu Bulma Oyunu</title>
+  <title>Ortak Futbolcu | Online 1v1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    :root {
+      --bg-dark: #070d19;
+      --card-bg: rgba(15, 23, 42, 0.78);
+      --card-border: rgba(255, 255, 255, 0.1);
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --accent-glow: rgba(16, 185, 129, 0.35);
+      --blue: #38bdf8;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+    }
+
     body {
-      margin: 0; padding: 20px; background: #0f172a; color: #f8fafc;
-      display: flex; justify-content: center; align-items: center; min-height: 100vh;
+      margin: 0;
+      padding: 18px;
+      min-height: 100vh;
+      color: var(--text);
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.22), transparent 42%),
+        radial-gradient(circle at 85% 80%, rgba(56, 189, 248, 0.18), transparent 45%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.015) 0px,
+          rgba(255, 255, 255, 0.015) 40px,
+          transparent 40px,
+          transparent 80px
+        );
+      display: flex;
+      justify-content: center;
+      align-items: center;
     }
+
     .card {
-      background: #1e293b; padding: 24px; border-radius: 14px;
-      width: 100%; max-width: 480px; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      width: 100%;
+      max-width: 480px;
+      background: var(--card-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      animation: fadeUp 0.4s ease;
     }
-    h1 { margin-top: 0; text-align: center; font-size: 1.5rem; color: #38bdf8; }
-    input, button {
-      width: 100%; padding: 12px; margin-top: 10px; border-radius: 8px;
-      border: none; font-size: 1rem;
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    input { background: #334155; color: #fff; outline: none; }
-    input:focus { box-shadow: 0 0 0 2px #38bdf8; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    .shake { animation: shake 0.35s ease; }
+
+    /* Başlık Alanı */
+    .brand {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 60px;
+      height: 60px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #10b981, #0ea5e9);
+      font-size: 30px;
+      box-shadow: 0 10px 25px var(--accent-glow);
+      margin-bottom: 10px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(90deg, #ffffff, #a7f3d0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    /* Form Elemanları */
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(15, 23, 42, 0.85);
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input::placeholder { color: #64748b; }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
     button {
-      background: #0284c7; color: white; font-weight: bold; cursor: pointer;
-      transition: background 0.2s;
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: none;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.2s, box-shadow 0.2s;
     }
-    button:hover { background: #0369a1; }
-    button:disabled { background: #475569; cursor: not-allowed; }
-    .hidden { display: none; }
+
+    button:active:not(:disabled) { transform: scale(0.98); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      box-shadow: 0 8px 20px var(--accent-glow);
+      margin-top: 6px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #34d399, #10b981);
+    }
+
+    .btn-secondary {
+      width: auto;
+      padding: 0 14px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.15); }
+
+    button:disabled {
+      background: #334155;
+      color: #94a3b8;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* Nasıl Oynanır Kutusu */
+    .how-to {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      text-align: center;
+    }
+
+    .how-step {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      padding: 10px 8px;
+    }
+
+    .how-step .icon { font-size: 1.25rem; display: block; margin-bottom: 4px; }
+    .how-step span { font-size: 0.76rem; color: var(--muted); line-height: 1.3; display: block; }
+
+    /* Oyun Ekranı Üst Bar */
+    .room-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .room-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .copy-btn {
+      width: auto;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--blue);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .copy-btn:hover { background: rgba(56, 189, 248, 0.25); }
+
+    /* Maç Yayını Skor Tabelası */
     .scoreboard {
-      display: flex; justify-content: space-between; background: #0f172a;
-      padding: 12px; border-radius: 8px; margin-bottom: 16px; font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(180deg, #0f172a, #0b1120);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      gap: 10px;
     }
+
+    .player-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .player-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .player-name.me { color: var(--accent); }
+
+    .player-score {
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+
+    .vs-badge {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 5px 9px;
+      border-radius: 999px;
+      letter-spacing: 1px;
+    }
+
+    /* Durum Mesajı */
     .status {
-      background: #334155; padding: 12px; border-radius: 8px;
-      margin-bottom: 16px; text-align: center; line-height: 1.4;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      color: #e0f2fe;
+      padding: 13px 14px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      text-align: center;
+      font-size: 0.94rem;
+      line-height: 1.45;
     }
-    .timer {
-      font-size: 2.2rem; font-weight: bold; text-align: center;
-      color: #facc15; margin: 10px 0;
+
+    /* Takımlar Eşleşme Banner */
+    .matchup-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      border-radius: 14px;
+      padding: 14px 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
     }
-    .teams-banner {
-      text-align: center; font-size: 1.2rem; font-weight: bold;
-      color: #4ade80; margin-bottom: 8px;
+
+    .team-chip {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fff;
+      background: rgba(15, 23, 42, 0.75);
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
     }
-    .error { color: #f87171; text-align: center; margin-top: 8px; font-size: 0.9rem; }
+
+    .matchup-x {
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    /* Süre Sayacı ve Çubuğu */
+    .timer-wrap {
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .timer-num {
+      font-size: 2.3rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-num.warn { color: var(--warn); }
+    .timer-num.danger { color: var(--danger); }
+
+    .timer-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .timer-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #10b981, #38bdf8);
+      border-radius: 999px;
+      transition: width 1s linear, background 0.3s;
+    }
+
+    .timer-bar-fill.warn { background: var(--warn); }
+    .timer-bar-fill.danger { background: var(--danger); }
+
+    .error {
+      color: #fca5a5;
+      text-align: center;
+      margin-top: 10px;
+      font-size: 0.9rem;
+      min-height: 20px;
+    }
+
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <div class="card">
-    <h1>⚽ Ortak Futbolcu</h1>
-
-    <!-- Lobi Giriş Ekranı -->
-    <div id="lobby-screen">
-      <input id="username" type="text" placeholder="Kullanıcı adın" />
-      <input id="room-id" type="text" placeholder="Lobi kodu (örn: LIGA1)" />
-      <button id="join-btn">Lobiye Katıl / Oluştur</button>
-      <div id="lobby-error" class="error"></div>
+    <div class="brand">
+      <div class="logo-badge">⚽</div>
+      <h1>Ortak Futbolcu</h1>
+      <p>1v1 Online Futbol Bilgisi Düellosu</p>
     </div>
 
-    <!-- Oyun Ekranı -->
+    <!-- LOBİ GİRİŞ EKRANI -->
+    <div id="lobby-screen">
+      <div class="field">
+        <label for="username">Kullanıcı Adın</label>
+        <input id="username" type="text" placeholder="Örn: Yasin" maxlength="18" autocomplete="off" />
+      </div>
+
+      <div class="field">
+        <label for="room-id">Lobi Kodu</label>
+        <div class="input-row">
+          <input id="room-id" type="text" placeholder="Örn: LIGA1" maxlength="12" autocomplete="off" style="text-transform: uppercase;" />
+          <button id="random-room-btn" type="button" class="btn-secondary">🎲 Rastgele</button>
+        </div>
+      </div>
+
+      <button id="join-btn" class="btn-primary">Lobiye Katıl / Oluştur</button>
+      <div id="lobby-error" class="error"></div>
+
+      <div class="how-to">
+        <div class="how-step">
+          <span class="icon">🏟️</span>
+          <span>İki oyuncu birer takım yazar</span>
+        </div>
+        <div class="how-step">
+          <span class="icon">⏱️</span>
+          <span>30 saniyede ortak oyuncuyu bul</span>
+        </div>
+        <div class="how-step">
+          <span class="icon">🏆</span>
+          <span>İlk bilen puanı kapar</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- OYUN EKRANI -->
     <div id="game-screen" class="hidden">
-      <div class="scoreboard" id="scoreboard">Oyuncular bekleniyor...</div>
+      <div class="room-bar">
+        <div class="room-pill">Lobi: <span id="room-code-label"></span></div>
+        <button id="copy-room-btn" type="button" class="copy-btn">📋 Kodu Kopyala</button>
+      </div>
+
+      <div class="scoreboard" id="scoreboard">
+        <div class="player-box"><span class="player-name">Bekleniyor...</span></div>
+      </div>
+
       <div class="status" id="status-box">Rakip bekleniyor...</div>
 
       <!-- Aşama 1: Takım Seçimi -->
       <div id="team-phase" class="hidden">
-        <input id="team-input" type="text" placeholder="Bir futbol takımı yaz (örn: Galatasaray)" />
-        <button id="team-btn">Takımı Gönder</button>
+        <div class="field">
+          <label for="team-input">Futbol Takımı</label>
+          <input id="team-input" type="text" placeholder="Örn: Galatasaray, Barcelona, Antalyaspor..." autocomplete="off" />
+        </div>
+        <button id="team-btn" class="btn-primary">Takımı Gönder</button>
       </div>
 
       <!-- Aşama 2: Futbolcu Tahmini -->
       <div id="guess-phase" class="hidden">
-        <div class="teams-banner" id="teams-banner"></div>
-        <div class="timer" id="timer">30</div>
-        <input id="guess-input" type="text" placeholder="Ortak futbolcuyu yaz..." />
-        <button id="guess-btn">Tahmin Et</button>
+        <div class="matchup-box">
+          <span class="team-chip" id="team-a-chip"></span>
+          <span class="matchup-x">VS</span>
+          <span class="team-chip" id="team-b-chip"></span>
+        </div>
+
+        <div class="timer-wrap">
+          <div class="timer-num" id="timer">30</div>
+          <div class="timer-bar-bg">
+            <div class="timer-bar-fill" id="timer-bar"></div>
+          </div>
+        </div>
+
+        <div class="field">
+          <input id="guess-input" type="text" placeholder="İki takımda da oynamış futbolcuyu yaz..." autocomplete="off" />
+        </div>
+        <button id="guess-btn" class="btn-primary">Tahmin Et</button>
         <div id="guess-feedback" class="error"></div>
       </div>
     </div>
@@ -91,26 +486,105 @@
     const statusBox = document.getElementById('status-box');
     const teamPhase = document.getElementById('team-phase');
     const guessPhase = document.getElementById('guess-phase');
+    const usernameInput = document.getElementById('username');
+    const roomIdInput = document.getElementById('room-id');
     const teamInput = document.getElementById('team-input');
     const teamBtn = document.getElementById('team-btn');
     const guessInput = document.getElementById('guess-input');
     const guessBtn = document.getElementById('guess-btn');
-    const teamsBanner = document.getElementById('teams-banner');
+    const teamAChip = document.getElementById('team-a-chip');
+    const teamBChip = document.getElementById('team-b-chip');
     const timerEl = document.getElementById('timer');
+    const timerBar = document.getElementById('timer-bar');
     const guessFeedback = document.getElementById('guess-feedback');
     const lobbyError = document.getElementById('lobby-error');
+    const roomCodeLabel = document.getElementById('room-code-label');
+    const copyRoomBtn = document.getElementById('copy-room-btn');
+
+    let myPlayerId = null;
+    let currentRoomId = '';
+
+    // Rastgele lobi kodu üret
+    document.getElementById('random-room-btn').addEventListener('click', () => {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 5; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      roomIdInput.value = code;
+    });
+
+    // Lobi kodunu kopyala
+    copyRoomBtn.addEventListener('click', () => {
+      if (!currentRoomId) return;
+      navigator.clipboard.writeText(currentRoomId).then(() => {
+        copyRoomBtn.textContent = '✅ Kopyalandı';
+        setTimeout(() => { copyRoomBtn.textContent = '📋 Kodu Kopyala'; }, 1800);
+      });
+    });
 
     function renderScoreboard(players) {
-      scoreboard.innerHTML = players
-        .map(p => `<span>${p.name}: ${p.score}</span>`)
-        .join(' <span>vs</span> ');
+      if (players.length === 1) {
+        const p = players[0];
+        scoreboard.innerHTML = `
+          <div class="player-box">
+            <span class="player-name ${p.id === myPlayerId ? 'me' : ''}">${escapeHtml(p.name)}</span>
+            <span class="player-score">${p.score}</span>
+          </div>
+          <span class="vs-badge">VS</span>
+          <div class="player-box">
+            <span class="player-name" style="color:#64748b;">Rakip bekleniyor...</span>
+            <span class="player-score" style="color:#475569;">-</span>
+          </div>
+        `;
+        return;
+      }
+
+      scoreboard.innerHTML = players.map(p => `
+        <div class="player-box">
+          <span class="player-name ${p.id === myPlayerId ? 'me' : ''}">${escapeHtml(p.name)}${p.id === myPlayerId ? ' (Sen)' : ''}</span>
+          <span class="player-score">${p.score}</span>
+        </div>
+      `).join('<span class="vs-badge">VS</span>');
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function updateTimerUI(timeLeft) {
+      timerEl.textContent = timeLeft;
+      const pct = Math.max(0, (timeLeft / 30) * 100);
+      timerBar.style.width = pct + '%';
+
+      timerEl.classList.remove('warn', 'danger');
+      timerBar.classList.remove('warn', 'danger');
+
+      if (timeLeft <= 5) {
+        timerEl.classList.add('danger');
+        timerBar.classList.add('danger');
+      } else if (timeLeft <= 10) {
+        timerEl.classList.add('warn');
+        timerBar.classList.add('warn');
+      }
     }
 
     document.getElementById('join-btn').addEventListener('click', () => {
-      const username = document.getElementById('username').value;
-      const roomId = document.getElementById('room-id').value;
+      const username = usernameInput.value.trim();
+      const roomId = roomIdInput.value.trim();
       lobbyError.textContent = '';
+
+      if (!username || !roomId) {
+        lobbyError.textContent = 'Lütfen kullanıcı adı ve lobi kodu gir.';
+        return;
+      }
       socket.emit('join_room', { roomId, username });
+    });
+
+    roomIdInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('join-btn').click();
     });
 
     teamBtn.addEventListener('click', () => {
@@ -138,10 +612,13 @@
       lobbyError.textContent = msg;
     });
 
-    socket.on('joined_success', ({ roomId }) => {
+    socket.on('joined_success', ({ roomId, playerId }) => {
+      myPlayerId = playerId;
+      currentRoomId = roomId;
+      roomCodeLabel.textContent = roomId;
       lobbyScreen.classList.add('hidden');
       gameScreen.classList.remove('hidden');
-      statusBox.textContent = `Lobi (${roomId}) oluşturuldu. Rakip bekleniyor...`;
+      statusBox.textContent = `Lobi (${roomId}) hazır! Kodu arkadaşına gönderip katılmasını bekle.`;
     });
 
     socket.on('room_update', ({ players }) => {
@@ -157,10 +634,11 @@
       teamInput.disabled = false;
       teamBtn.disabled = false;
       guessFeedback.textContent = '';
+      teamInput.focus();
     });
 
     socket.on('team_accepted', ({ teamName }) => {
-      statusBox.textContent = `Takımın (${teamName}) alındı. Rakibin takım seçmesi bekleniyor...`;
+      statusBox.textContent = `Takımın (${teamName}) alındı. Rakibin takımı bekleniyor ve ortak oyuncular taranıyor...`;
       teamInput.disabled = true;
       teamBtn.disabled = true;
     });
@@ -168,18 +646,22 @@
     socket.on('phase_guessing', ({ teamA, teamB, commonCount, timeLeft }) => {
       teamPhase.classList.add('hidden');
       guessPhase.classList.remove('hidden');
-      teamsBanner.textContent = `${teamA} ⚔️ ${teamB}`;
+      teamAChip.textContent = teamA;
+      teamBChip.textContent = teamB;
       statusBox.textContent = `Ortak futbolcu bulundu! (${commonCount} olası isim var). İlk bulan puanı alır!`;
-      timerEl.textContent = timeLeft;
+      updateTimerUI(timeLeft);
       guessInput.focus();
     });
 
     socket.on('timer_tick', ({ timeLeft }) => {
-      timerEl.textContent = timeLeft;
+      updateTimerUI(timeLeft);
     });
 
     socket.on('wrong_guess', ({ guess }) => {
       guessFeedback.textContent = `"${guess}" yanlış cevap, tekrar dene!`;
+      guessInput.classList.remove('shake');
+      void guessInput.offsetWidth;
+      guessInput.classList.add('shake');
     });
 
     socket.on('opponent_left', ({ message, players }) => {
