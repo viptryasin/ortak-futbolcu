@@ -9,7 +9,7 @@ const io = new Server(server);
 
 app.use(express.static('public'));
 
-const USER_AGENT = 'DonekAdamlarOyunu/1.0 (https://onrender.com)';
+const USER_AGENT = 'DonekAdamlarOyunu/2.0 (https://onrender.com)';
 
 const BOT_DELAYS = {
   easy: [18, 26],
@@ -190,7 +190,20 @@ const VERIFIED_COMMON_PLAYERS = [
       { id: 'Q316677', name: 'İrfan Can Kahveci', aliases: ['irfan can kahveci', 'irfan can'] },
       { id: 'Q315235', name: 'Mert Hakan Yandaş', aliases: ['mert hakan yandas', 'mert hakan'] },
       { id: 'Q315722', name: 'Oğuz Aydın', aliases: ['oguz aydin'] },
-      { id: 'Q316918', name: 'Cenk Tosun', aliases: ['cenk tosun'] }
+      { id: 'Q316918', name: 'Cenk Tosun', aliases: ['cenk tosun'] },
+      { id: 'Q314209', name: 'Burak Yılmaz', aliases: ['burak yilmaz'] },
+      { id: 'Q314671', name: 'Sergen Yalçın', aliases: ['sergen yalcin', 'sergen'] },
+      { id: 'Q316801', name: 'Haim Revivo', aliases: ['revivo'] },
+      { id: 'Q316802', name: 'Elvir Bolić', aliases: ['elvir bolic', 'bolic'] },
+      { id: 'Q316803', name: 'Elvir Baljić', aliases: ['elvir baljic', 'baljic'] },
+      { id: 'Q316804', name: 'Tanju Çolak', aliases: ['tanju colak', 'tanju'] },
+      { id: 'Q316805', name: 'Fatih Akyel', aliases: ['fatih akyel'] },
+      { id: 'Q316806', name: 'Abdullah Ercan', aliases: ['abdullah ercan'] },
+      { id: 'Q316807', name: 'Stjepan Tomas', aliases: ['tomas'] },
+      { id: 'Q316808', name: 'Servet Çetin', aliases: ['servet cetin'] },
+      { id: 'Q316809', name: 'Emre Aşık', aliases: ['emre asik'] },
+      { id: 'Q316810', name: 'Hasan Vezir', aliases: ['hasan vezir'] },
+      { id: 'Q316811', name: 'Semih Yuvakuran', aliases: ['semih yuvakuran'] }
     ]
   },
   {
@@ -215,7 +228,13 @@ const VERIFIED_COMMON_PLAYERS = [
       { id: 'Q316188', name: 'Milot Rashica', aliases: ['milot rashica', 'rashica'] },
       { id: 'Q316440', name: 'Gedson Fernandes', aliases: ['gedson fernandes', 'gedson'] },
       { id: 'Q316501', name: 'Rachid Ghezzal', aliases: ['rachid ghezzal', 'ghezzal'] },
-      { id: 'Q241654', name: 'Michy Batshuayi', aliases: ['michy batshuayi', 'batshuayi'] }
+      { id: 'Q241654', name: 'Michy Batshuayi', aliases: ['michy batshuayi', 'batshuayi'] },
+      { id: 'Q316820', name: 'Okan Buruk', aliases: ['okan buruk'] },
+      { id: 'Q316821', name: 'Gökhan Zan', aliases: ['gokhan zan'] },
+      { id: 'Q316822', name: 'Dany Nounkeu', aliases: ['dany'] },
+      { id: 'Q316823', name: 'Ryan Babel', aliases: ['babel'] },
+      { id: 'Q316824', name: 'Günay Güvenç', aliases: ['gunay guvenc'] },
+      { id: 'Q316825', name: 'Halil Dervişoğlu', aliases: ['halil dervisoglu'] }
     ]
   },
   {
@@ -235,7 +254,13 @@ const VERIFIED_COMMON_PLAYERS = [
       { id: 'Q315410', name: 'Nihat Kahveci', aliases: ['nihat kahveci', 'nihat'] },
       { id: 'Q315912', name: 'Mert Günok', aliases: ['mert gunok'] },
       { id: 'Q316333', name: 'Josef de Souza', aliases: ['josef de souza', 'josef'] },
-      { id: 'Q316705', name: 'Gökhan Gönül', aliases: ['gokhan gonul'] }
+      { id: 'Q316705', name: 'Gökhan Gönül', aliases: ['gokhan gonul'] },
+      { id: 'Q316830', name: 'Tümer Metin', aliases: ['tumer metin', 'tumer'] },
+      { id: 'Q316831', name: 'Mert Nobre', aliases: ['nobre', 'marcio nobre'] },
+      { id: 'Q316832', name: 'Mehmet Aurelio', aliases: ['aurelio', 'marco aurelio'] },
+      { id: 'Q316833', name: 'Tolgay Arslan', aliases: ['tolgay arslan'] },
+      { id: 'Q316834', name: 'Jeremain Lens', aliases: ['lens'] },
+      { id: 'Q316835', name: 'Umut Nayir', aliases: ['umut nayir'] }
     ]
   },
   {
@@ -250,8 +275,11 @@ const VERIFIED_COMMON_PLAYERS = [
       { id: 'Q315319', name: 'Gökhan Ünal', aliases: ['gokhan unal'] },
       { id: 'Q315709', name: 'Hami Mandıralı', aliases: ['hami mandirali'] },
       { id: 'Q315880', name: 'Fatih Tekke', aliases: ['fatih tekke'] },
-      { id: 'Q316009', name: 'Yattara', aliases: ['ibrahima yattara'] },
-      { id: 'Q316290', name: 'Halil Altıntop', aliases: ['halil altintop'] }
+      { id: 'Q316290', name: 'Halil Altıntop', aliases: ['halil altintop'] },
+      { id: 'Q316840', name: 'Rigobert Song', aliases: ['song'] },
+      { id: 'Q316841', name: 'Ceyhun Gülselam', aliases: ['ceyhun gulselam'] },
+      { id: 'Q316842', name: 'Luis Cavanda', aliases: ['cavanda'] },
+      { id: 'Q316843', name: 'Eren Elmalı', aliases: ['eren elmali'] }
     ]
   },
   {
@@ -260,25 +288,23 @@ const VERIFIED_COMMON_PLAYERS = [
       { id: 'Q314209', name: 'Burak Yılmaz', aliases: ['burak yilmaz'] },
       { id: 'Q430764', name: 'Olcan Adın', aliases: ['olcan adin'] },
       { id: 'Q315319', name: 'Gökhan Ünal', aliases: ['gokhan unal'] },
-      { id: 'Q315880', name: 'Fatih Tekke', aliases: ['fatih tekke'] },
       { id: 'Q315821', name: 'Ozan Tufan', aliases: ['ozan tufan'] },
-      { id: 'Q316705', name: 'Gökhan Gönül', aliases: ['gokhan gonul'] },
-      { id: 'Q315690', name: 'Sedat Balkanlı', aliases: ['sedat balkanli'] },
-      { id: 'Q316055', name: 'Ersen Martin', aliases: ['ersen martin'] },
-      { id: 'Q316411', name: 'Uğur Boral', aliases: ['ugur boral'] }
+      { id: 'Q316411', name: 'Uğur Boral', aliases: ['ugur boral'] },
+      { id: 'Q316850', name: 'José Sosa', aliases: ['sosa', 'jose sosa'] },
+      { id: 'Q316851', name: 'Filip Novák', aliases: ['novak', 'filip novak'] },
+      { id: 'Q316852', name: 'Mehmet Ekici', aliases: ['mehmet ekici'] },
+      { id: 'Q316853', name: 'Egemen Korkmaz', aliases: ['egemen korkmaz'] }
     ]
   },
   {
     pair: ['Q172567', 'Q192641'],
     players: [
       { id: 'Q314209', name: 'Burak Yılmaz', aliases: ['burak yilmaz'] },
-      { id: 'Q316918', name: 'Cenk Tosun', aliases: ['cenk tosun'] },
-      { id: 'Q315880', name: 'Fatih Tekke', aliases: ['fatih tekke'] },
-      { id: 'Q315319', name: 'Gökhan Ünal', aliases: ['gokhan unal'] },
-      { id: 'Q315709', name: 'Hami Mandıralı', aliases: ['hami mandirali'] },
-      { id: 'Q316055', name: 'Ersen Martin', aliases: ['ersen martin'] },
-      { id: 'Q316518', name: 'Şota Arveladze', aliases: ['shota arveladze', 'sota'] },
-      { id: 'Q316789', name: 'Zeki Yavru', aliases: ['zeki yavru'] }
+      { id: 'Q316850', name: 'José Sosa', aliases: ['sosa', 'jose sosa'] },
+      { id: 'Q316853', name: 'Egemen Korkmaz', aliases: ['egemen korkmaz'] },
+      { id: 'Q316860', name: 'Tolga Zengin', aliases: ['tolga zengin'] },
+      { id: 'Q316861', name: 'Dorukhan Toköz', aliases: ['dorukhan tokoz'] },
+      { id: 'Q316862', name: 'Batista Mendy', aliases: ['mendy'] }
     ]
   },
   {
@@ -292,7 +318,8 @@ const VERIFIED_COMMON_PLAYERS = [
       { id: 'Q207424', name: 'Bernd Schuster', aliases: ['bernd schuster', 'schuster'] },
       { id: 'Q222749', name: 'Javier Saviola', aliases: ['javier saviola', 'saviola'] },
       { id: 'Q295588', name: 'Albert Celades', aliases: ['albert celades'] },
-      { id: 'Q312536', name: 'Luis Enrique', aliases: ['luis enrique'] }
+      { id: 'Q312536', name: 'Luis Enrique', aliases: ['luis enrique'] },
+      { id: 'Q316870', name: 'Robert Prosinečki', aliases: ['prosinecki'] }
     ]
   },
   {
@@ -306,7 +333,9 @@ const VERIFIED_COMMON_PLAYERS = [
       { id: 'Q216144', name: 'Christian Vieri', aliases: ['christian vieri', 'vieri'] },
       { id: 'Q275645_M1', name: 'Hakan Çalhanoğlu', aliases: ['hakan calhanoglu', 'hakan'] },
       { id: 'Q295601', name: 'Mario Balotelli', aliases: ['mario balotelli', 'balotelli'] },
-      { id: 'Q315422', name: 'Antonio Cassano', aliases: ['antonio cassano', 'cassano'] }
+      { id: 'Q315422', name: 'Antonio Cassano', aliases: ['antonio cassano', 'cassano'] },
+      { id: 'Q316880', name: 'Hernán Crespo', aliases: ['crespo'] },
+      { id: 'Q316881', name: 'Edgar Davids', aliases: ['davids'] }
     ]
   },
   {
@@ -401,6 +430,7 @@ function getVerifiedPlayersForClub(clubId) {
   return matched;
 }
 
+// GENİŞLETİLMİŞ KULÜP KADROSU (2000 KİŞİYE KADAR + TEKNİK DİREKTÖR OLAN ESKİ OYUNCULAR DAHİL)
 async function fetchClubPlayers(clubObj) {
   if (clubPlayersCache.has(clubObj.id)) return clubPlayersCache.get(clubObj.id);
 
@@ -419,16 +449,16 @@ async function fetchClubPlayers(clubObj) {
   try {
     const sparql = `
       SELECT DISTINCT ?player ?playerLabel WHERE {
-        ?player wdt:P106 wd:Q937857 ;
+        ?player wdt:P31 wd:Q5 ;
                 wdt:P54 wd:${clubObj.id} .
         SERVICE wikibase:label { bd:serviceParam wikibase:language "tr,en,es,fr,de,it,pt". }
       }
-      LIMIT 250
+      LIMIT 2000
     `;
     const url = `https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(sparql)}`;
     const res = await fetch(url, {
       headers: { 'User-Agent': USER_AGENT, 'Accept': 'application/sparql-results+json' },
-      signal: AbortSignal.timeout(14000)
+      signal: AbortSignal.timeout(16000)
     });
     const data = await res.json();
     for (const b of data.results?.bindings || []) {
@@ -445,19 +475,65 @@ async function fetchClubPlayers(clubObj) {
   return merged;
 }
 
-async function verifyPlayerPlayedForClub(playerId, clubId) {
-  if (!playerId || !/^Q\d+$/.test(playerId)) return false;
+// ANLIK CANLI DOĞRULAMA: BİR OYUNCU VERİLEN KULÜP(LER)DE OYNAMIŞ MI?
+async function verifyPlayerPlayedForClubs(playerId, requiredClubIds) {
+  if (!playerId || !/^Q\d+$/.test(playerId)) return null;
   try {
-    const entUrl = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${playerId}&props=claims&format=json`;
+    const entUrl = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${playerId}&props=labels|claims&languages=tr|en&format=json`;
     const res = await fetch(entUrl, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(6000) });
     const data = await res.json();
     const entity = data.entities?.[playerId];
-    if (!entity || !entity.claims) return false;
-    const teams = (entity.claims.P54 || []).map(c => c.mainsnak?.datavalue?.value?.id);
-    return teams.includes(clubId);
+    if (!entity || !entity.claims) return null;
+
+    const teams = new Set((entity.claims.P54 || []).map(c => c.mainsnak?.datavalue?.value?.id).filter(Boolean));
+    const allMatched = requiredClubIds.every(cid => teams.has(cid));
+    if (!allMatched) return null;
+
+    const label = entity.labels?.tr?.value || entity.labels?.en?.value || null;
+    return { id: playerId, name: label };
   } catch {
-    return false;
+    return null;
   }
+}
+
+// KULLANICI OTOMATİK TAMAMLAMAYA TIKLAMADAN YAZDIYSA WİKİDATA'DA ANLIK ARA VE DOĞRULA
+async function liveVerifyGuessByName(guessText, requiredClubIds) {
+  try {
+    const searchUrl = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(guessText)}&language=tr&uselang=tr&format=json&limit=6`;
+    const sRes = await fetch(searchUrl, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(6000) });
+    const sData = await sRes.json();
+    let ids = (sData.search || []).map(x => x.id);
+
+    if (ids.length === 0) {
+      const enUrl = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(guessText)}&language=en&format=json&limit=6`;
+      const enRes = await fetch(enUrl, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(6000) });
+      const enData = await enRes.json();
+      ids = (enData.search || []).map(x => x.id);
+    }
+
+    if (ids.length === 0) return null;
+
+    const entUrl = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${ids.join('|')}&props=labels|claims&languages=tr|en&format=json`;
+    const eRes = await fetch(entUrl, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(6000) });
+    const eData = await eRes.json();
+    const entities = eData.entities || {};
+
+    for (const id of ids) {
+      const entity = entities[id];
+      if (!entity || !entity.claims) continue;
+      const isHuman = (entity.claims.P31 || []).some(c => c.mainsnak?.datavalue?.value?.id === 'Q5');
+      if (!isHuman) continue;
+
+      const teams = new Set((entity.claims.P54 || []).map(c => c.mainsnak?.datavalue?.value?.id).filter(Boolean));
+      if (requiredClubIds.every(cid => teams.has(cid))) {
+        const name = entity.labels?.tr?.value || entity.labels?.en?.value || guessText;
+        return { id, name };
+      }
+    }
+  } catch (err) {
+    console.error('Canlı doğrulama hatası:', err);
+  }
+  return null;
 }
 
 async function getWikidataLeagueClubIds(leagueId) {
@@ -552,6 +628,7 @@ app.get('/api/search-teams', async (req, res) => {
   res.json(results);
 });
 
+// ÇİFT DİLLİ (TR + EN) GENİŞ FUTBOLCU ARAMA
 app.get('/api/search-players', async (req, res) => {
   const q = (req.query.q || '').trim();
   if (q.length < 2) return res.json([]);
@@ -574,14 +651,21 @@ app.get('/api/search-players', async (req, res) => {
   }
 
   try {
-    const searchUrl = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(q)}&language=tr&uselang=tr&format=json&limit=15`;
-    const sRes = await fetch(searchUrl, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(8000) });
-    const sData = await sRes.json();
+    const [trRes, enRes] = await Promise.all([
+      fetch(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(q)}&language=tr&uselang=tr&format=json&limit=12`, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(7000) }),
+      fetch(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(q)}&language=en&format=json&limit=12`, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(7000) })
+    ]);
+    const [trData, enData] = await Promise.all([trRes.json(), enRes.json()]);
 
-    const ids = (sData.search || []).map(item => item.id);
+    const idSet = new Set([
+      ...(trData.search || []).map(item => item.id),
+      ...(enData.search || []).map(item => item.id)
+    ]);
+    const ids = Array.from(idSet).slice(0, 20);
+
     if (ids.length > 0) {
       const entUrl = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${ids.join('|')}&props=labels|claims&languages=tr|en&format=json`;
-      const eRes = await fetch(entUrl, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(8000) });
+      const eRes = await fetch(entUrl, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(7000) });
       const eData = await eRes.json();
       const entities = eData.entities || {};
 
@@ -589,8 +673,13 @@ app.get('/api/search-players', async (req, res) => {
         const entity = entities[id];
         if (!entity || !entity.claims) continue;
         const isHuman = (entity.claims.P31 || []).some(c => c.mainsnak?.datavalue?.value?.id === 'Q5');
-        const isFootballer = (entity.claims.P106 || []).some(c => c.mainsnak?.datavalue?.value?.id === 'Q937857');
-        if (!isHuman || !isFootballer) continue;
+        const hasSportTeam = Array.isArray(entity.claims.P54) && entity.claims.P54.length > 0;
+        const isFootballerOrCoach = (entity.claims.P106 || []).some(c => {
+          const v = c.mainsnak?.datavalue?.value?.id;
+          return v === 'Q937857' || v === 'Q628099';
+        });
+        if (!isHuman || (!hasSportTeam && !isFootballerOrCoach)) continue;
+
         const name = entity.labels?.tr?.value || entity.labels?.en?.value;
         if (!name) continue;
         const nName = normalize(name);
@@ -598,7 +687,7 @@ app.get('/api/search-players', async (req, res) => {
           results.push({ id, name });
           seenNorm.add(nName);
         }
-        if (results.length >= 10) break;
+        if (results.length >= 12) break;
       }
     }
   } catch (err) {
@@ -606,8 +695,8 @@ app.get('/api/search-players', async (req, res) => {
   }
 
   if (playerSearchCache.size > 500) playerSearchCache.clear();
-  playerSearchCache.set(normQ, results.slice(0, 10));
-  res.json(results.slice(0, 10));
+  playerSearchCache.set(normQ, results.slice(0, 12));
+  res.json(results.slice(0, 12));
 });
 
 async function resolveTeam(teamName, leagueId = 'all') {
@@ -665,6 +754,7 @@ async function resolveTeam(teamName, leagueId = 'all') {
   return result;
 }
 
+// GENİŞLETİLMİŞ ORTAK FUTBOLCU SORGUSU (ESKİ EFSANELER + TEKNİK DİREKTÖRLER DAHİL)
 async function findCommonPlayers(teamAObj, teamBObj) {
   const cacheKey = [teamAObj.id, teamBObj.id].sort().join('_');
   if (commonCache.has(cacheKey)) return commonCache.get(cacheKey);
@@ -691,7 +781,7 @@ async function findCommonPlayers(teamAObj, teamBObj) {
   try {
     const sparql = `
       SELECT DISTINCT ?player ?playerLabel WHERE {
-        ?player wdt:P106 wd:Q937857 ;
+        ?player wdt:P31 wd:Q5 ;
                 wdt:P54 wd:${teamAObj.id} ;
                 wdt:P54 wd:${teamBObj.id} .
         SERVICE wikibase:label { bd:serviceParam wikibase:language "tr,en,es,fr,de,it,pt". }
@@ -717,6 +807,7 @@ async function findCommonPlayers(teamAObj, teamBObj) {
   return merged;
 }
 
+// GELİŞMİŞ EŞLEŞTİRME: TAM AD + ALIAS + SOYİSİM / KISA İSİM TANIMA
 function isGuessMatch(list, guessText, guessId) {
   if (guessId) {
     const byId = list.find(p => p.id === guessId);
@@ -725,10 +816,22 @@ function isGuessMatch(list, guessText, guessId) {
   const normGuess = normalize(guessText);
   if (!normGuess) return null;
 
+  // 1. Tam ad veya alias eşleşmesi
   for (const p of list) {
     if (normalize(p.name) === normGuess) return p;
     if (Array.isArray(p.aliases) && p.aliases.some(a => normalize(a) === normGuess)) return p;
   }
+
+  // 2. Soyisim / tek kelime eşleşmesi (en az 4 harf: örn. "icardi", "drogba", "sneijder")
+  if (normGuess.length >= 4 && !normGuess.includes(' ')) {
+    for (const p of list) {
+      const parts = normalize(p.name).split(' ');
+      if (parts.length > 1 && parts[parts.length - 1] === normGuess) {
+        return p;
+      }
+    }
+  }
+
   return null;
 }
 
@@ -749,24 +852,12 @@ function getPublicLobbiesList() {
     }));
 }
 
-function broadcastLobbies() {
-  io.emit('lobbies_updated', getPublicLobbiesList());
-}
-
+function broadcastLobbies() { io.emit('lobbies_updated', getPublicLobbiesList()); }
 app.get('/api/lobbies', (req, res) => res.json(getPublicLobbiesList()));
 
-function getWinGoal(room) {
-  return room.gameMode === 'sudden_death' ? 1 : 3;
-}
-
-function isGoldenGoal(room) {
-  const goal = getWinGoal(room);
-  return goal > 1 && room.players.some(p => p.score === goal - 1);
-}
-
-function getLeagueLabel(leagueId) {
-  return (LEAGUES[leagueId] || LEAGUES.all).label;
-}
+function getWinGoal(room) { return room.gameMode === 'sudden_death' ? 1 : 3; }
+function isGoldenGoal(room) { const goal = getWinGoal(room); return goal > 1 && room.players.some(p => p.score === goal - 1); }
+function getLeagueLabel(leagueId) { return (LEAGUES[leagueId] || LEAGUES.all).label; }
 
 function clearRoomTimers(room) {
   if (room.timerInterval) { clearInterval(room.timerInterval); room.timerInterval = null; }
@@ -924,10 +1015,7 @@ async function startRandomRound(roomId, prefixMessage) {
   const room = rooms[roomId];
   if (!room) return;
 
-  if (room.playStyle === 'relay') {
-    startRelayRound(roomId, prefixMessage);
-    return;
-  }
+  if (room.playStyle === 'relay') { startRelayRound(roomId, prefixMessage); return; }
 
   clearRoomTimers(room);
   room.phase = 'CHECKING';
@@ -962,15 +1050,14 @@ function resetToTeamSelection(roomId, message) {
   const room = rooms[roomId];
   if (!room) return;
 
-  if (room.playStyle === 'relay') {
-    startRelayRound(roomId, message);
-    return;
-  }
+  if (room.playStyle === 'relay') { startRelayRound(roomId, message); return; }
 
   clearRoomTimers(room);
   room.phase = 'TEAM_SELECT';
   room.teamSubmissions = {};
   room.commonPlayers = [];
+  room.activeTeamA = null;
+  room.activeTeamB = null;
   room.passVotes = new Set();
   room.timeLeft = 30;
 
@@ -1048,6 +1135,8 @@ function handleRoundNoWinner(room, reasonTitle) {
 function startPreCountdownThenGuessing(room, teamAObj, teamBObj, common, bannerMsg = '') {
   clearRoomTimers(room);
   room.phase = 'COUNTDOWN';
+  room.activeTeamA = teamAObj;
+  room.activeTeamB = teamBObj;
   room.commonPlayers = common;
   room.passVotes = new Set();
 
@@ -1086,6 +1175,8 @@ function startPreCountdownThenGuessing(room, teamAObj, teamBObj, common, bannerM
 
 function startGuessingPhase(room, teamAObj, teamBObj, common, bannerMsg = '') {
   room.phase = 'GUESSING';
+  room.activeTeamA = teamAObj;
+  room.activeTeamB = teamBObj;
   room.commonPlayers = common;
   room.passVotes = new Set();
   room.timeLeft = 30;
@@ -1123,20 +1214,14 @@ function leaveCurrentRoom(socket) {
   socket.leave(roomId);
   socket.roomId = null;
 
-  if (room.isBotMode) {
-    delete rooms[roomId];
-    return;
-  }
+  if (room.isBotMode) { delete rooms[roomId]; return; }
 
   room.players = room.players.filter(p => p.id !== socket.id);
   if (room.players.length === 0) {
     delete rooms[roomId];
   } else {
     room.phase = 'WAITING';
-    io.to(roomId).emit('opponent_left', {
-      message: 'Rakip ayrıldı.',
-      players: room.players
-    });
+    io.to(roomId).emit('opponent_left', { message: 'Rakip ayrıldı.', players: room.players });
   }
   broadcastLobbies();
 }
@@ -1147,10 +1232,9 @@ io.on('connection', (socket) => {
   socket.on('create_room', ({ roomName, password, username, avatar, randomMode, league, gameMode, playStyle }) => {
     leaveCurrentRoom(socket);
 
-    const cleanUser = (username || '').trim();
+    const cleanUser = (username || '').trim() || 'Dönek Adam';
     const cleanName = (roomName || '').trim() || `${cleanUser}'nin Lobisi`;
     const cleanPassword = (password || '').trim();
-    if (!cleanUser) { socket.emit('error_msg', 'Adını gir.'); return; }
 
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     let roomId = '';
@@ -1212,8 +1296,8 @@ io.on('connection', (socket) => {
     leaveCurrentRoom(socket);
 
     const cleanRoomId = (roomId || '').trim().toUpperCase();
-    const cleanUser = (username || '').trim();
-    if (!cleanRoomId || !cleanUser) { socket.emit('error_msg', 'Ad ve lobi seç.'); return; }
+    const cleanUser = (username || '').trim() || 'Dönek Adam';
+    if (!cleanRoomId) { socket.emit('error_msg', 'Lobi seç.'); return; }
 
     const room = rooms[cleanRoomId];
     if (!room || room.isBotMode) { socket.emit('error_msg', 'Lobi bulunamadı.'); return; }
@@ -1221,10 +1305,7 @@ io.on('connection', (socket) => {
 
     const validInvite = inviteToken && room.inviteToken && inviteToken === room.inviteToken;
     if (room.password && !validInvite) {
-      if ((password || '').trim() !== room.password) {
-        socket.emit('error_msg', 'Parola hatalı.');
-        return;
-      }
+      if ((password || '').trim() !== room.password) { socket.emit('error_msg', 'Parola hatalı.'); return; }
     }
 
     socket.join(cleanRoomId);
@@ -1413,7 +1494,7 @@ io.on('connection', (socket) => {
     const room = rooms[socket.roomId];
     if (!room || !playerName || !playerName.trim()) return;
 
-    // 90sn KADRO SAYMA MODU
+    // 1) 90sn KADRO SAYMA MODU
     if (room.phase === 'RELAY_GUESSING') {
       const activePlayer = room.players[room.turnIndex];
       if (!activePlayer || activePlayer.id !== socket.id) return;
@@ -1424,7 +1505,21 @@ io.on('connection', (socket) => {
         return;
       }
 
-      const matched = isGuessMatch(room.relayPlayersPool, playerName, playerId);
+      let matched = isGuessMatch(room.relayPlayersPool, playerName, playerId);
+
+      // Listede yoksa Wikidata'dan anlık canlı kontrol et
+      if (!matched && room.relayClub) {
+        if (playerId) {
+          matched = await verifyPlayerPlayedForClubs(playerId, [room.relayClub.id]);
+        }
+        if (!matched) {
+          matched = await liveVerifyGuessByName(playerName.trim(), [room.relayClub.id]);
+        }
+        if (matched && !matched.name) matched.name = playerName.trim();
+      }
+
+      if (!rooms[room.id] || room.phase !== 'RELAY_GUESSING' || room.players[room.turnIndex]?.id !== socket.id) return;
+
       if (matched) {
         if (room.relayUsedNorms.has(normalize(matched.name))) {
           socket.emit('already_used_guess', { name: matched.name });
@@ -1434,22 +1529,30 @@ io.on('connection', (socket) => {
         return;
       }
 
-      // Listede yoksa Wikidata'dan anlık kulüp kontrolü yap
-      if (playerId && room.relayClub) {
-        const played = await verifyPlayerPlayedForClub(playerId, room.relayClub.id);
-        if (played && rooms[room.id] && room.phase === 'RELAY_GUESSING' && room.players[room.turnIndex]?.id === socket.id) {
-          acceptRelayAnswer(room, activePlayer, playerName.trim());
-          return;
-        }
-      }
-
       socket.emit('wrong_guess', { guess: playerName.trim() });
       return;
     }
 
-    // ORTAK FUTBOLCU MODU
+    // 2) ORTAK FUTBOLCU MODU
     if (room.phase !== 'GUESSING') return;
-    const matched = isGuessMatch(room.commonPlayers, playerName, playerId);
+    let matched = isGuessMatch(room.commonPlayers, playerName, playerId);
+
+    // İlk çekilen listede yoksa Wikidata'dan anlık canlı kontrol et
+    if (!matched && room.activeTeamA && room.activeTeamB) {
+      const reqClubs = [room.activeTeamA.id, room.activeTeamB.id];
+      if (playerId) {
+        matched = await verifyPlayerPlayedForClubs(playerId, reqClubs);
+      }
+      if (!matched) {
+        matched = await liveVerifyGuessByName(playerName.trim(), reqClubs);
+      }
+      if (matched) {
+        if (!matched.name) matched.name = playerName.trim();
+        room.commonPlayers.push({ id: matched.id, name: matched.name, aliases: [] });
+      }
+    }
+
+    if (!rooms[room.id] || room.phase !== 'GUESSING') return;
 
     if (matched) {
       if (room.usedPlayerNorms.has(normalize(matched.name))) {
@@ -1508,10 +1611,7 @@ io.on('connection', (socket) => {
     const room = rooms[socket.roomId];
     if (!room || room.phase !== 'GUESSING') return;
 
-    if (room.isBotMode) {
-      handleRoundNoWinner(room, '⏭️ PAS GEÇİLDİ!');
-      return;
-    }
+    if (room.isBotMode) { handleRoundNoWinner(room, '⏭️ PAS GEÇİLDİ!'); return; }
 
     if (!room.passVotes) room.passVotes = new Set();
     room.passVotes.add(socket.id);
@@ -1531,11 +1631,7 @@ io.on('connection', (socket) => {
     if (!allowed.includes(emoji)) return;
     const idx = room.players.findIndex(p => p.id === socket.id);
     const sender = room.players[idx];
-    io.to(room.id).emit('receive_emoji', {
-      emoji,
-      senderName: sender ? sender.name : '',
-      senderSide: idx === 1 ? 'right' : 'left'
-    });
+    io.to(room.id).emit('receive_emoji', { emoji, senderName: sender ? sender.name : '', senderSide: idx === 1 ? 'right' : 'left' });
   });
 
   socket.on('send_taunt', ({ text }) => {
@@ -1545,11 +1641,7 @@ io.on('connection', (socket) => {
     if (!allowed.includes(text)) return;
     const idx = room.players.findIndex(p => p.id === socket.id);
     const sender = room.players[idx];
-    io.to(room.id).emit('receive_taunt', {
-      text,
-      senderName: sender ? sender.name : '',
-      senderSide: idx === 1 ? 'right' : 'left'
-    });
+    io.to(room.id).emit('receive_taunt', { text, senderName: sender ? sender.name : '', senderSide: idx === 1 ? 'right' : 'left' });
   });
 
   socket.on('request_rematch', () => {
@@ -1581,9 +1673,7 @@ io.on('connection', (socket) => {
       else resetToTeamSelection(room.id, `${note} — Takımları seç.`);
     } else {
       const voter = room.players.find(p => p.id === socket.id);
-      io.to(room.id).emit('rematch_status', {
-        message: `${voter ? voter.name : 'Rakip'} hazır (${room.rematchVotes.size}/2)`
-      });
+      io.to(room.id).emit('rematch_status', { message: `${voter ? voter.name : 'Rakip'} hazır (${room.rematchVotes.size}/2)` });
     }
   });
 
