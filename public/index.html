@@ -17,7 +17,7 @@
       --blue-bright: #3b82f6;
       --gold: #facc15;
       --ice: #38bdf8;
-      --green: #15803d;
+      --green: #16a34a;
       --green-hi: #22c55e;
       --text: #f8fafc;
       --muted: #cbd5e1;
@@ -44,6 +44,7 @@
       overflow-x: hidden;
     }
 
+    /* ARKA PLAN KATMANLARI */
     .full-bg {
       position: fixed;
       inset: 0;
@@ -65,44 +66,12 @@
 
     .split-left {
       height: 100%;
-      background: linear-gradient(135deg, rgba(220, 38, 38, 0.58) 0%, rgba(127, 29, 29, 0.75) 100%);
-      transition: filter 0.25s ease;
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.56) 0%, rgba(127, 29, 29, 0.78) 100%);
     }
 
     .split-right {
       height: 100%;
-      background: linear-gradient(225deg, rgba(37, 99, 235, 0.58) 0%, rgba(30, 58, 138, 0.75) 100%);
-      transition: filter 0.25s ease;
-    }
-
-    .split-left.goal-surge-red {
-      animation: redGoalSurge 0.75s ease-out;
-    }
-
-    .split-right.goal-surge-blue {
-      animation: blueGoalSurge 0.75s ease-out;
-    }
-
-    @keyframes redGoalSurge {
-      0% {
-        background: linear-gradient(135deg, rgba(254, 202, 202, 0.95) 0%, rgba(239, 68, 68, 0.95) 100%);
-        box-shadow: inset 0 0 120px rgba(239, 68, 68, 0.95);
-      }
-      100% {
-        background: linear-gradient(135deg, rgba(220, 38, 38, 0.58) 0%, rgba(127, 29, 29, 0.75) 100%);
-        box-shadow: none;
-      }
-    }
-
-    @keyframes blueGoalSurge {
-      0% {
-        background: linear-gradient(225deg, rgba(191, 219, 254, 0.95) 0%, rgba(59, 130, 246, 0.95) 100%);
-        box-shadow: inset 0 0 120px rgba(59, 130, 246, 0.95);
-      }
-      100% {
-        background: linear-gradient(225deg, rgba(37, 99, 235, 0.58) 0%, rgba(30, 58, 138, 0.75) 100%);
-        box-shadow: none;
-      }
+      background: linear-gradient(225deg, rgba(37, 99, 235, 0.56) 0%, rgba(30, 58, 138, 0.78) 100%);
     }
 
     .full-vignette {
@@ -111,13 +80,14 @@
       z-index: 1;
       pointer-events: none;
       background: linear-gradient(180deg,
-        rgba(7, 12, 20, 0.78) 0%,
-        rgba(7, 12, 20, 0.34) 35%,
-        rgba(7, 12, 20, 0.55) 72%,
-        rgba(7, 12, 20, 0.94) 100%
+        rgba(7, 12, 20, 0.74) 0%,
+        rgba(7, 12, 20, 0.28) 38%,
+        rgba(7, 12, 20, 0.62) 74%,
+        rgba(7, 12, 20, 0.96) 100%
       );
     }
 
+    /* TAM SİMETRİK ORTA ENERJİ HATTI */
     .screen-lightning {
       position: fixed;
       inset: 0;
@@ -126,49 +96,190 @@
       overflow: hidden;
     }
 
-    .lightning-beam {
+    .center-beam {
       position: absolute;
-      top: -15%;
-      bottom: -15%;
+      top: 0;
+      bottom: 0;
       left: 50%;
-      width: 6px;
-      transform: translateX(-50%) skewX(-10deg);
-      background: linear-gradient(180deg, transparent, var(--gold), #fff, var(--gold), transparent);
-      box-shadow: 0 0 28px var(--gold), 0 0 65px rgba(250, 204, 21, 0.7);
+      width: 4px;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, transparent 0%, rgba(250, 204, 21, 0.65) 20%, #ffffff 50%, rgba(250, 204, 21, 0.65) 80%, transparent 100%);
+      box-shadow: 0 0 24px var(--gold), 0 0 55px rgba(250, 204, 21, 0.55);
       opacity: 0.45;
-      animation: beamStrike 1.6s infinite;
+      animation: symBeam 1.8s ease-in-out infinite;
     }
 
-    .screen-lightning.clash-active .lightning-beam {
-      animation: beamBlast 0.6s ease-out;
+    .screen-lightning.clash-active .center-beam {
+      animation: symBlast 0.55s ease-out;
     }
 
-    @keyframes beamStrike {
-      0%, 100% { opacity: 0.25; transform: translateX(-50%) skewX(-10deg) scaleX(0.8); }
-      50% { opacity: 0.88; transform: translateX(-50%) skewX(-10deg) scaleX(1.35); }
+    @keyframes symBeam {
+      0%, 100% { opacity: 0.3; transform: translateX(-50%) scaleX(0.85); }
+      50% { opacity: 0.85; transform: translateX(-50%) scaleX(1.3); }
     }
 
-    @keyframes beamBlast {
-      0% { opacity: 1; transform: translateX(-50%) skewX(-12deg) scaleX(5); }
-      100% { opacity: 0.35; transform: translateX(-50%) skewX(-10deg) scaleX(1); }
+    @keyframes symBlast {
+      0% { opacity: 1; transform: translateX(-50%) scaleX(6); }
+      100% { opacity: 0.35; transform: translateX(-50%) scaleX(1); }
     }
 
-    .flash-overlay {
+    /* TAM EKRAN GOL PARLAMASI VE KUTLAMA SAHNESİ */
+    .goal-overlay {
       position: fixed;
       inset: 0;
-      z-index: 4;
+      z-index: 100;
       pointer-events: none;
-      background: radial-gradient(circle at center, rgba(250, 204, 21, 0.42), rgba(239, 68, 68, 0.18) 45%, transparent 75%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow: hidden;
       opacity: 0;
+      transition: opacity 0.18s ease;
     }
 
-    .flash-overlay.go { animation: screenFlash 0.48s ease-out; }
-
-    @keyframes screenFlash {
-      0% { opacity: 0.95; }
-      100% { opacity: 0; }
+    .goal-overlay.show {
+      opacity: 1;
     }
 
+    .goal-overlay.red-goal {
+      background:
+        radial-gradient(circle at center, rgba(254, 202, 202, 0.92) 0%, rgba(239, 68, 68, 0.88) 38%, rgba(127, 29, 29, 0.92) 100%);
+      animation: fullFlashRed 2.1s ease-out forwards;
+    }
+
+    .goal-overlay.blue-goal {
+      background:
+        radial-gradient(circle at center, rgba(191, 219, 254, 0.92) 0%, rgba(59, 130, 246, 0.88) 38%, rgba(30, 58, 138, 0.92) 100%);
+      animation: fullFlashBlue 2.1s ease-out forwards;
+    }
+
+    @keyframes fullFlashRed {
+      0% { opacity: 0; filter: brightness(2.2); }
+      10% { opacity: 1; filter: brightness(1.4); }
+      78% { opacity: 1; filter: brightness(1); }
+      100% { opacity: 0; filter: brightness(1); }
+    }
+
+    @keyframes fullFlashBlue {
+      0% { opacity: 0; filter: brightness(2.2); }
+      10% { opacity: 1; filter: brightness(1.4); }
+      78% { opacity: 1; filter: brightness(1); }
+      100% { opacity: 0; filter: brightness(1); }
+    }
+
+    .goal-bg-words {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      opacity: 0.18;
+      overflow: hidden;
+    }
+
+    .goal-bg-words span {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-style: italic;
+      font-weight: 800;
+      font-size: clamp(4.5rem, 18vw, 9rem);
+      line-height: 0.85;
+      letter-spacing: 6px;
+      color: #fff;
+      white-space: nowrap;
+      animation: bgWordSlide 2s linear infinite;
+    }
+
+    @keyframes bgWordSlide {
+      0% { transform: translateX(-20px); }
+      50% { transform: translateX(20px); }
+      100% { transform: translateX(-20px); }
+    }
+
+    .goal-main-title {
+      position: relative;
+      z-index: 2;
+      margin: 0;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-style: italic;
+      font-weight: 800;
+      font-size: clamp(4.8rem, 20vw, 8.8rem);
+      line-height: 0.85;
+      letter-spacing: 2px;
+      color: #fff;
+      text-shadow: 0 0 35px rgba(250, 204, 21, 0.95), 0 10px 30px rgba(0, 0, 0, 0.85);
+      animation: goalSlam 0.45s cubic-bezier(0.18, 0.95, 0.3, 1.15);
+    }
+
+    @keyframes goalSlam {
+      0% { transform: scale(2.4) rotate(-6deg); opacity: 0; }
+      70% { transform: scale(0.94) rotate(2deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .goal-scorer-card {
+      position: relative;
+      z-index: 2;
+      margin-top: 14px;
+      padding: 14px 24px;
+      border-radius: 18px;
+      background: rgba(7, 12, 20, 0.82);
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+      animation: cardPop 0.4s ease-out 0.1s both;
+    }
+
+    @keyframes cardPop {
+      0% { transform: translateY(24px) scale(0.85); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .goal-scorer-name {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-style: italic;
+      font-weight: 800;
+      font-size: clamp(2rem, 7vw, 3.2rem);
+      line-height: 0.95;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .goal-scorer-detail {
+      margin-top: 6px;
+      font-size: clamp(0.95rem, 3.2vw, 1.2rem);
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .goal-ball {
+      position: fixed;
+      z-index: 105;
+      pointer-events: none;
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      left: 50%;
+      top: 50%;
+      animation: ballBurst var(--dur, 1.4s) cubic-bezier(0.15, 0.85, 0.35, 1) forwards;
+    }
+
+    @keyframes ballBurst {
+      0% {
+        transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
+        opacity: 1;
+      }
+      75% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.25) rotate(var(--rot));
+        opacity: 0;
+      }
+    }
+
+    /* ANA UYGULAMA ALANI */
     .viewport-stage {
       position: relative;
       z-index: 3;
@@ -215,6 +326,7 @@
     .shake { animation: shake 0.3s ease; }
     .hidden { display: none !important; }
 
+    /* ÜST BAR */
     .top-bar {
       display: flex;
       align-items: center;
@@ -225,7 +337,7 @@
     .pill {
       padding: 8px 14px;
       border-radius: 999px;
-      background: rgba(7, 12, 20, 0.72);
+      background: rgba(7, 12, 20, 0.78);
       border: 1px solid var(--line);
       font-size: 0.76rem;
       font-weight: 800;
@@ -237,33 +349,71 @@
       width: auto;
       padding: 9px 14px;
       border-radius: 999px;
-      background: rgba(7, 12, 20, 0.75);
+      background: rgba(7, 12, 20, 0.78);
       border: 1px solid var(--line);
       color: var(--text);
       font-size: 0.8rem;
       font-weight: 800;
     }
 
-    .hero-banner {
+    /* SİMETRİK OYUN BAŞLANGIÇ EKRANI */
+    .home-center {
       text-align: center;
       margin: auto 0;
-      padding: 12px 0;
+      padding: 16px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
 
-    .hero-banner h1 {
+    .crest-badge {
+      width: 92px;
+      height: 92px;
+      border-radius: 26px;
+      background: linear-gradient(90deg, rgba(220, 38, 38, 0.85) 0%, rgba(15, 23, 42, 0.95) 50%, rgba(37, 99, 235, 0.85) 100%);
+      border: 2px solid rgba(250, 204, 21, 0.75);
+      box-shadow: 0 0 36px rgba(250, 204, 21, 0.45), 0 14px 30px rgba(0, 0, 0, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      animation: crestFloat 2.4s ease-in-out infinite;
+    }
+
+    @keyframes crestFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-6px) scale(1.04); }
+    }
+
+    .crest-svg {
+      width: 54px;
+      height: 54px;
+      filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.9));
+    }
+
+    .home-center h1 {
       margin: 0;
       font-family: 'Barlow Condensed', sans-serif;
       font-style: italic;
       font-weight: 800;
-      font-size: clamp(3.6rem, 11vw, 6rem);
+      font-size: clamp(3.6rem, 12vw, 5.8rem);
       line-height: 0.88;
       letter-spacing: 1px;
       text-transform: uppercase;
       color: #fff;
       text-shadow:
-        -4px 0 24px rgba(239, 68, 68, 0.65),
-        4px 0 24px rgba(59, 130, 246, 0.65),
-        0 10px 30px rgba(0, 0, 0, 0.9);
+        -4px 0 26px rgba(239, 68, 68, 0.75),
+        4px 0 26px rgba(59, 130, 246, 0.75),
+        0 10px 30px rgba(0, 0, 0, 0.92);
+    }
+
+    .home-tagline {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold);
     }
 
     .stats-row {
@@ -274,7 +424,7 @@
     }
 
     .stat-box {
-      background: rgba(7, 12, 20, 0.78);
+      background: rgba(7, 12, 20, 0.82);
       backdrop-filter: blur(10px);
       border: 1px solid var(--line);
       border-radius: 16px;
@@ -291,21 +441,22 @@
     }
 
     .stat-box span {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 700;
       color: var(--muted);
       text-transform: uppercase;
     }
 
+    /* MOBİL OYUN TARZI 3D BASMA HİSSLİ BUTONLAR */
     button {
       width: 100%;
       border: none;
       font-weight: 800;
       cursor: pointer;
-      transition: transform 0.1s, filter 0.15s, background 0.15s;
+      transition: transform 0.08s, filter 0.15s, background 0.15s;
     }
 
-    button:active:not(:disabled) { transform: scale(0.97); }
+    button:active:not(:disabled) { transform: translateY(2px) scale(0.98); }
 
     .btn-big {
       min-height: 60px;
@@ -314,13 +465,13 @@
       font-size: clamp(1.02rem, 2.5vw, 1.2rem);
       letter-spacing: 0.6px;
       text-transform: uppercase;
+      border-bottom: 4px solid rgba(0, 0, 0, 0.35);
     }
 
     .btn-duel {
-      background: linear-gradient(90deg, var(--red-bright) 0%, var(--green) 50%, var(--blue-bright) 100%);
+      background: linear-gradient(90deg, var(--red-bright) 0%, #f59e0b 50%, var(--blue-bright) 100%);
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
     }
 
     .btn-red {
@@ -342,14 +493,16 @@
     }
 
     .btn-dark {
-      background: rgba(7, 12, 20, 0.84);
+      background: rgba(15, 23, 42, 0.9);
       color: #fff;
       border: 1px solid var(--line);
+      border-bottom: 4px solid rgba(0, 0, 0, 0.5);
     }
 
     button:disabled {
       background: #1e293b;
       color: #64748b;
+      border-bottom-color: transparent;
       box-shadow: none;
       cursor: not-allowed;
     }
@@ -360,7 +513,7 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
-      background: rgba(7, 12, 20, 0.82);
+      background: rgba(7, 12, 20, 0.85);
       border: 1px solid var(--line);
       border-radius: 16px;
       padding: 6px;
@@ -381,12 +534,12 @@
     }
 
     .glass-box {
-      background: rgba(7, 12, 20, 0.82);
+      background: rgba(7, 12, 20, 0.85);
       backdrop-filter: blur(14px);
       border: 1px solid var(--line);
       border-radius: 22px;
       padding: 18px 16px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72);
     }
 
     .box-top {
@@ -433,7 +586,7 @@
       padding: 14px;
       border-radius: 13px;
       border: 1px solid var(--line);
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.92);
       color: #fff;
       font-size: 0.98rem;
       font-weight: 600;
@@ -454,7 +607,7 @@
     .seg-btn {
       padding: 12px 6px;
       border-radius: 11px;
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.92);
       border: 1px solid var(--line);
       color: var(--muted);
       font-size: 0.84rem;
@@ -482,7 +635,7 @@
       gap: 8px;
       padding: 12px;
       border-radius: 13px;
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.92);
       border: 1px solid var(--line);
       cursor: pointer;
     }
@@ -509,6 +662,7 @@
       margin-bottom: 11px;
     }
 
+    /* MÜSABAKA SAHNESİ */
     .arena-top {
       display: flex;
       align-items: center;
@@ -564,9 +718,9 @@
       border-radius: 22px;
       border: 1px solid rgba(255, 255, 255, 0.22);
       background: linear-gradient(90deg,
-        rgba(220, 38, 38, 0.48) 0%,
-        rgba(7, 12, 20, 0.86) 50%,
-        rgba(37, 99, 235, 0.48) 100%
+        rgba(220, 38, 38, 0.5) 0%,
+        rgba(7, 12, 20, 0.88) 50%,
+        rgba(37, 99, 235, 0.5) 100%
       );
       box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
     }
@@ -607,8 +761,8 @@
       text-overflow: ellipsis;
     }
 
-    .fighter-name.red-c { color: #fecaca; text-shadow: 0 0 16px rgba(239, 68, 68, 0.8); }
-    .fighter-name.blue-c { color: #bfdbfe; text-shadow: 0 0 16px rgba(59, 130, 246, 0.8); }
+    .fighter-name.red-c { color: #fecaca; text-shadow: 0 0 16px rgba(239, 68, 68, 0.85); }
+    .fighter-name.blue-c { color: #bfdbfe; text-shadow: 0 0 16px rgba(59, 130, 246, 0.85); }
 
     .fighter-score {
       font-family: 'Barlow Condensed', sans-serif;
@@ -645,12 +799,12 @@
       padding: 0 6px;
     }
 
-    .bolt-ico {
+    .sym-vs-svg {
       width: 34px;
       height: 34px;
       color: var(--gold);
-      filter: drop-shadow(0 0 14px rgba(250, 204, 21, 0.95));
-      animation: boltSpin 1.15s ease-in-out infinite;
+      filter: drop-shadow(0 0 12px rgba(250, 204, 21, 0.95));
+      animation: vsPulse 1.2s ease-in-out infinite;
     }
 
     .vs-text {
@@ -663,9 +817,9 @@
       text-shadow: 0 0 16px rgba(250, 204, 21, 0.9);
     }
 
-    @keyframes boltSpin {
-      0%, 100% { transform: scale(1) rotate(0deg); }
-      50% { transform: scale(1.28) rotate(-8deg); }
+    @keyframes vsPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.2); }
     }
 
     .countdown-banner {
@@ -714,7 +868,7 @@
     }
 
     .action-panel {
-      background: rgba(7, 12, 20, 0.84);
+      background: rgba(7, 12, 20, 0.86);
       backdrop-filter: blur(12px);
       border: 1px solid var(--line);
       border-radius: 20px;
@@ -733,7 +887,8 @@
       padding: 9px 6px;
       border-radius: 12px;
       background: rgba(250, 204, 21, 0.14);
-      border: 1px solid rgba(250, 204, 21, 0.42);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      border-bottom: 3px solid rgba(202, 138, 4, 0.65);
       color: #fef08a;
       font-size: 0.78rem;
       font-weight: 800;
@@ -742,6 +897,7 @@
     .power-btn.used {
       opacity: 0.35;
       border-color: var(--line);
+      border-bottom-color: transparent;
       background: rgba(255, 255, 255, 0.05);
       color: var(--muted);
     }
@@ -945,26 +1101,49 @@
 <body>
   <div class="full-bg"></div>
   <div class="full-split-bg">
-    <div class="split-left" id="split-left-bg"></div>
-    <div class="split-right" id="split-right-bg"></div>
+    <div class="split-left"></div>
+    <div class="split-right"></div>
   </div>
   <div class="full-vignette"></div>
 
   <div class="screen-lightning" id="screen-lightning">
-    <div class="lightning-beam"></div>
+    <div class="center-beam"></div>
   </div>
-  <div class="flash-overlay" id="flash-overlay"></div>
+
+  <!-- TAM EKRAN GOL KUTLAMA SAHNESİ -->
+  <div class="goal-overlay hidden" id="goal-overlay">
+    <div class="goal-bg-words">
+      <span>GOL • GOL • GOL</span>
+      <span>GOOOOL! • GOOOOL!</span>
+      <span>GOL • GOL • GOL</span>
+    </div>
+    <h2 class="goal-main-title">GOOOOL!</h2>
+    <div class="goal-scorer-card">
+      <div class="goal-scorer-name" id="goal-scorer-name">OYUNCU</div>
+      <div class="goal-scorer-detail" id="goal-scorer-detail">Doğru bilerek puan kazandı!</div>
+    </div>
+  </div>
 
   <div class="viewport-stage">
-    <!-- 1. ANA EKRAN -->
+    <!-- 1. SİMETRİK OYUN BAŞLANGIÇ EKRANI -->
     <section id="home-screen" class="screen">
       <div class="top-bar">
-        <div class="pill">1v1 • Bot</div>
+        <div class="pill">1v1 Arena</div>
         <button id="sound-toggle-btn" type="button" class="pill-btn">🔊 Ses</button>
       </div>
 
-      <div class="hero-banner">
+      <div class="home-center">
+        <div class="crest-badge">
+          <!-- Tam simetrik çift şimşek & elmas amblemi -->
+          <svg class="crest-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M32 4L40 28H33L39 60L25 36H32L24 4H32Z" fill="#facc15" opacity="0.25"/>
+            <path d="M32 6L46 32L32 58L18 32L32 6Z" stroke="#facc15" stroke-width="3" fill="rgba(250,204,21,0.12)"/>
+            <circle cx="32" cy="32" r="9" fill="#f8fafc"/>
+            <circle cx="32" cy="32" r="4" fill="#070c14"/>
+          </svg>
+        </div>
         <h1>Dönek Adamlar</h1>
+        <div class="home-tagline">Ortak Futbolcu Düellosu</div>
       </div>
 
       <div>
@@ -975,7 +1154,7 @@
         </div>
 
         <div class="stack">
-          <button id="go-online-menu-btn" class="btn-big btn-duel">⚡ Online Oyna</button>
+          <button id="go-online-menu-btn" class="btn-big btn-duel">⚽ Online Oyna</button>
           <button id="go-bot-btn" class="btn-big btn-dark">🤖 Bilgisayara Karşı</button>
         </div>
 
@@ -1162,8 +1341,9 @@
         </div>
 
         <div class="vs-bolt">
-          <svg class="bolt-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" />
+          <svg class="sym-vs-svg" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <path d="M18 2L28 18L18 34L8 18L18 2Z" stroke="currentColor" stroke-width="2.5" fill="rgba(250,204,21,0.2)"/>
+            <circle cx="18" cy="18" r="4" fill="currentColor"/>
           </svg>
           <span class="vs-text">VS</span>
         </div>
@@ -1284,7 +1464,7 @@
     const sfx = {
       whistle: () => { playTone(1650, 0.14, 'triangle', 0.12, 0); playTone(1850, 0.22, 'triangle', 0.12, 0.12); },
       tick: () => playTone(880, 0.06, 'square', 0.05, 0),
-      win: () => { playTone(523, 0.12, 'sine', 0.14, 0); playTone(659, 0.12, 'sine', 0.14, 0.1); playTone(784, 0.24, 'sine', 0.16, 0.2); },
+      win: () => { playTone(523, 0.12, 'sine', 0.14, 0); playTone(659, 0.12, 'sine', 0.14, 0.1); playTone(784, 0.28, 'sine', 0.18, 0.2); },
       wrong: () => { playTone(210, 0.14, 'sawtooth', 0.1, 0); playTone(165, 0.18, 'sawtooth', 0.1, 0.12); }
     };
 
@@ -1329,31 +1509,58 @@
       saveStats(s);
     }
 
-    const splitLeftBg = document.getElementById('split-left-bg');
-    const splitRightBg = document.getElementById('split-right-bg');
     const screenLightning = document.getElementById('screen-lightning');
-    const flashOverlay = document.getElementById('flash-overlay');
+    const goalOverlay = document.getElementById('goal-overlay');
+    const goalScorerName = document.getElementById('goal-scorer-name');
+    const goalScorerDetail = document.getElementById('goal-scorer-detail');
+    let goalOverlayTimer = null;
 
-    function triggerGoalSideSurge(winnerId, players) {
-      const idx = Array.isArray(players) ? players.findIndex(p => p.id === winnerId) : -1;
-      if (idx === 1) {
-        splitRightBg.classList.remove('goal-surge-blue');
-        void splitRightBg.offsetWidth;
-        splitRightBg.classList.add('goal-surge-blue');
-      } else {
-        splitLeftBg.classList.remove('goal-surge-red');
-        void splitLeftBg.offsetWidth;
-        splitLeftBg.classList.add('goal-surge-red');
+    function spawnFlyingBalls(count = 20) {
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'goal-ball';
+        el.textContent = i % 4 === 0 ? '🔥' : '⚽';
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const dist = 160 + Math.random() * 260;
+        const tx = Math.cos(angle) * dist;
+        const ty = Math.sin(angle) * dist;
+        const rot = (Math.random() > 0.5 ? 1 : -1) * (360 + Math.floor(Math.random() * 540));
+        const dur = (1.1 + Math.random() * 0.7).toFixed(2) + 's';
+        el.style.setProperty('--tx', `${tx}px`);
+        el.style.setProperty('--ty', `${ty}px`);
+        el.style.setProperty('--rot', `${rot}deg`);
+        el.style.setProperty('--dur', dur);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1900);
       }
+    }
+
+    function triggerGoalCelebration({ winnerId, winnerName, answer, players }) {
+      const idx = Array.isArray(players) ? players.findIndex(p => p.id === winnerId) : -1;
+      const isBlue = idx === 1;
+
+      goalOverlay.classList.remove('hidden', 'red-goal', 'blue-goal', 'show');
+      void goalOverlay.offsetWidth;
+
+      goalScorerName.textContent = winnerName || (idx >= 0 ? players[idx].name : 'OYUNCU');
+      goalScorerDetail.textContent = answer
+        ? `${answer} bilerek puan kazandı!`
+        : 'Doğru bilerek puan kazandı!';
+
+      goalOverlay.classList.add(isBlue ? 'blue-goal' : 'red-goal', 'show');
+      spawnFlyingBalls(22);
+
+      clearTimeout(goalOverlayTimer);
+      goalOverlayTimer = setTimeout(() => {
+        goalOverlay.classList.remove('show', 'red-goal', 'blue-goal');
+        goalOverlay.classList.add('hidden');
+      }, 2150);
     }
 
     function triggerFullScreenLightning() {
       screenLightning.classList.remove('clash-active');
-      flashOverlay.classList.remove('go');
       void screenLightning.offsetWidth;
-      void flashOverlay.offsetWidth;
       screenLightning.classList.add('clash-active');
-      flashOverlay.classList.add('go');
 
       leftSideBox.classList.remove('enter-left');
       rightSideBox.classList.remove('enter-right');
@@ -2087,12 +2294,12 @@
       }, durationMs || 5000);
     });
 
-    socket.on('round_won', ({ winnerId, elapsedSec, players }) => {
+    socket.on('round_won', ({ winnerId, winnerName, answer, elapsedSec, players }) => {
       renderSplitScoreboard(players);
-      triggerGoalSideSurge(winnerId, players);
       triggerFullScreenLightning();
+      triggerGoalCelebration({ winnerId, winnerName, answer, players });
+      sfx.win();
       if (winnerId === myPlayerId) {
-        sfx.win();
         recordFastest(elapsedSec);
       }
     });
@@ -2107,7 +2314,13 @@
       clearTimeout(wrongLockTimer);
       clearTimeout(freezeTimer);
       renderSplitScoreboard(players);
-      triggerGoalSideSurge(winner && winner.id, players);
+      triggerGoalCelebration({
+        winnerId: winner && winner.id,
+        winnerName: winner && winner.name,
+        answer: lastAnswer,
+        players
+      });
+
       countdownPhase.classList.add('hidden');
       teamPhase.classList.add('hidden');
       guessPhase.classList.add('hidden');
