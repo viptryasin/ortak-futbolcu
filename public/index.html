@@ -383,6 +383,77 @@
     .timer-bar-fill.warn { background: var(--warn); }
     .timer-bar-fill.danger { background: var(--danger); }
 
+    /* OTOMATİK TAMAMLAMA LİSTESİ */
+    .autocomplete-wrap {
+      position: relative;
+    }
+
+    .autocomplete-list {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: #0f172a;
+      border: 1px solid rgba(134, 239, 172, 0.35);
+      border-radius: 10px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.75);
+      max-height: 220px;
+      overflow-y: auto;
+      z-index: 50;
+    }
+
+    .ac-item {
+      padding: 10px 13px;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: background 0.12s;
+    }
+
+    .ac-item:last-child { border-bottom: none; }
+
+    .ac-item:hover,
+    .ac-item.active {
+      background: rgba(45, 90, 39, 0.55);
+    }
+
+    .ac-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ac-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #86efac;
+      background: rgba(45, 90, 39, 0.45);
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .ac-desc {
+      font-size: 0.75rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ac-loading {
+      padding: 10px 13px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
     .error {
       color: #fca5a5;
       text-align: center;
@@ -447,9 +518,10 @@
 
         <!-- Aşama 1: Takım Seçimi -->
         <div id="team-phase" class="hidden">
-          <div class="field">
+          <div class="field autocomplete-wrap">
             <label for="team-input">Futbol Takımı</label>
-            <input id="team-input" type="text" placeholder="Örn: Galatasaray, Barcelona, Antalyaspor..." autocomplete="off" />
+            <input id="team-input" type="text" placeholder="Takım adını yaz ve seç..." autocomplete="off" />
+            <div id="team-ac-list" class="autocomplete-list hidden"></div>
           </div>
           <button id="team-btn" class="btn-primary">Takımı Gönder</button>
         </div>
@@ -469,8 +541,9 @@
             </div>
           </div>
 
-          <div class="field">
-            <input id="guess-input" type="text" placeholder="İki takımda da oynamış futbolcuyu yaz..." autocomplete="off" />
+          <div class="field autocomplete-wrap">
+            <input id="guess-input" type="text" placeholder="Futbolcu adını yaz ve seç..." autocomplete="off" />
+            <div id="guess-ac-list" class="autocomplete-list hidden"></div>
           </div>
           <button id="guess-btn" class="btn-primary">Tahmin Et</button>
           <div id="guess-feedback" class="error"></div>
@@ -493,8 +566,10 @@
     const usernameInput = document.getElementById('username');
     const roomIdInput = document.getElementById('room-id');
     const teamInput = document.getElementById('team-input');
+    const teamAcList = document.getElementById('team-ac-list');
     const teamBtn = document.getElementById('team-btn');
     const guessInput = document.getElementById('guess-input');
+    const guessAcList = document.getElementById('guess-ac-list');
     const guessBtn = document.getElementById('guess-btn');
     const teamAChip = document.getElementById('team-a-chip');
     const teamBChip = document.getElementById('team-b-chip');
@@ -507,6 +582,158 @@
 
     let myPlayerId = null;
     let currentRoomId = '';
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // Ortak Otomatik Tamamlama Fonksiyonu (Hem Takım hem Futbolcu için)
+    function setupAutocomplete({ input, listEl, endpoint, loadingText, onSelect, onManualEnter }) {
+      let results = [];
+      let activeIndex = -1;
+      let debounceTimer = null;
+      let abortController = null;
+
+      function close() {
+        listEl.classList.add('hidden');
+        listEl.innerHTML = '';
+        results = [];
+        activeIndex = -1;
+      }
+
+      function updateActive() {
+        const items = listEl.querySelectorAll('.ac-item');
+        items.forEach((el, i) => el.classList.toggle('active', i === activeIndex));
+        if (activeIndex >= 0 && items[activeIndex]) {
+          items[activeIndex].scrollIntoView({ block: 'nearest' });
+        }
+      }
+
+      function render(items) {
+        results = items;
+        activeIndex = -1;
+        if (!items.length) {
+          close();
+          return;
+        }
+
+        listEl.innerHTML = items.map((item, idx) => `
+          <div class="ac-item" data-index="${idx}">
+            <div class="ac-name">
+              <span>${escapeHtml(item.name)}</span>
+              ${item.birthYear ? `<span class="ac-badge">d. ${escapeHtml(item.birthYear)}</span>` : ''}
+            </div>
+            ${item.desc ? `<div class="ac-desc">${escapeHtml(item.desc)}</div>` : ''}
+          </div>
+        `).join('');
+
+        listEl.querySelectorAll('.ac-item').forEach(el => {
+          el.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            const item = results[Number(el.dataset.index)];
+            if (item) {
+              close();
+              onSelect(item);
+            }
+          });
+        });
+
+        listEl.classList.remove('hidden');
+      }
+
+      input.addEventListener('input', () => {
+        const query = input.value.trim();
+        clearTimeout(debounceTimer);
+
+        if (query.length < 2) {
+          close();
+          return;
+        }
+
+        debounceTimer = setTimeout(async () => {
+          if (abortController) abortController.abort();
+          abortController = new AbortController();
+
+          listEl.innerHTML = `<div class="ac-loading">${loadingText}</div>`;
+          listEl.classList.remove('hidden');
+
+          try {
+            const res = await fetch(`${endpoint}?q=${encodeURIComponent(query)}`, {
+              signal: abortController.signal
+            });
+            const data = await res.json();
+            if (input.value.trim() === query) {
+              render(data);
+            }
+          } catch (err) {
+            if (err.name !== 'AbortError') close();
+          }
+        }, 180);
+      });
+
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' && results.length) {
+          e.preventDefault();
+          activeIndex = (activeIndex + 1) % results.length;
+          updateActive();
+        } else if (e.key === 'ArrowUp' && results.length) {
+          e.preventDefault();
+          activeIndex = (activeIndex - 1 + results.length) % results.length;
+          updateActive();
+        } else if (e.key === 'Escape') {
+          close();
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          if (activeIndex >= 0 && results[activeIndex]) {
+            const item = results[activeIndex];
+            close();
+            onSelect(item);
+          } else {
+            close();
+            onManualEnter();
+          }
+        }
+      });
+
+      input.addEventListener('blur', () => {
+        setTimeout(close, 150);
+      });
+
+      return { close };
+    }
+
+    function submitTeamSelection(teamName, teamId = null) {
+      if (!teamName || !teamName.trim()) return;
+      teamInput.value = teamName.trim();
+      socket.emit('submit_team', { teamName: teamName.trim(), teamId });
+    }
+
+    function submitPlayerGuess(playerName, playerId = null) {
+      if (!playerName || !playerName.trim()) return;
+      socket.emit('submit_guess', { playerName: playerName.trim(), playerId });
+      guessInput.value = '';
+      guessInput.focus();
+    }
+
+    const teamAC = setupAutocomplete({
+      input: teamInput,
+      listEl: teamAcList,
+      endpoint: '/api/search-teams',
+      loadingText: 'Takımlar aranıyor...',
+      onSelect: (item) => submitTeamSelection(item.name, item.id),
+      onManualEnter: () => submitTeamSelection(teamInput.value)
+    });
+
+    const guessAC = setupAutocomplete({
+      input: guessInput,
+      listEl: guessAcList,
+      endpoint: '/api/search-players',
+      loadingText: 'Futbolcular aranıyor...',
+      onSelect: (item) => submitPlayerGuess(item.name, item.id),
+      onManualEnter: () => submitPlayerGuess(guessInput.value)
+    });
 
     function enterGame() {
       splashScreen.classList.add('fade-out');
@@ -536,12 +763,6 @@
         setTimeout(() => { copyRoomBtn.textContent = '📋 Kodu Kopyala'; }, 1800);
       });
     });
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
 
     function renderScoreboard(players) {
       if (players.length === 1) {
@@ -602,24 +823,13 @@
     });
 
     teamBtn.addEventListener('click', () => {
-      const teamName = teamInput.value.trim();
-      if (!teamName) return;
-      socket.emit('submit_team', { teamName });
+      teamAC.close();
+      submitTeamSelection(teamInput.value);
     });
 
     guessBtn.addEventListener('click', () => {
-      const playerName = guessInput.value.trim();
-      if (!playerName) return;
-      socket.emit('submit_guess', { playerName });
-      guessInput.value = '';
-    });
-
-    guessInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') guessBtn.click();
-    });
-
-    teamInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') teamBtn.click();
+      guessAC.close();
+      submitPlayerGuess(guessInput.value);
     });
 
     socket.on('error_msg', (msg) => {
@@ -640,6 +850,8 @@
     });
 
     socket.on('phase_team_select', ({ message, players }) => {
+      teamAC.close();
+      guessAC.close();
       renderScoreboard(players);
       statusBox.textContent = message;
       guessPhase.classList.add('hidden');
@@ -652,12 +864,15 @@
     });
 
     socket.on('team_accepted', ({ teamName }) => {
+      teamAC.close();
       statusBox.textContent = `Takımın (${teamName}) alındı. Rakibin takımı bekleniyor ve ortak oyuncular taranıyor...`;
       teamInput.disabled = true;
       teamBtn.disabled = true;
     });
 
     socket.on('phase_guessing', ({ teamA, teamB, commonCount, timeLeft }) => {
+      teamAC.close();
+      guessAC.close();
       teamPhase.classList.add('hidden');
       guessPhase.classList.remove('hidden');
       teamAChip.textContent = teamA;
@@ -679,6 +894,8 @@
     });
 
     socket.on('opponent_left', ({ message, players }) => {
+      teamAC.close();
+      guessAC.close();
       renderScoreboard(players);
       statusBox.textContent = message;
       teamPhase.classList.add('hidden');
