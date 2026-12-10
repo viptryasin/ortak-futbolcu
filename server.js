@@ -857,7 +857,7 @@ async function startRelayRound(roomId, prefixMessage) {
   room.relayNamedList = [];
   room.turnIndex = Math.floor(Math.random() * 2);
 
-  let prepLeft = 3;
+  let prepLeft = 5;
   io.to(roomId).emit('teams_locked_countdown', {
     playStyle: 'relay',
     teamA: club.label,
