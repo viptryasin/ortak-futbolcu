@@ -285,6 +285,7 @@ async function findCommonPlayers(teamAObj, teamBObj) {
   return players;
 }
 
+const WIN_SCORE = 5;
 const rooms = {};
 
 function clearRoomTimer(room) {
