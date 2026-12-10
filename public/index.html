@@ -44,7 +44,6 @@
       overflow-x: hidden;
     }
 
-    /* ARKA PLAN KATMANLARI */
     .full-bg {
       position: fixed;
       inset: 0;
@@ -87,7 +86,6 @@
       );
     }
 
-    /* TAM SİMETRİK ORTA ENERJİ HATTI */
     .screen-lightning {
       position: fixed;
       inset: 0;
@@ -109,9 +107,7 @@
       animation: symBeam 1.8s ease-in-out infinite;
     }
 
-    .screen-lightning.clash-active .center-beam {
-      animation: symBlast 0.55s ease-out;
-    }
+    .screen-lightning.clash-active .center-beam { animation: symBlast 0.55s ease-out; }
 
     @keyframes symBeam {
       0%, 100% { opacity: 0.3; transform: translateX(-50%) scaleX(0.85); }
@@ -123,7 +119,7 @@
       100% { opacity: 0.35; transform: translateX(-50%) scaleX(1); }
     }
 
-    /* TAM EKRAN GOL PARLAMASI VE KUTLAMA SAHNESİ */
+    /* TAM EKRAN 5 SANİYELİK GOL & KAÇIRILAN FIRSATLAR SAHNESİ */
     .goal-overlay {
       position: fixed;
       inset: 0;
@@ -136,36 +132,30 @@
       padding: 20px;
       overflow: hidden;
       opacity: 0;
-      transition: opacity 0.18s ease;
+      transition: opacity 0.2s ease;
     }
 
-    .goal-overlay.show {
-      opacity: 1;
-    }
+    .goal-overlay.show { opacity: 1; }
 
     .goal-overlay.red-goal {
-      background:
-        radial-gradient(circle at center, rgba(254, 202, 202, 0.92) 0%, rgba(239, 68, 68, 0.88) 38%, rgba(127, 29, 29, 0.92) 100%);
-      animation: fullFlashRed 2.1s ease-out forwards;
+      background: radial-gradient(circle at center, rgba(254, 202, 202, 0.92) 0%, rgba(239, 68, 68, 0.9) 38%, rgba(127, 29, 29, 0.95) 100%);
+      animation: fullFlashHold 4.9s ease-out forwards;
     }
 
     .goal-overlay.blue-goal {
-      background:
-        radial-gradient(circle at center, rgba(191, 219, 254, 0.92) 0%, rgba(59, 130, 246, 0.88) 38%, rgba(30, 58, 138, 0.92) 100%);
-      animation: fullFlashBlue 2.1s ease-out forwards;
+      background: radial-gradient(circle at center, rgba(191, 219, 254, 0.92) 0%, rgba(59, 130, 246, 0.9) 38%, rgba(30, 58, 138, 0.95) 100%);
+      animation: fullFlashHold 4.9s ease-out forwards;
     }
 
-    @keyframes fullFlashRed {
-      0% { opacity: 0; filter: brightness(2.2); }
-      10% { opacity: 1; filter: brightness(1.4); }
-      78% { opacity: 1; filter: brightness(1); }
-      100% { opacity: 0; filter: brightness(1); }
+    .goal-overlay.neutral-end {
+      background: radial-gradient(circle at center, rgba(51, 65, 85, 0.94) 0%, rgba(15, 23, 42, 0.97) 100%);
+      animation: fullFlashHold 4.9s ease-out forwards;
     }
 
-    @keyframes fullFlashBlue {
+    @keyframes fullFlashHold {
       0% { opacity: 0; filter: brightness(2.2); }
-      10% { opacity: 1; filter: brightness(1.4); }
-      78% { opacity: 1; filter: brightness(1); }
+      6% { opacity: 1; filter: brightness(1.35); }
+      88% { opacity: 1; filter: brightness(1); }
       100% { opacity: 0; filter: brightness(1); }
     }
 
@@ -177,7 +167,7 @@
       justify-content: space-between;
       align-items: center;
       pointer-events: none;
-      opacity: 0.18;
+      opacity: 0.16;
       overflow: hidden;
     }
 
@@ -190,7 +180,7 @@
       letter-spacing: 6px;
       color: #fff;
       white-space: nowrap;
-      animation: bgWordSlide 2s linear infinite;
+      animation: bgWordSlide 2.2s linear infinite;
     }
 
     @keyframes bgWordSlide {
@@ -206,10 +196,11 @@
       font-family: 'Barlow Condensed', sans-serif;
       font-style: italic;
       font-weight: 800;
-      font-size: clamp(4.8rem, 20vw, 8.8rem);
-      line-height: 0.85;
+      font-size: clamp(4.2rem, 18vw, 8.2rem);
+      line-height: 0.88;
       letter-spacing: 2px;
       color: #fff;
+      text-align: center;
       text-shadow: 0 0 35px rgba(250, 204, 21, 0.95), 0 10px 30px rgba(0, 0, 0, 0.85);
       animation: goalSlam 0.45s cubic-bezier(0.18, 0.95, 0.3, 1.15);
     }
@@ -220,17 +211,25 @@
       100% { transform: scale(1) rotate(0deg); opacity: 1; }
     }
 
+    .goal-avatar-wrap {
+      position: relative;
+      z-index: 2;
+      margin-top: 8px;
+      animation: cardPop 0.4s ease-out 0.08s both;
+    }
+
     .goal-scorer-card {
       position: relative;
       z-index: 2;
-      margin-top: 14px;
+      margin-top: 10px;
       padding: 14px 24px;
       border-radius: 18px;
-      background: rgba(7, 12, 20, 0.82);
+      background: rgba(7, 12, 20, 0.85);
       border: 2px solid rgba(255, 255, 255, 0.45);
       text-align: center;
+      max-width: 460px;
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
-      animation: cardPop 0.4s ease-out 0.1s both;
+      animation: cardPop 0.4s ease-out 0.14s both;
     }
 
     @keyframes cardPop {
@@ -242,7 +241,7 @@
       font-family: 'Barlow Condensed', sans-serif;
       font-style: italic;
       font-weight: 800;
-      font-size: clamp(2rem, 7vw, 3.2rem);
+      font-size: clamp(1.9rem, 6.5vw, 3rem);
       line-height: 0.95;
       text-transform: uppercase;
       color: var(--gold);
@@ -250,9 +249,10 @@
 
     .goal-scorer-detail {
       margin-top: 6px;
-      font-size: clamp(0.95rem, 3.2vw, 1.2rem);
+      font-size: clamp(0.92rem, 3vw, 1.15rem);
       font-weight: 800;
       color: #fff;
+      line-height: 1.4;
     }
 
     .goal-ball {
@@ -262,21 +262,13 @@
       font-size: clamp(2rem, 6vw, 3.2rem);
       left: 50%;
       top: 50%;
-      animation: ballBurst var(--dur, 1.4s) cubic-bezier(0.15, 0.85, 0.35, 1) forwards;
+      animation: ballBurst var(--dur, 1.6s) cubic-bezier(0.15, 0.85, 0.35, 1) forwards;
     }
 
     @keyframes ballBurst {
-      0% {
-        transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
-        opacity: 1;
-      }
-      75% {
-        opacity: 1;
-      }
-      100% {
-        transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.25) rotate(var(--rot));
-        opacity: 0;
-      }
+      0% { transform: translate(-50%, -50%) scale(0.4) rotate(0deg); opacity: 1; }
+      75% { opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.25) rotate(var(--rot)); opacity: 0; }
     }
 
     /* ANA UYGULAMA ALANI */
@@ -301,16 +293,8 @@
       animation: fadeScreen 0.22s ease;
     }
 
-    .screen.center-col {
-      justify-content: center;
-      max-width: 520px;
-    }
-
-    .screen.game-wide {
-      max-width: 860px;
-      justify-content: space-between;
-      gap: 10px;
-    }
+    .screen.center-col { justify-content: center; max-width: 520px; }
+    .screen.game-wide { max-width: 860px; justify-content: space-between; gap: 10px; }
 
     @keyframes fadeScreen {
       from { opacity: 0; transform: translateY(10px); }
@@ -326,7 +310,6 @@
     .shake { animation: shake 0.3s ease; }
     .hidden { display: none !important; }
 
-    /* ÜST BAR */
     .top-bar {
       display: flex;
       align-items: center;
@@ -356,39 +339,40 @@
       font-weight: 800;
     }
 
-    /* SİMETRİK OYUN BAŞLANGIÇ EKRANI */
+    /* SİMETRİK OYUN BAŞLANGIÇ EKRANI + AVATAR ÖNİZLEME */
     .home-center {
       text-align: center;
       margin: auto 0;
-      padding: 16px 0;
+      padding: 10px 0;
       display: flex;
       flex-direction: column;
       align-items: center;
     }
 
-    .crest-badge {
-      width: 92px;
-      height: 92px;
+    .avatar-stage-btn {
+      width: auto;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.85), rgba(7, 12, 20, 0.92));
+      border: 2px solid rgba(250, 204, 21, 0.7);
       border-radius: 26px;
-      background: linear-gradient(90deg, rgba(220, 38, 38, 0.85) 0%, rgba(15, 23, 42, 0.95) 50%, rgba(37, 99, 235, 0.85) 100%);
-      border: 2px solid rgba(250, 204, 21, 0.75);
-      box-shadow: 0 0 36px rgba(250, 204, 21, 0.45), 0 14px 30px rgba(0, 0, 0, 0.75);
+      padding: 12px 22px 10px;
+      margin-bottom: 10px;
+      box-shadow: 0 0 32px rgba(250, 204, 21, 0.3), 0 14px 30px rgba(0, 0, 0, 0.7);
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      margin-bottom: 14px;
-      animation: crestFloat 2.4s ease-in-out infinite;
+      gap: 4px;
+      color: #fff;
     }
 
-    @keyframes crestFloat {
-      0%, 100% { transform: translateY(0px) scale(1); }
-      50% { transform: translateY(-6px) scale(1.04); }
-    }
-
-    .crest-svg {
-      width: 54px;
-      height: 54px;
-      filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.9));
+    .avatar-edit-tag {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(250, 204, 21, 0.14);
+      padding: 3px 10px;
+      border-radius: 999px;
     }
 
     .home-center h1 {
@@ -396,7 +380,7 @@
       font-family: 'Barlow Condensed', sans-serif;
       font-style: italic;
       font-weight: 800;
-      font-size: clamp(3.6rem, 12vw, 5.8rem);
+      font-size: clamp(3.2rem, 11vw, 5.4rem);
       line-height: 0.88;
       letter-spacing: 1px;
       text-transform: uppercase;
@@ -408,8 +392,8 @@
     }
 
     .home-tagline {
-      margin-top: 8px;
-      font-size: 0.78rem;
+      margin-top: 6px;
+      font-size: 0.74rem;
       font-weight: 800;
       letter-spacing: 2px;
       text-transform: uppercase;
@@ -420,7 +404,7 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .stat-box {
@@ -428,26 +412,25 @@
       backdrop-filter: blur(10px);
       border: 1px solid var(--line);
       border-radius: 16px;
-      padding: 12px 8px;
+      padding: 10px 8px;
       text-align: center;
     }
 
     .stat-box b {
       display: block;
       font-family: 'Barlow Condensed', sans-serif;
-      font-size: clamp(1.6rem, 4vw, 2.1rem);
+      font-size: clamp(1.5rem, 4vw, 2rem);
       font-weight: 800;
       line-height: 1;
     }
 
     .stat-box span {
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 700;
       color: var(--muted);
       text-transform: uppercase;
     }
 
-    /* MOBİL OYUN TARZI 3D BASMA HİSSLİ BUTONLAR */
     button {
       width: 100%;
       border: none;
@@ -459,10 +442,10 @@
     button:active:not(:disabled) { transform: translateY(2px) scale(0.98); }
 
     .btn-big {
-      min-height: 60px;
-      padding: 16px 20px;
+      min-height: 58px;
+      padding: 15px 20px;
       border-radius: 16px;
-      font-size: clamp(1.02rem, 2.5vw, 1.2rem);
+      font-size: clamp(1rem, 2.5vw, 1.18rem);
       letter-spacing: 0.6px;
       text-transform: uppercase;
       border-bottom: 4px solid rgba(0, 0, 0, 0.35);
@@ -474,30 +457,10 @@
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
     }
 
-    .btn-red {
-      background: linear-gradient(135deg, var(--red-bright), #b91c1c);
-      color: #fff;
-      box-shadow: 0 10px 24px rgba(239, 68, 68, 0.4);
-    }
-
-    .btn-blue {
-      background: linear-gradient(135deg, var(--blue-bright), #1d4ed8);
-      color: #fff;
-      box-shadow: 0 10px 24px rgba(59, 130, 246, 0.4);
-    }
-
-    .btn-green {
-      background: linear-gradient(135deg, var(--green-hi), var(--green));
-      color: #fff;
-      box-shadow: 0 10px 24px rgba(21, 128, 61, 0.45);
-    }
-
-    .btn-dark {
-      background: rgba(15, 23, 42, 0.9);
-      color: #fff;
-      border: 1px solid var(--line);
-      border-bottom: 4px solid rgba(0, 0, 0, 0.5);
-    }
+    .btn-red { background: linear-gradient(135deg, var(--red-bright), #b91c1c); color: #fff; box-shadow: 0 10px 24px rgba(239, 68, 68, 0.4); }
+    .btn-blue { background: linear-gradient(135deg, var(--blue-bright), #1d4ed8); color: #fff; box-shadow: 0 10px 24px rgba(59, 130, 246, 0.4); }
+    .btn-green { background: linear-gradient(135deg, var(--green-hi), var(--green)); color: #fff; box-shadow: 0 10px 24px rgba(21, 128, 61, 0.45); }
+    .btn-dark { background: rgba(15, 23, 42, 0.9); color: #fff; border: 1px solid var(--line); border-bottom: 4px solid rgba(0, 0, 0, 0.5); }
 
     button:disabled {
       background: #1e293b;
@@ -521,20 +484,17 @@
     }
 
     .dock button {
-      min-height: 46px;
+      min-height: 44px;
       border-radius: 12px;
       background: transparent;
       color: var(--muted);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
     }
 
-    .dock button.active {
-      background: rgba(255, 255, 255, 0.14);
-      color: #fff;
-    }
+    .dock button.active { background: rgba(255, 255, 255, 0.14); color: #fff; }
 
     .glass-box {
-      background: rgba(7, 12, 20, 0.85);
+      background: rgba(7, 12, 20, 0.86);
       backdrop-filter: blur(14px);
       border: 1px solid var(--line);
       border-radius: 22px;
@@ -542,12 +502,7 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72);
     }
 
-    .box-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
+    .box-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
 
     .back-btn {
       width: auto;
@@ -596,12 +551,7 @@
     input:focus, select:focus { border-color: var(--gold); }
     input:disabled { opacity: 0.5; }
 
-    .seg {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
-    }
-
+    .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
     .seg.two { grid-template-columns: repeat(2, 1fr); }
 
     .seg-btn {
@@ -613,11 +563,7 @@
       font-size: 0.84rem;
     }
 
-    .seg-btn.active {
-      background: rgba(34, 197, 94, 0.28);
-      border-color: var(--green-hi);
-      color: #fff;
-    }
+    .seg-btn.active { background: rgba(34, 197, 94, 0.28); border-color: var(--green-hi); color: #fff; }
 
     .lobby-list {
       display: flex;
@@ -643,32 +589,50 @@
     .lobby-row.selected { border-color: var(--gold); background: rgba(250, 204, 21, 0.16); }
     .lobby-name { font-size: 0.92rem; font-weight: 800; }
     .lobby-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
-    .lock-tag {
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 4px 9px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      white-space: nowrap;
+    .lock-tag { font-size: 0.72rem; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); white-space: nowrap; }
+
+    .empty-box { text-align: center; padding: 16px; border-radius: 12px; border: 1px dashed var(--line); color: var(--muted); font-size: 0.84rem; margin-bottom: 11px; }
+
+    /* AVATAR & FORMA SEÇİM MODALI */
+    .custom-preview {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+      margin-bottom: 12px;
+      border-radius: 18px;
+      background: radial-gradient(circle at center, rgba(250, 204, 21, 0.16), rgba(15, 23, 42, 0.95));
+      border: 1px solid rgba(250, 204, 21, 0.35);
     }
 
-    .empty-box {
-      text-align: center;
-      padding: 16px;
+    .picker-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .picker-grid.six { grid-template-columns: repeat(6, 1fr); }
+
+    .pick-tile {
+      padding: 6px 2px;
       border-radius: 12px;
-      border: 1px dashed var(--line);
-      color: var(--muted);
-      font-size: 0.84rem;
-      margin-bottom: 11px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 2px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .pick-tile.active {
+      border-color: var(--gold);
+      background: rgba(250, 204, 21, 0.2);
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.45);
     }
 
     /* MÜSABAKA SAHNESİ */
-    .arena-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
+    .arena-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
     .room-pill {
       padding: 7px 13px;
@@ -682,57 +646,24 @@
       text-overflow: ellipsis;
     }
 
-    .invite-btn {
-      width: auto;
-      padding: 8px 13px;
-      border-radius: 11px;
-      background: var(--green);
-      color: #fff;
-      font-size: 0.78rem;
-      white-space: nowrap;
-    }
+    .invite-btn { width: auto; padding: 8px 13px; border-radius: 11px; background: var(--green); color: #fff; font-size: 0.78rem; white-space: nowrap; }
 
-    .meta-strip {
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .meta-tag {
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 4px 11px;
-      border-radius: 999px;
-      background: rgba(7, 12, 20, 0.75);
-      border: 1px solid var(--line);
-      color: #e2e8f0;
-    }
+    .meta-strip { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .meta-tag { font-size: 0.72rem; font-weight: 800; padding: 4px 11px; border-radius: 999px; background: rgba(7, 12, 20, 0.75); border: 1px solid var(--line); color: #e2e8f0; }
 
     .versus-board {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      gap: 10px;
-      padding: 18px 14px;
+      gap: 8px;
+      padding: 14px 10px;
       border-radius: 22px;
       border: 1px solid rgba(255, 255, 255, 0.22);
-      background: linear-gradient(90deg,
-        rgba(220, 38, 38, 0.5) 0%,
-        rgba(7, 12, 20, 0.88) 50%,
-        rgba(37, 99, 235, 0.5) 100%
-      );
+      background: linear-gradient(90deg, rgba(220, 38, 38, 0.5) 0%, rgba(7, 12, 20, 0.88) 50%, rgba(37, 99, 235, 0.5) 100%);
       box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
     }
 
-    .fighter-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      min-width: 0;
-    }
-
+    .fighter-col { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
     .fighter-col.enter-left { animation: slideFromLeft 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
     .fighter-col.enter-right { animation: slideFromRight 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
 
@@ -748,11 +679,13 @@
       100% { opacity: 1; transform: translateX(0) scale(1); }
     }
 
+    .fighter-avatar { margin-bottom: 2px; }
+
     .fighter-name {
       font-family: 'Barlow Condensed', sans-serif;
       font-style: italic;
       font-weight: 800;
-      font-size: clamp(1.5rem, 4.5vw, 2.3rem);
+      font-size: clamp(1.35rem, 4vw, 2rem);
       line-height: 0.95;
       text-transform: uppercase;
       max-width: 100%;
@@ -767,20 +700,20 @@
     .fighter-score {
       font-family: 'Barlow Condensed', sans-serif;
       font-weight: 800;
-      font-size: clamp(2.6rem, 7vw, 3.8rem);
+      font-size: clamp(2.2rem, 6vw, 3.2rem);
       line-height: 1;
-      margin-top: 4px;
+      margin-top: 2px;
     }
 
     .fighter-team {
-      margin-top: 8px;
+      margin-top: 6px;
       font-family: 'Barlow Condensed', sans-serif;
       font-weight: 800;
-      font-size: clamp(1.1rem, 3vw, 1.55rem);
+      font-size: clamp(1rem, 2.8vw, 1.45rem);
       text-transform: uppercase;
-      letter-spacing: 0.6px;
-      padding: 4px 12px;
-      border-radius: 10px;
+      letter-spacing: 0.5px;
+      padding: 3px 10px;
+      border-radius: 9px;
       background: rgba(7, 12, 20, 0.88);
       max-width: 100%;
       white-space: nowrap;
@@ -791,17 +724,11 @@
     .fighter-col.red-side .fighter-team { border: 1px solid rgba(248, 113, 113, 0.65); color: #fee2e2; }
     .fighter-col.blue-side .fighter-team { border: 1px solid rgba(96, 165, 250, 0.65); color: #dbeafe; }
 
-    .vs-bolt {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 0 6px;
-    }
+    .vs-bolt { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 4px; }
 
     .sym-vs-svg {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       color: var(--gold);
       filter: drop-shadow(0 0 12px rgba(250, 204, 21, 0.95));
       animation: vsPulse 1.2s ease-in-out infinite;
@@ -811,20 +738,17 @@
       font-family: 'Barlow Condensed', sans-serif;
       font-style: italic;
       font-weight: 800;
-      font-size: clamp(1.7rem, 4.5vw, 2.4rem);
+      font-size: clamp(1.6rem, 4.5vw, 2.2rem);
       line-height: 0.9;
       color: #fff;
       text-shadow: 0 0 16px rgba(250, 204, 21, 0.9);
     }
 
-    @keyframes vsPulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.2); }
-    }
+    @keyframes vsPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
 
     .countdown-banner {
       text-align: center;
-      padding: 20px 14px;
+      padding: 18px 14px;
       border-radius: 20px;
       background: linear-gradient(90deg, rgba(220, 38, 38, 0.35), rgba(7, 12, 20, 0.94), rgba(37, 99, 235, 0.35));
       border: 1px solid rgba(250, 204, 21, 0.55);
@@ -835,7 +759,7 @@
       font-family: 'Barlow Condensed', sans-serif;
       font-style: italic;
       font-weight: 800;
-      font-size: clamp(4.2rem, 14vw, 6.2rem);
+      font-size: clamp(4rem, 14vw, 6rem);
       line-height: 0.95;
       color: var(--gold);
       text-shadow: 0 0 28px rgba(250, 204, 21, 0.85);
@@ -848,22 +772,15 @@
       100% { transform: scale(1); opacity: 0.95; }
     }
 
-    .count-label {
-      margin-top: 6px;
-      font-size: 0.82rem;
-      font-weight: 800;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      color: #fff;
-    }
+    .count-label { margin-top: 6px; font-size: 0.82rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #fff; }
 
     .status-bar {
       background: rgba(7, 12, 20, 0.82);
       border: 1px solid var(--line);
       border-radius: 14px;
-      padding: 11px 14px;
+      padding: 10px 14px;
       text-align: center;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       line-height: 1.4;
     }
 
@@ -872,15 +789,10 @@
       backdrop-filter: blur(12px);
       border: 1px solid var(--line);
       border-radius: 20px;
-      padding: 16px 14px;
+      padding: 15px 14px;
     }
 
-    .powers-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 10px;
-    }
+    .powers-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
 
     .power-btn {
       min-height: 46px;
@@ -894,28 +806,15 @@
       font-weight: 800;
     }
 
-    .power-btn.used {
-      opacity: 0.35;
-      border-color: var(--line);
-      border-bottom-color: transparent;
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--muted);
-    }
+    .power-btn.used { opacity: 0.35; border-color: var(--line); border-bottom-color: transparent; background: rgba(255, 255, 255, 0.05); color: var(--muted); }
 
-    .freeze-banner {
-      text-align: center;
-      color: var(--ice);
-      font-size: 0.84rem;
-      font-weight: 800;
-      margin-top: 6px;
-      min-height: 18px;
-    }
+    .freeze-banner { text-align: center; color: var(--ice); font-size: 0.84rem; font-weight: 800; margin-top: 6px; min-height: 18px; }
 
-    .timer-box { text-align: center; margin-bottom: 12px; }
+    .timer-box { text-align: center; margin-bottom: 10px; }
 
     .timer-num {
       font-family: 'Barlow Condensed', sans-serif;
-      font-size: clamp(2.8rem, 7vw, 3.6rem);
+      font-size: clamp(2.6rem, 7vw, 3.4rem);
       font-weight: 800;
       line-height: 1;
       color: #86efac;
@@ -926,72 +825,19 @@
     .timer-num.warn { color: var(--warn); }
     .timer-num.danger { color: var(--danger); }
 
-    .prog-track {
-      width: 100%;
-      height: 8px;
-      background: rgba(255, 255, 255, 0.12);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .prog-fill {
-      height: 100%;
-      width: 100%;
-      background: #4ade80;
-      transition: width 1s linear, background 0.3s;
-    }
-
+    .prog-track { width: 100%; height: 8px; background: rgba(255, 255, 255, 0.12); border-radius: 999px; overflow: hidden; }
+    .prog-fill { height: 100%; width: 100%; background: #4ade80; transition: width 1s linear, background 0.3s; }
     .prog-fill.warn { background: var(--warn); }
     .prog-fill.danger { background: var(--danger); }
 
-    .sub-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 8px;
-    }
+    .sub-row { display: flex; gap: 8px; margin-top: 8px; }
+    .btn-sub { flex: 1; min-height: 46px; padding: 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.1); color: #fff; font-size: 0.86rem; }
 
-    .btn-sub {
-      flex: 1;
-      min-height: 48px;
-      padding: 10px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.1);
-      color: #fff;
-      font-size: 0.86rem;
-    }
+    .hint-txt { text-align: center; color: var(--gold); font-size: 0.86rem; font-weight: 800; margin-top: 8px; min-height: 18px; }
+    .err-txt { text-align: center; color: #fca5a5; font-size: 0.84rem; margin-top: 8px; min-height: 18px; }
 
-    .hint-txt {
-      text-align: center;
-      color: var(--gold);
-      font-size: 0.86rem;
-      font-weight: 800;
-      margin-top: 8px;
-      min-height: 18px;
-    }
-
-    .err-txt {
-      text-align: center;
-      color: #fca5a5;
-      font-size: 0.84rem;
-      margin-top: 8px;
-      min-height: 18px;
-    }
-
-    .emoji-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid var(--line);
-    }
-
-    .emoji-btn {
-      flex: 1;
-      min-height: 46px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.08);
-      font-size: 1.25rem;
-    }
+    .emoji-row { display: flex; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+    .emoji-btn { flex: 1; min-height: 46px; border-radius: 12px; background: rgba(255, 255, 255, 0.08); font-size: 1.25rem; }
 
     .fly-emoji {
       position: fixed;
@@ -1007,13 +853,7 @@
     }
 
     .fly-emoji .e { font-size: 3.4rem; }
-    .fly-emoji .n {
-      font-size: 0.76rem;
-      font-weight: 800;
-      background: rgba(7, 12, 20, 0.9);
-      padding: 2px 9px;
-      border-radius: 999px;
-    }
+    .fly-emoji .n { font-size: 0.76rem; font-weight: 800; background: rgba(7, 12, 20, 0.9); padding: 2px 9px; border-radius: 999px; }
 
     @keyframes flyUp {
       0% { opacity: 0; transform: translate(-50%, 16px) scale(0.7); }
@@ -1036,29 +876,14 @@
       z-index: 50;
     }
 
-    .ac-item {
-      padding: 12px 14px;
-      cursor: pointer;
-      border-bottom: 1px solid var(--line);
-      font-size: 0.92rem;
-      font-weight: 700;
-    }
-
+    .ac-item { padding: 12px 14px; cursor: pointer; border-bottom: 1px solid var(--line); font-size: 0.92rem; font-weight: 700; }
     .ac-item:last-child { border-bottom: none; }
     .ac-item:hover, .ac-item.active { background: var(--green); }
     .ac-load { padding: 10px; text-align: center; font-size: 0.8rem; color: var(--muted); }
 
     .gameover-box { text-align: center; padding: 8px 0; }
     .end-medal { font-size: 3.4rem; line-height: 1; margin-bottom: 6px; }
-    .end-h {
-      margin: 0;
-      font-family: 'Barlow Condensed', sans-serif;
-      font-style: italic;
-      font-weight: 800;
-      font-size: 2.5rem;
-      text-transform: uppercase;
-      color: #86efac;
-    }
+    .end-h { margin: 0; font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-weight: 800; font-size: 2.5rem; text-transform: uppercase; color: #86efac; }
     .end-h.lose { color: #fca5a5; }
     .end-p { margin: 6px 0 14px; color: var(--muted); font-size: 0.88rem; }
     .rematch-txt { margin-top: 8px; font-size: 0.84rem; color: #86efac; min-height: 18px; }
@@ -1067,35 +892,26 @@
       position: fixed;
       inset: 0;
       z-index: 80;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.8);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 16px;
     }
 
     .modal-box {
       width: 100%;
-      max-width: 400px;
+      max-width: 420px;
       background: #0b1220;
       border: 1px solid var(--line);
-      border-radius: 20px;
+      border-radius: 22px;
       padding: 18px 16px;
+      max-height: 92dvh;
+      overflow-y: auto;
     }
 
-    .modal-box h3 {
-      margin: 0 0 12px;
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 1.8rem;
-      text-transform: uppercase;
-    }
-
-    .modal-box p {
-      margin: 0 0 10px;
-      font-size: 0.86rem;
-      color: #cbd5e1;
-      line-height: 1.45;
-    }
+    .modal-box h3 { margin: 0 0 12px; font-family: 'Barlow Condensed', sans-serif; font-size: 1.85rem; text-transform: uppercase; text-align: center; }
+    .modal-box p { margin: 0 0 10px; font-size: 0.86rem; color: #cbd5e1; line-height: 1.45; }
   </style>
 </head>
 <body>
@@ -1110,14 +926,15 @@
     <div class="center-beam"></div>
   </div>
 
-  <!-- TAM EKRAN GOL KUTLAMA SAHNESİ -->
+  <!-- TAM EKRAN 5 SANİYELİK GOL / TUR SONU SAHNESİ -->
   <div class="goal-overlay hidden" id="goal-overlay">
-    <div class="goal-bg-words">
+    <div class="goal-bg-words" id="goal-bg-words">
       <span>GOL • GOL • GOL</span>
       <span>GOOOOL! • GOOOOL!</span>
       <span>GOL • GOL • GOL</span>
     </div>
-    <h2 class="goal-main-title">GOOOOL!</h2>
+    <h2 class="goal-main-title" id="goal-main-title">GOOOOL!</h2>
+    <div class="goal-avatar-wrap" id="goal-avatar-wrap"></div>
     <div class="goal-scorer-card">
       <div class="goal-scorer-name" id="goal-scorer-name">OYUNCU</div>
       <div class="goal-scorer-detail" id="goal-scorer-detail">Doğru bilerek puan kazandı!</div>
@@ -1133,15 +950,10 @@
       </div>
 
       <div class="home-center">
-        <div class="crest-badge">
-          <!-- Tam simetrik çift şimşek & elmas amblemi -->
-          <svg class="crest-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-            <path d="M32 4L40 28H33L39 60L25 36H32L24 4H32Z" fill="#facc15" opacity="0.25"/>
-            <path d="M32 6L46 32L32 58L18 32L32 6Z" stroke="#facc15" stroke-width="3" fill="rgba(250,204,21,0.12)"/>
-            <circle cx="32" cy="32" r="9" fill="#f8fafc"/>
-            <circle cx="32" cy="32" r="4" fill="#070c14"/>
-          </svg>
-        </div>
+        <button type="button" id="open-avatar-btn" class="avatar-stage-btn">
+          <div id="home-avatar-preview"></div>
+          <span class="avatar-edit-tag">👕 Karakter &amp; Forma Seç</span>
+        </button>
         <h1>Dönek Adamlar</h1>
         <div class="home-tagline">Ortak Futbolcu Düellosu</div>
       </div>
@@ -1335,6 +1147,7 @@
 
       <div class="versus-board" id="versus-board">
         <div class="fighter-col red-side" id="left-side-box">
+          <div class="fighter-avatar" id="left-player-avatar"></div>
           <span class="fighter-name red-c" id="left-player-name">Oyuncu 1</span>
           <span class="fighter-score" id="left-player-score">0</span>
           <span class="fighter-team hidden" id="left-picked-team">-</span>
@@ -1349,6 +1162,7 @@
         </div>
 
         <div class="fighter-col blue-side" id="right-side-box">
+          <div class="fighter-avatar" id="right-player-avatar"></div>
           <span class="fighter-name blue-c" id="right-player-name">Oyuncu 2</span>
           <span class="fighter-score" id="right-player-score">-</span>
           <span class="fighter-team hidden" id="right-picked-team">-</span>
@@ -1417,11 +1231,32 @@
     </section>
   </div>
 
+  <!-- AVATAR & FORMA SEÇİM MODALI -->
+  <div id="avatar-modal" class="modal-bg hidden">
+    <div class="modal-box">
+      <h3>Karakter &amp; Forma</h3>
+      <div class="custom-preview" id="modal-avatar-preview"></div>
+
+      <div class="field">
+        <label>Karakter Seç</label>
+        <div class="picker-grid" id="head-picker"></div>
+      </div>
+
+      <div class="field">
+        <label>Forma Giydir</label>
+        <div class="picker-grid six" id="jersey-picker"></div>
+      </div>
+
+      <button id="save-avatar-btn" class="btn-big btn-green">Kaydet</button>
+    </div>
+  </div>
+
+  <!-- KURALLAR MODALI -->
   <div id="how-to-modal" class="modal-bg hidden">
     <div class="modal-box">
       <h3>Kurallar</h3>
       <p>1. İki kulüpte de oynamış ortak futbolcuyu 30 saniyede ilk bilen puan alır.</p>
-      <p>2. Takımlar seçildikten sonra 3 saniye geri sayım başlar, ardından tahmin açılır.</p>
+      <p>2. Gol olduğunda veya süre dolduğunda 5 saniye duraksar, ardından yeni tur başlar.</p>
       <p>3. Dondur, +10sn ve İpucu güçlerini maçta birer kez kullanabilirsin.</p>
       <p>4. Bir maçta bilinen futbolcu aynı maçta tekrar kabul edilmez.</p>
       <button id="close-modal-btn" class="btn-big btn-green">Tamam</button>
@@ -1432,6 +1267,176 @@
   <script>
     const socket = io();
 
+    // --- AVATAR & FORMA SVG MOTORU ---
+    const HEADS = [
+      { id: 'spiky', skin: '#f1c29b', hair: '#4a2c1d', beard: true, style: 'spiky' },
+      { id: 'blonde', skin: '#f8d5b8', hair: '#eab308', beard: false, style: 'wave' },
+      { id: 'mohawk', skin: '#c68652', hair: '#1e1b18', beard: true, style: 'mohawk' },
+      { id: 'dreads', skin: '#7c4a2d', hair: '#181412', beard: true, style: 'dreads' },
+      { id: 'bandana', skin: '#e8b48a', hair: '#3b2416', beard: true, style: 'bandana' }
+    ];
+
+    const JERSEYS = [
+      { id: 'gs', c1: '#dc2626', c2: '#facc15', pattern: 'stripes' },
+      { id: 'fb', c1: '#1e3a8a', c2: '#facc15', pattern: 'stripes' },
+      { id: 'bjk', c1: '#111827', c2: '#f8fafc', pattern: 'stripes' },
+      { id: 'ts', c1: '#881337', c2: '#38bdf8', pattern: 'half' },
+      { id: 'green', c1: '#15803d', c2: '#f8fafc', pattern: 'hoops' },
+      { id: 'tr', c1: '#dc2626', c2: '#ffffff', pattern: 'band' }
+    ];
+
+    function loadMyAvatar() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('da_avatar'));
+        if (saved && saved.head && saved.jersey) return saved;
+      } catch {}
+      return { head: 'spiky', jersey: 'gs' };
+    }
+
+    let myAvatar = loadMyAvatar();
+
+    function buildHeadSVG(headId) {
+      const h = HEADS.find(x => x.id === headId) || HEADS[0];
+      let hairSvg = '';
+      if (h.style === 'spiky') {
+        hairSvg = `<path d="M26 34 Q24 14 40 16 Q48 6 58 14 Q72 10 74 34 Q66 22 50 22 Q34 22 26 34 Z" fill="${h.hair}"/>`;
+      } else if (h.style === 'wave') {
+        hairSvg = `<path d="M25 36 Q24 12 50 12 Q74 12 75 34 Q64 20 44 24 Q32 26 25 36 Z" fill="${h.hair}"/>`;
+      } else if (h.style === 'mohawk') {
+        hairSvg = `<path d="M42 24 Q44 4 50 6 Q56 4 58 24 Z" fill="${h.hair}"/>`;
+      } else if (h.style === 'dreads') {
+        hairSvg = `<path d="M24 44 Q22 14 50 12 Q78 14 76 44 L71 42 Q70 24 50 24 Q30 24 29 42 Z" fill="${h.hair}"/>`;
+      } else if (h.style === 'bandana') {
+        hairSvg = `<path d="M25 38 Q24 14 50 13 Q76 14 75 38 Z" fill="${h.hair}"/><rect x="26" y="25" width="48" height="6" rx="3" fill="#f8fafc"/>`;
+      }
+      const beardSvg = h.beard
+        ? `<path d="M31 48 Q50 68 69 48 Q66 64 50 66 Q34 64 31 48 Z" fill="${h.hair}" opacity="0.45"/>`
+        : '';
+      return `
+        <circle cx="26" cy="44" r="6" fill="${h.skin}" stroke="#070c14" stroke-width="2"/>
+        <circle cx="74" cy="44" r="6" fill="${h.skin}" stroke="#070c14" stroke-width="2"/>
+        <rect x="27" y="18" width="46" height="47" rx="22" fill="${h.skin}" stroke="#070c14" stroke-width="2.5"/>
+        ${beardSvg}
+        ${hairSvg}
+        <circle cx="40" cy="41" r="4.2" fill="#fff"/>
+        <circle cx="60" cy="41" r="4.2" fill="#fff"/>
+        <circle cx="41" cy="41" r="2.2" fill="#0f172a"/>
+        <circle cx="61" cy="41" r="2.2" fill="#0f172a"/>
+        <path d="M35 34 Q40 31 45 34" stroke="#0f172a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <path d="M55 34 Q60 31 65 34" stroke="#0f172a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <path d="M40 52 Q50 60 60 52" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      `;
+    }
+
+    function buildJerseySVG(jerseyId) {
+      const j = JERSEYS.find(x => x.id === jerseyId) || JERSEYS[0];
+      const uid = `clip_${jerseyId}_${Math.floor(Math.random() * 100000)}`;
+      let pat = '';
+      if (j.pattern === 'stripes') {
+        pat = `
+          <rect x="20" y="64" width="60" height="48" fill="${j.c1}"/>
+          <rect x="31" y="64" width="9" height="48" fill="${j.c2}"/>
+          <rect x="46" y="64" width="9" height="48" fill="${j.c2}"/>
+          <rect x="61" y="64" width="9" height="48" fill="${j.c2}"/>
+        `;
+      } else if (j.pattern === 'half') {
+        pat = `
+          <rect x="20" y="64" width="30" height="48" fill="${j.c1}"/>
+          <rect x="50" y="64" width="30" height="48" fill="${j.c2}"/>
+        `;
+      } else if (j.pattern === 'hoops') {
+        pat = `
+          <rect x="20" y="64" width="60" height="48" fill="${j.c1}"/>
+          <rect x="20" y="75" width="60" height="8" fill="${j.c2}"/>
+          <rect x="20" y="91" width="60" height="8" fill="${j.c2}"/>
+        `;
+      } else {
+        pat = `
+          <rect x="20" y="64" width="60" height="48" fill="${j.c1}"/>
+          <rect x="20" y="80" width="60" height="10" fill="${j.c2}"/>
+        `;
+      }
+      return `
+        <defs>
+          <clipPath id="${uid}">
+            <path d="M32 66 L68 66 L84 82 L75 94 L68 88 L68 110 L32 110 L32 88 L25 94 L16 82 Z"/>
+          </clipPath>
+        </defs>
+        <g clip-path="url(#${uid})">${pat}</g>
+        <path d="M32 66 L68 66 L84 82 L75 94 L68 88 L68 110 L32 110 L32 88 L25 94 L16 82 Z" fill="none" stroke="#070c14" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M42 66 Q50 74 58 66" fill="none" stroke="#f8fafc" stroke-width="2.5"/>
+      `;
+    }
+
+    function renderAvatarSVG(avatar, size = 76) {
+      const av = avatar || { head: 'spiky', jersey: 'gs' };
+      return `<svg width="${size}" height="${Math.round(size * 1.12)}" viewBox="0 0 100 112" aria-hidden="true">${buildJerseySVG(av.jersey)}${buildHeadSVG(av.head)}</svg>`;
+    }
+
+    function renderHeadOnlySVG(headId, size = 44) {
+      return `<svg width="${size}" height="${size}" viewBox="16 6 68 68" aria-hidden="true">${buildHeadSVG(headId)}</svg>`;
+    }
+
+    function renderJerseyOnlySVG(jerseyId, size = 40) {
+      return `<svg width="${size}" height="${size}" viewBox="12 60 76 56" aria-hidden="true">${buildJerseySVG(jerseyId)}</svg>`;
+    }
+
+    const homeAvatarPreview = document.getElementById('home-avatar-preview');
+    const modalAvatarPreview = document.getElementById('modal-avatar-preview');
+    const headPicker = document.getElementById('head-picker');
+    const jerseyPicker = document.getElementById('jersey-picker');
+    const avatarModal = document.getElementById('avatar-modal');
+
+    function updateAvatarUI() {
+      homeAvatarPreview.innerHTML = renderAvatarSVG(myAvatar, 84);
+      modalAvatarPreview.innerHTML = renderAvatarSVG(myAvatar, 112);
+
+      headPicker.innerHTML = HEADS.map(h => `
+        <button type="button" class="pick-tile ${myAvatar.head === h.id ? 'active' : ''}" data-head="${h.id}">
+          ${renderHeadOnlySVG(h.id, 42)}
+        </button>
+      `).join('');
+
+      jerseyPicker.innerHTML = JERSEYS.map(j => `
+        <button type="button" class="pick-tile ${myAvatar.jersey === j.id ? 'active' : ''}" data-jersey="${j.id}">
+          ${renderJerseyOnlySVG(j.id, 38)}
+        </button>
+      `).join('');
+
+      headPicker.querySelectorAll('.pick-tile').forEach(btn => {
+        btn.addEventListener('click', () => {
+          myAvatar.head = btn.dataset.head;
+          updateAvatarUI();
+          sfx.tick();
+        });
+      });
+
+      jerseyPicker.querySelectorAll('.pick-tile').forEach(btn => {
+        btn.addEventListener('click', () => {
+          myAvatar.jersey = btn.dataset.jersey;
+          updateAvatarUI();
+          sfx.tick();
+        });
+      });
+    }
+
+    document.getElementById('open-avatar-btn').addEventListener('click', () => {
+      updateAvatarUI();
+      avatarModal.classList.remove('hidden');
+    });
+
+    document.getElementById('save-avatar-btn').addEventListener('click', () => {
+      localStorage.setItem('da_avatar', JSON.stringify(myAvatar));
+      updateAvatarUI();
+      avatarModal.classList.add('hidden');
+      sfx.win();
+    });
+
+    avatarModal.addEventListener('click', (e) => {
+      if (e.target === avatarModal) avatarModal.classList.add('hidden');
+    });
+
+    // --- SES VE İSTATİSTİK ---
     let soundEnabled = localStorage.getItem('da_sound') !== 'off';
     let audioCtx = null;
 
@@ -1495,6 +1500,7 @@
       document.getElementById('stat-fastest').textContent = s.fastest ? `${s.fastest}s` : '-';
     }
     renderStats();
+    updateAvatarUI();
 
     function recordFastest(sec) {
       if (!sec) return;
@@ -1511,50 +1517,70 @@
 
     const screenLightning = document.getElementById('screen-lightning');
     const goalOverlay = document.getElementById('goal-overlay');
+    const goalBgWords = document.getElementById('goal-bg-words');
+    const goalMainTitle = document.getElementById('goal-main-title');
+    const goalAvatarWrap = document.getElementById('goal-avatar-wrap');
     const goalScorerName = document.getElementById('goal-scorer-name');
     const goalScorerDetail = document.getElementById('goal-scorer-detail');
     let goalOverlayTimer = null;
 
-    function spawnFlyingBalls(count = 20) {
+    function spawnFlyingBalls(count = 24) {
       for (let i = 0; i < count; i++) {
         const el = document.createElement('div');
         el.className = 'goal-ball';
         el.textContent = i % 4 === 0 ? '🔥' : '⚽';
         const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
-        const dist = 160 + Math.random() * 260;
-        const tx = Math.cos(angle) * dist;
-        const ty = Math.sin(angle) * dist;
-        const rot = (Math.random() > 0.5 ? 1 : -1) * (360 + Math.floor(Math.random() * 540));
-        const dur = (1.1 + Math.random() * 0.7).toFixed(2) + 's';
-        el.style.setProperty('--tx', `${tx}px`);
-        el.style.setProperty('--ty', `${ty}px`);
-        el.style.setProperty('--rot', `${rot}deg`);
-        el.style.setProperty('--dur', dur);
+        const dist = 170 + Math.random() * 270;
+        el.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        el.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
+        el.style.setProperty('--rot', `${(Math.random() > 0.5 ? 1 : -1) * (360 + Math.floor(Math.random() * 540))}deg`);
+        el.style.setProperty('--dur', `${(1.3 + Math.random() * 0.8).toFixed(2)}s`);
         document.body.appendChild(el);
-        setTimeout(() => el.remove(), 1900);
+        setTimeout(() => el.remove(), 2200);
       }
     }
 
-    function triggerGoalCelebration({ winnerId, winnerName, answer, players }) {
+    function triggerGoalCelebration({ winnerId, winnerName, winnerAvatar, answer, players }) {
       const idx = Array.isArray(players) ? players.findIndex(p => p.id === winnerId) : -1;
       const isBlue = idx === 1;
+      const av = winnerAvatar || (idx >= 0 ? players[idx].avatar : null);
 
-      goalOverlay.classList.remove('hidden', 'red-goal', 'blue-goal', 'show');
+      goalOverlay.classList.remove('hidden', 'red-goal', 'blue-goal', 'neutral-end', 'show');
       void goalOverlay.offsetWidth;
 
+      goalBgWords.innerHTML = '<span>GOL • GOL • GOL</span><span>GOOOOL! • GOOOOL!</span><span>GOL • GOL • GOL</span>';
+      goalMainTitle.textContent = 'GOOOOL!';
+      goalAvatarWrap.innerHTML = av ? renderAvatarSVG(av, 96) : '';
       goalScorerName.textContent = winnerName || (idx >= 0 ? players[idx].name : 'OYUNCU');
-      goalScorerDetail.textContent = answer
-        ? `${answer} bilerek puan kazandı!`
-        : 'Doğru bilerek puan kazandı!';
+      goalScorerDetail.textContent = answer ? `${answer} bilerek puan kazandı!` : 'Doğru bilerek puan kazandı!';
 
       goalOverlay.classList.add(isBlue ? 'blue-goal' : 'red-goal', 'show');
-      spawnFlyingBalls(22);
+      spawnFlyingBalls(24);
 
       clearTimeout(goalOverlayTimer);
       goalOverlayTimer = setTimeout(() => {
-        goalOverlay.classList.remove('show', 'red-goal', 'blue-goal');
+        goalOverlay.classList.remove('show', 'red-goal', 'blue-goal', 'neutral-end');
         goalOverlay.classList.add('hidden');
-      }, 2150);
+      }, 4900);
+    }
+
+    function triggerNoWinnerOverlay({ title, samplePlayers }) {
+      goalOverlay.classList.remove('hidden', 'red-goal', 'blue-goal', 'neutral-end', 'show');
+      void goalOverlay.offsetWidth;
+
+      goalBgWords.innerHTML = '<span>KAÇIRILAN FIRSAT</span><span>SÜRE DOLDU</span><span>KAÇIRILAN FIRSAT</span>';
+      goalMainTitle.textContent = title || 'SÜRE DOLDU!';
+      goalAvatarWrap.innerHTML = '';
+      goalScorerName.textContent = 'ORTAK FUTBOLCULAR';
+      goalScorerDetail.textContent = (samplePlayers && samplePlayers.length) ? samplePlayers.join(' • ') : 'Ortak isim bulunamadı';
+
+      goalOverlay.classList.add('neutral-end', 'show');
+
+      clearTimeout(goalOverlayTimer);
+      goalOverlayTimer = setTimeout(() => {
+        goalOverlay.classList.remove('show', 'red-goal', 'blue-goal', 'neutral-end');
+        goalOverlay.classList.add('hidden');
+      }, 4900);
     }
 
     function triggerFullScreenLightning() {
@@ -1579,12 +1605,10 @@
     const howToModal = document.getElementById('how-to-modal');
 
     const allScreens = [homeScreen, onlineChoiceScreen, createLobbyScreen, joinLobbyScreen, botSetupScreen, gameScreen];
-
     function showOnlyScreen(target) {
       allScreens.forEach(s => s.classList.add('hidden'));
       target.classList.remove('hidden');
     }
-
     showOnlyScreen(homeScreen);
 
     const createUsername = document.getElementById('create-username');
@@ -1604,6 +1628,8 @@
 
     const leftSideBox = document.getElementById('left-side-box');
     const rightSideBox = document.getElementById('right-side-box');
+    const leftPlayerAvatar = document.getElementById('left-player-avatar');
+    const rightPlayerAvatar = document.getElementById('right-player-avatar');
     const leftPlayerName = document.getElementById('left-player-name');
     const leftPlayerScore = document.getElementById('left-player-score');
     const leftPickedTeam = document.getElementById('left-picked-team');
@@ -1677,18 +1703,10 @@
     }
 
     function setPickedTeams(leftTeam, rightTeam) {
-      if (leftTeam) {
-        leftPickedTeam.textContent = leftTeam;
-        leftPickedTeam.classList.remove('hidden');
-      } else {
-        leftPickedTeam.classList.add('hidden');
-      }
-      if (rightTeam) {
-        rightPickedTeam.textContent = rightTeam;
-        rightPickedTeam.classList.remove('hidden');
-      } else {
-        rightPickedTeam.classList.add('hidden');
-      }
+      if (leftTeam) { leftPickedTeam.textContent = leftTeam; leftPickedTeam.classList.remove('hidden'); }
+      else leftPickedTeam.classList.add('hidden');
+      if (rightTeam) { rightPickedTeam.textContent = rightTeam; rightPickedTeam.classList.remove('hidden'); }
+      else rightPickedTeam.classList.add('hidden');
     }
 
     function renderSplitScoreboard(players) {
@@ -1696,27 +1714,26 @@
       const p2 = players && players[1];
       const count = players ? players.length : 0;
 
+      leftPlayerAvatar.innerHTML = p1 ? renderAvatarSVG(p1.avatar, 58) : '';
       leftPlayerName.textContent = p1 ? p1.name : 'Oyuncu 1';
       leftPlayerScore.textContent = p1 ? p1.score : 0;
 
       if (p2) {
+        rightPlayerAvatar.innerHTML = renderAvatarSVG(p2.avatar, 58);
         rightPlayerName.textContent = p2.name;
         rightPlayerScore.textContent = p2.score;
       } else {
+        rightPlayerAvatar.innerHTML = '';
         rightPlayerName.textContent = 'Bekleniyor...';
         rightPlayerScore.textContent = '-';
       }
 
-      if (count >= 2 && lastPlayerCount < 2) {
-        triggerFullScreenLightning();
-      }
+      if (count >= 2 && lastPlayerCount < 2) triggerFullScreenLightning();
       lastPlayerCount = count;
     }
 
     function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
     function syncUsername(val) {
@@ -1728,12 +1745,8 @@
     function refreshPasswordVisibility(code) {
       const clean = (code || '').trim().toUpperCase();
       const found = latestLobbies.find(l => l.roomId === clean);
-      if (found && found.hasPassword) {
-        joinPasswordField.classList.remove('hidden');
-      } else {
-        joinPasswordField.classList.add('hidden');
-        joinPassword.value = '';
-      }
+      if (found && found.hasPassword) joinPasswordField.classList.remove('hidden');
+      else { joinPasswordField.classList.add('hidden'); joinPassword.value = ''; }
     }
 
     function renderPublicLobbies(lobbies) {
@@ -1857,6 +1870,7 @@
       activeLeagueId = botLeagueSelect.value;
       socket.emit('start_bot_game', {
         username: name,
+        avatar: myAvatar,
         difficulty: botDifficulty,
         randomMode: botRandomMode,
         league: activeLeagueId,
@@ -1881,16 +1895,14 @@
       const pwd = createPassword.value.trim();
       createLobbyError.textContent = '';
 
-      if (!uname) {
-        createLobbyError.textContent = 'Adını gir.';
-        return;
-      }
+      if (!uname) { createLobbyError.textContent = 'Adını gir.'; return; }
 
       syncUsername(uname);
       activeLeagueId = createLeagueSelect.value;
 
       socket.emit('create_room', {
         username: uname,
+        avatar: myAvatar,
         roomName: rname,
         password: pwd,
         league: activeLeagueId,
@@ -1910,10 +1922,7 @@
       const pwd = joinPassword.value.trim();
       joinLobbyError.textContent = '';
 
-      if (!uname || !rid) {
-        joinLobbyError.textContent = 'Ad ve lobi seç.';
-        return;
-      }
+      if (!uname || !rid) { joinLobbyError.textContent = 'Ad ve lobi seç.'; return; }
 
       syncUsername(uname);
       const tokenToUse = (rid === pendingInviteRoom && pendingInviteToken) ? pendingInviteToken : '';
@@ -1921,6 +1930,7 @@
       socket.emit('join_room', {
         roomId: rid,
         username: uname,
+        avatar: myAvatar,
         password: pwd,
         inviteToken: tokenToUse
       });
@@ -1968,28 +1978,17 @@
       let debounceTimer = null;
       let abortController = null;
 
-      function close() {
-        listEl.classList.add('hidden');
-        listEl.innerHTML = '';
-        results = [];
-        activeIndex = -1;
-      }
-
+      function close() { listEl.classList.add('hidden'); listEl.innerHTML = ''; results = []; activeIndex = -1; }
       function updateActive() {
         const items = listEl.querySelectorAll('.ac-item');
         items.forEach((el, i) => el.classList.toggle('active', i === activeIndex));
         if (activeIndex >= 0 && items[activeIndex]) items[activeIndex].scrollIntoView({ block: 'nearest' });
       }
-
       function render(items) {
         results = items;
         activeIndex = -1;
         if (!items.length) { close(); return; }
-
-        listEl.innerHTML = items.map((item, idx) => `
-          <div class="ac-item" data-index="${idx}">${escapeHtml(item.name)}</div>
-        `).join('');
-
+        listEl.innerHTML = items.map((item, idx) => `<div class="ac-item" data-index="${idx}">${escapeHtml(item.name)}</div>`).join('');
         listEl.querySelectorAll('.ac-item').forEach(el => {
           el.addEventListener('mousedown', (e) => {
             e.preventDefault();
@@ -1997,7 +1996,6 @@
             if (item) { close(); onSelect(item); }
           });
         });
-
         listEl.classList.remove('hidden');
       }
 
@@ -2005,44 +2003,27 @@
         const query = input.value.trim();
         clearTimeout(debounceTimer);
         if (query.length < 2) { close(); return; }
-
         debounceTimer = setTimeout(async () => {
           if (abortController) abortController.abort();
           abortController = new AbortController();
           listEl.innerHTML = `<div class="ac-load">...</div>`;
           listEl.classList.remove('hidden');
-
           try {
             const res = await fetch(buildUrl(query), { signal: abortController.signal });
             const data = await res.json();
             if (input.value.trim() === query) render(data);
-          } catch (err) {
-            if (err.name !== 'AbortError') close();
-          }
+          } catch (err) { if (err.name !== 'AbortError') close(); }
         }, 180);
       });
 
       input.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowDown' && results.length) {
+        if (e.key === 'ArrowDown' && results.length) { e.preventDefault(); activeIndex = (activeIndex + 1) % results.length; updateActive(); }
+        else if (e.key === 'ArrowUp' && results.length) { e.preventDefault(); activeIndex = (activeIndex - 1 + results.length) % results.length; updateActive(); }
+        else if (e.key === 'Escape') close();
+        else if (e.key === 'Enter') {
           e.preventDefault();
-          activeIndex = (activeIndex + 1) % results.length;
-          updateActive();
-        } else if (e.key === 'ArrowUp' && results.length) {
-          e.preventDefault();
-          activeIndex = (activeIndex - 1 + results.length) % results.length;
-          updateActive();
-        } else if (e.key === 'Escape') {
-          close();
-        } else if (e.key === 'Enter') {
-          e.preventDefault();
-          if (activeIndex >= 0 && results[activeIndex]) {
-            const item = results[activeIndex];
-            close();
-            onSelect(item);
-          } else {
-            close();
-            onManualEnter();
-          }
+          if (activeIndex >= 0 && results[activeIndex]) { const item = results[activeIndex]; close(); onSelect(item); }
+          else { close(); onManualEnter(); }
         }
       });
 
@@ -2096,14 +2077,8 @@
       timerBar.style.width = pct + '%';
       timerEl.classList.remove('warn', 'danger');
       timerBar.classList.remove('warn', 'danger');
-      if (timeLeft <= 5) {
-        timerEl.classList.add('danger');
-        timerBar.classList.add('danger');
-        if (timeLeft > 0) sfx.tick();
-      } else if (timeLeft <= 10) {
-        timerEl.classList.add('warn');
-        timerBar.classList.add('warn');
-      }
+      if (timeLeft <= 5) { timerEl.classList.add('danger'); timerBar.classList.add('danger'); if (timeLeft > 0) sfx.tick(); }
+      else if (timeLeft <= 10) { timerEl.classList.add('warn'); timerBar.classList.add('warn'); }
     }
 
     teamBtn.addEventListener('click', () => { teamAC.close(); submitTeamSelection(teamInput.value); });
@@ -2125,13 +2100,8 @@
       activeLeagueBadge.textContent = `🏆 ${leagueLabel || 'Tüm Ligler'}`;
       activeGoalBadge.textContent = `🎯 ${goalText || '3 Puan'}`;
 
-      if (isBotMode) {
-        roomPillWrap.textContent = '🤖 Bot';
-        copyLinkBtn.classList.add('hidden');
-      } else {
-        roomPillWrap.textContent = `${hasPassword ? '🔒 ' : ''}${roomName || roomId}`;
-        copyLinkBtn.classList.remove('hidden');
-      }
+      if (isBotMode) { roomPillWrap.textContent = '🤖 Bot'; copyLinkBtn.classList.add('hidden'); }
+      else { roomPillWrap.textContent = `${hasPassword ? '🔒 ' : ''}${roomName || roomId}`; copyLinkBtn.classList.remove('hidden'); }
 
       renderSplitScoreboard(players);
       resetPickedTeams();
@@ -2142,16 +2112,13 @@
       teamPhase.classList.add('hidden');
       guessPhase.classList.add('hidden');
 
-      if (!isBotMode) {
-        statusBox.textContent = 'Rakip bekleniyor...';
-      }
+      if (!isBotMode) statusBox.textContent = 'Rakip bekleniyor...';
     });
 
     socket.on('room_update', ({ players }) => renderSplitScoreboard(players));
 
     socket.on('random_loading', ({ message, players }) => {
-      teamAC.close();
-      guessAC.close();
+      teamAC.close(); guessAC.close();
       renderSplitScoreboard(players);
       resetPickedTeams();
       statusBox.textContent = message;
@@ -2162,8 +2129,7 @@
     });
 
     socket.on('phase_team_select', ({ message, players, leagueLabel }) => {
-      teamAC.close();
-      guessAC.close();
+      teamAC.close(); guessAC.close();
       if (leagueLabel) activeLeagueBadge.textContent = `🏆 ${leagueLabel}`;
       renderSplitScoreboard(players);
       resetPickedTeams();
@@ -2183,13 +2149,8 @@
 
     socket.on('team_accepted', ({ teamName, side }) => {
       teamAC.close();
-      if (side === 'right') {
-        rightPickedTeam.textContent = teamName;
-        rightPickedTeam.classList.remove('hidden');
-      } else {
-        leftPickedTeam.textContent = teamName;
-        leftPickedTeam.classList.remove('hidden');
-      }
+      if (side === 'right') { rightPickedTeam.textContent = teamName; rightPickedTeam.classList.remove('hidden'); }
+      else { leftPickedTeam.textContent = teamName; leftPickedTeam.classList.remove('hidden'); }
       statusBox.textContent = `${teamName} seçildi...`;
       teamInput.disabled = true;
       teamBtn.disabled = true;
@@ -2202,8 +2163,7 @@
     });
 
     socket.on('teams_locked_countdown', ({ teamA, teamB, commonCount, countdown, bannerMsg }) => {
-      teamAC.close();
-      guessAC.close();
+      teamAC.close(); guessAC.close();
       teamPhase.classList.add('hidden');
       guessPhase.classList.add('hidden');
       gameoverPhase.classList.add('hidden');
@@ -2223,10 +2183,8 @@
     });
 
     socket.on('phase_guessing', ({ teamA, teamB, commonCount, timeLeft, bannerMsg }) => {
-      teamAC.close();
-      guessAC.close();
-      clearTimeout(wrongLockTimer);
-      clearTimeout(freezeTimer);
+      teamAC.close(); guessAC.close();
+      clearTimeout(wrongLockTimer); clearTimeout(freezeTimer);
       countdownPhase.classList.add('hidden');
       teamPhase.classList.add('hidden');
       gameoverPhase.classList.add('hidden');
@@ -2276,9 +2234,7 @@
       guessInput.classList.add('shake');
     });
 
-    socket.on('power_effect', ({ text }) => {
-      hintBox.textContent = text;
-    });
+    socket.on('power_effect', ({ text }) => { hintBox.textContent = text; });
 
     socket.on('frozen_by_power', ({ durationMs, byName }) => {
       sfx.wrong();
@@ -2294,14 +2250,18 @@
       }, durationMs || 5000);
     });
 
-    socket.on('round_won', ({ winnerId, winnerName, answer, elapsedSec, players }) => {
+    socket.on('round_won', ({ winnerId, winnerName, winnerAvatar, answer, elapsedSec, players }) => {
       renderSplitScoreboard(players);
       triggerFullScreenLightning();
-      triggerGoalCelebration({ winnerId, winnerName, answer, players });
+      triggerGoalCelebration({ winnerId, winnerName, winnerAvatar, answer, players });
       sfx.win();
-      if (winnerId === myPlayerId) {
-        recordFastest(elapsedSec);
-      }
+      if (winnerId === myPlayerId) recordFastest(elapsedSec);
+    });
+
+    socket.on('round_no_winner', ({ title, samplePlayers, players }) => {
+      renderSplitScoreboard(players);
+      triggerNoWinnerOverlay({ title, samplePlayers });
+      sfx.wrong();
     });
 
     socket.on('pass_status', ({ message }) => { guessFeedback.textContent = message; });
@@ -2309,14 +2269,13 @@
     socket.on('receive_emoji', ({ emoji, senderName }) => { showFloatingEmoji(emoji, senderName); });
 
     socket.on('game_over', ({ winner, lastAnswer, winGoal, elapsedSec, players }) => {
-      teamAC.close();
-      guessAC.close();
-      clearTimeout(wrongLockTimer);
-      clearTimeout(freezeTimer);
+      teamAC.close(); guessAC.close();
+      clearTimeout(wrongLockTimer); clearTimeout(freezeTimer);
       renderSplitScoreboard(players);
       triggerGoalCelebration({
         winnerId: winner && winner.id,
         winnerName: winner && winner.name,
+        winnerAvatar: winner && winner.avatar,
         answer: lastAnswer,
         players
       });
@@ -2328,10 +2287,7 @@
 
       const iWon = winner.id === myPlayerId;
       recordMatchResult(iWon);
-      if (iWon) {
-        sfx.win();
-        recordFastest(elapsedSec);
-      }
+      if (iWon) { sfx.win(); recordFastest(elapsedSec); }
 
       gameoverIcon.textContent = iWon ? '🏆' : '🥈';
       winnerTitle.textContent = iWon ? 'KAZANDIN' : 'KAYBETTİN';
@@ -2347,8 +2303,7 @@
     socket.on('rematch_status', ({ message }) => { rematchInfo.textContent = message; });
 
     socket.on('opponent_left', ({ message, players }) => {
-      teamAC.close();
-      guessAC.close();
+      teamAC.close(); guessAC.close();
       renderSplitScoreboard(players);
       resetPickedTeams();
       statusBox.textContent = message;
