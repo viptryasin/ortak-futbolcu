@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const USER_AGENT = 'DonekAdamlarDBBuilder/3.0 (https://onrender.com)';
+const USER_AGENT = 'DonekAdamlarDBBuilder/4.0 (https://onrender.com)';
 
 const CLUBS = [
   // Süper Lig
@@ -10,16 +10,16 @@ const CLUBS = [
   { id: 'Q172567', label: 'Beşiktaş' },
   { id: 'Q192641', label: 'Trabzonspor' },
   { id: 'Q43710', label: 'Antalyaspor' },
-  { id: 'Q857938', label: 'Başakşehir', searchName: 'İstanbul Başakşehir FK' },
+  { id: 'Q857938', label: 'Başakşehir', searchName: 'İstanbul Başakşehir F.K.' },
   { id: 'Q372599', label: 'Sivasspor' },
   { id: 'Q513237', label: 'Konyaspor' },
-  { id: 'Q216880', label: 'Göztepe', searchName: 'Göztepe SK' },
-  { id: 'Q329596', label: 'Kasımpaşa', searchName: 'Kasımpaşa SK' },
+  { id: 'Q216880', label: 'Göztepe', searchName: 'Göztepe S.K.' },
+  { id: 'Q329596', label: 'Kasımpaşa', searchName: 'Kasımpaşa S.K.' },
   { id: 'Q504964', label: 'Kayserispor' },
   { id: 'Q512872', label: 'Alanyaspor' },
-  { id: 'Q370506', label: 'Samsunspor' },
+  { id: 'Q370506', label: 'Samsunspor', searchName: 'Samsunspor' },
   { id: 'Q430107', label: 'Adana Demirspor' },
-  { id: 'Q218998', label: 'Gençlerbirliği', searchName: 'Gençlerbirliği SK' },
+  { id: 'Q218998', label: 'Gençlerbirliği', searchName: 'Gençlerbirliği S.K.' },
   { id: 'Q223438', label: 'Bursaspor' },
   { id: 'Q223448', label: 'MKE Ankaragücü' },
   { id: 'Q223453', label: 'Çaykur Rizespor' },
@@ -75,28 +75,37 @@ const CLUBS = [
   { id: 'Q756784', label: 'Sporting CP' }
 ];
 
+const KNOWN_IDS = new Set(CLUBS.map(c => c.id));
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
-// 0 futbolcu dönerse kulübün gerçek Wikidata Q-kodunu otomatik bul
-async function findRealClubQid(searchTerm) {
-  try {
-    const url = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(searchTerm)}&language=en&format=json&limit=5`;
-    const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(8000) });
-    const data = await res.json();
-    for (const item of data.search || []) {
-      const desc = (item.description || '').toLowerCase();
-      if (desc.includes('football') || desc.includes('soccer') || desc.includes('sports club')) {
-        return item.id;
+// Birden fazla aday Q-kodu döndür (en çok futbolcusu olanı bulmak için)
+async function findCandidateQids(searchTerm, currentId) {
+  const candidates = [];
+  const seen = new Set([currentId]);
+
+  for (const lang of ['en', 'tr']) {
+    try {
+      const url = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(searchTerm)}&language=${lang}&format=json&limit=6`;
+      const res = await fetch(url, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(8000) });
+      const data = await res.json();
+      for (const item of data.search || []) {
+        if (seen.has(item.id)) continue;
+        // Başka bir kulübün kayıtlı ID'sini yanlışlıkla çalma
+        if (KNOWN_IDS.has(item.id)) continue;
+        const desc = (item.description || '').toLowerCase();
+        if (desc.includes('football') || desc.includes('soccer') || desc.includes('futbol') || desc.includes('sports club') || desc.includes('spor kulübü')) {
+          seen.add(item.id);
+          candidates.push(item.id);
+        }
       }
-    }
-    return data.search?.[0]?.id || null;
-  } catch {
-    return null;
+    } catch {}
+    if (candidates.length >= 4) break;
   }
+
+  return candidates.slice(0, 4);
 }
 
 async function queryPlayersByQid(qid, attempt = 1) {
-  // En hafif SPARQL sorgusu (P31 Q5 kaldırıldı -> çok hızlı)
   const sparql = `
     SELECT DISTINCT ?player ?playerLabel WHERE {
       ?player wdt:P54 wd:${qid} .
@@ -142,23 +151,32 @@ async function main() {
   for (let i = 0; i < CLUBS.length; i++) {
     const club = CLUBS[i];
     try {
-      let players = await queryPlayersByQid(club.id);
+      let bestPlayers = await queryPlayersByQid(club.id);
+      let usedQid = club.id;
 
-      // Eğer 0 dönerse gerçek Q-kodunu otomatik bulup tekrar çek
-      if (players.length === 0) {
-        const realQid = await findRealClubQid(club.searchName || club.label);
-        if (realQid && realQid !== club.id) {
-          await sleep(800);
-          players = await queryPlayersByQid(realQid);
-          console.log(`[${i + 1}/${CLUBS.length}] ${club.label} (oto-düzeltildi: ${realQid}): ${players.length} futbolcu`);
-        } else {
-          console.log(`[${i + 1}/${CLUBS.length}] ${club.label}: 0 futbolcu`);
+      // 30'dan az futbolcu döndüyse adayları tara, en kalabalık kadroyu seç
+      if (bestPlayers.length < 30) {
+        const candidates = await findCandidateQids(club.searchName || club.label, club.id);
+        for (const candQid of candidates) {
+          await sleep(700);
+          try {
+            const candPlayers = await queryPlayersByQid(candQid);
+            if (candPlayers.length > bestPlayers.length) {
+              bestPlayers = candPlayers;
+              usedQid = candQid;
+            }
+            if (bestPlayers.length >= 150) break;
+          } catch {}
         }
-      } else {
-        console.log(`[${i + 1}/${CLUBS.length}] ${club.label}: ${players.length} futbolcu`);
       }
 
-      db[club.id] = { label: club.label, players };
+      if (usedQid !== club.id) {
+        console.log(`[${i + 1}/${CLUBS.length}] ${club.label} (oto-düzeltildi: ${usedQid}): ${bestPlayers.length} futbolcu`);
+      } else {
+        console.log(`[${i + 1}/${CLUBS.length}] ${club.label}: ${bestPlayers.length} futbolcu`);
+      }
+
+      db[club.id] = { label: club.label, players: bestPlayers };
     } catch (err) {
       console.error(`[HATA] ${club.label}:`, err.message);
       db[club.id] = { label: club.label, players: [] };
