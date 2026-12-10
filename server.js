@@ -396,9 +396,15 @@ for (const t of ALL_KNOWN_CLUBS) {
 }
 
 const teamCache = new Map();
+const commonCache = new Map();
+const clubPlayersCache = new Map();
+const teamSearchCache = new Map();
+const playerSearchCache = new Map();
+const leagueClubsCache = new Map();
+
 // --- 30 YILLIK YEREL TAKIM BLOKLARI VERİTABANI ---
 let LOCAL_TEAM_DB = {};
-const GLOBAL_PLAYER_INDEX = []; // Tüm takımlardaki benzersiz futbolcular (anlık öneri için)
+const GLOBAL_PLAYER_INDEX = [];
 
 function loadLocalTeamDatabase() {
   const dbPath = path.join(__dirname, 'data', 'teams_30y.json');
@@ -428,11 +434,6 @@ function loadLocalTeamDatabase() {
   }
 }
 loadLocalTeamDatabase();
-const commonCache = new Map();
-const clubPlayersCache = new Map();
-const teamSearchCache = new Map();
-const playerSearchCache = new Map();
-const leagueClubsCache = new Map();
 
 function getVerifiedPlayersForPair(idA, idB) {
   const pairSet = new Set([idA, idB]);
@@ -464,13 +465,11 @@ function getVerifiedPlayersForClub(clubId) {
   return matched;
 }
 
-// GENİŞLETİLMİŞ KULÜP KADROSU (2000 KİŞİYE KADAR + TEKNİK DİREKTÖR OLAN ESKİ OYUNCULAR DAHİL)
 async function fetchClubPlayers(clubObj) {
   if (clubPlayersCache.has(clubObj.id)) return clubPlayersCache.get(clubObj.id);
 
   const merged = [];
   const seen = new Set();
-
   function addPlayer(p) {
     const n = normalize(p.name);
     if (!n || /^q\d+$/.test(n) || seen.has(n)) return;
@@ -479,6 +478,12 @@ async function fetchClubPlayers(clubObj) {
   }
 
   for (const vp of getVerifiedPlayersForClub(clubObj.id)) addPlayer(vp);
+
+  if (LOCAL_TEAM_DB[clubObj.id]?.players?.length) {
+    for (const p of LOCAL_TEAM_DB[clubObj.id].players) addPlayer(p);
+    clubPlayersCache.set(clubObj.id, merged);
+    return merged;
+  }
 
   try {
     const sparql = `
@@ -509,7 +514,6 @@ async function fetchClubPlayers(clubObj) {
   return merged;
 }
 
-// ANLIK CANLI DOĞRULAMA: BİR OYUNCU VERİLEN KULÜP(LER)DE OYNAMIŞ MI?
 async function verifyPlayerPlayedForClubs(playerId, requiredClubIds) {
   if (!playerId || !/^Q\d+$/.test(playerId)) return null;
   try {
@@ -530,7 +534,6 @@ async function verifyPlayerPlayedForClubs(playerId, requiredClubIds) {
   }
 }
 
-// KULLANICI OTOMATİK TAMAMLAMAYA TIKLAMADAN YAZDIYSA WİKİDATA'DA ANLIK ARA VE DOĞRULA
 async function liveVerifyGuessByName(guessText, requiredClubIds) {
   try {
     const searchUrl = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(guessText)}&language=tr&uselang=tr&format=json&limit=6`;
@@ -662,7 +665,6 @@ app.get('/api/search-teams', async (req, res) => {
   res.json(results);
 });
 
-// ÇİFT DİLLİ (TR + EN) GENİŞ FUTBOLCU ARAMA
 app.get('/api/search-players', async (req, res) => {
   const q = (req.query.q || '').trim();
   if (q.length < 2) return res.json([]);
@@ -673,59 +675,65 @@ app.get('/api/search-players', async (req, res) => {
   const results = [];
   const seenNorm = new Set();
 
-  for (const entry of VERIFIED_COMMON_PLAYERS) {
-    for (const p of entry.players) {
-      const nName = normalize(p.name);
-      const aliasHit = (p.aliases || []).some(a => normalize(a).includes(normQ));
-      if ((nName.includes(normQ) || aliasHit) && !seenNorm.has(nName)) {
-        results.push({ id: p.id, name: p.name });
-        seenNorm.add(nName);
+  // 1) Yerel 30 yıllık veritabanında herhangi bir ad/soyad kelimesiyle ANLIK eşleşme
+  const qWords = normQ.split(' ');
+  for (const p of GLOBAL_PLAYER_INDEX) {
+    const allMatch = qWords.every(w => p.tokens.some(t => t.startsWith(w)) || p.norm.includes(w));
+    if (allMatch && !seenNorm.has(p.norm)) {
+      results.push({ id: p.id, name: p.name });
+      seenNorm.add(p.norm);
+      if (results.length >= 12) break;
+    }
+  }
+
+  // 2) Doğrulanmış listeden ekle
+  if (results.length < 12) {
+    for (const entry of VERIFIED_COMMON_PLAYERS) {
+      for (const p of entry.players) {
+        const nName = normalize(p.name);
+        const aliasHit = (p.aliases || []).some(a => normalize(a).includes(normQ));
+        if ((nName.includes(normQ) || aliasHit) && !seenNorm.has(nName)) {
+          results.push({ id: p.id, name: p.name });
+          seenNorm.add(nName);
+        }
       }
     }
   }
 
-  try {
-    const [trRes, enRes] = await Promise.all([
-      fetch(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(q)}&language=tr&uselang=tr&format=json&limit=12`, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(7000) }),
-      fetch(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(q)}&language=en&format=json&limit=12`, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(7000) })
-    ]);
-    const [trData, enData] = await Promise.all([trRes.json(), enRes.json()]);
+  // 3) Yeterli sonuç yoksa Wikidata'dan tamamla
+  if (results.length < 6) {
+    try {
+      const [trRes, enRes] = await Promise.all([
+        fetch(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(q)}&language=tr&uselang=tr&format=json&limit=10`, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(6000) }),
+        fetch(`https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(q)}&language=en&format=json&limit=10`, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(6000) })
+      ]);
+      const [trData, enData] = await Promise.all([trRes.json(), enRes.json()]);
+      const ids = Array.from(new Set([...(trData.search || []).map(i => i.id), ...(enData.search || []).map(i => i.id)])).slice(0, 15);
 
-    const idSet = new Set([
-      ...(trData.search || []).map(item => item.id),
-      ...(enData.search || []).map(item => item.id)
-    ]);
-    const ids = Array.from(idSet).slice(0, 20);
-
-    if (ids.length > 0) {
-      const entUrl = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${ids.join('|')}&props=labels|claims&languages=tr|en&format=json`;
-      const eRes = await fetch(entUrl, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(7000) });
-      const eData = await eRes.json();
-      const entities = eData.entities || {};
-
-      for (const id of ids) {
-        const entity = entities[id];
-        if (!entity || !entity.claims) continue;
-        const isHuman = (entity.claims.P31 || []).some(c => c.mainsnak?.datavalue?.value?.id === 'Q5');
-        const hasSportTeam = Array.isArray(entity.claims.P54) && entity.claims.P54.length > 0;
-        const isFootballerOrCoach = (entity.claims.P106 || []).some(c => {
-          const v = c.mainsnak?.datavalue?.value?.id;
-          return v === 'Q937857' || v === 'Q628099';
-        });
-        if (!isHuman || (!hasSportTeam && !isFootballerOrCoach)) continue;
-
-        const name = entity.labels?.tr?.value || entity.labels?.en?.value;
-        if (!name) continue;
-        const nName = normalize(name);
-        if (!seenNorm.has(nName)) {
-          results.push({ id, name });
-          seenNorm.add(nName);
+      if (ids.length > 0) {
+        const entUrl = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${ids.join('|')}&props=labels|claims&languages=tr|en&format=json`;
+        const eRes = await fetch(entUrl, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(6000) });
+        const eData = await eRes.json();
+        const entities = eData.entities || {};
+        for (const id of ids) {
+          const entity = entities[id];
+          if (!entity || !entity.claims) continue;
+          const isHuman = (entity.claims.P31 || []).some(c => c.mainsnak?.datavalue?.value?.id === 'Q5');
+          const hasTeam = Array.isArray(entity.claims.P54) && entity.claims.P54.length > 0;
+          if (!isHuman || !hasTeam) continue;
+          const name = entity.labels?.tr?.value || entity.labels?.en?.value;
+          if (!name) continue;
+          const nName = normalize(name);
+          if (!seenNorm.has(nName)) {
+            results.push({ id, name });
+            seenNorm.add(nName);
+          }
+          if (results.length >= 12) break;
         }
-        if (results.length >= 12) break;
       }
+    } catch (err) {
+      console.error('Futbolcu arama hatası:', err);
     }
-  } catch (err) {
-    console.error('Futbolcu arama hatası:', err);
   }
 
   if (playerSearchCache.size > 500) playerSearchCache.clear();
@@ -788,7 +796,6 @@ async function resolveTeam(teamName, leagueId = 'all') {
   return result;
 }
 
-// GENİŞLETİLMİŞ ORTAK FUTBOLCU SORGUSU (ESKİ EFSANELER + TEKNİK DİREKTÖRLER DAHİL)
 async function findCommonPlayers(teamAObj, teamBObj) {
   const cacheKey = [teamAObj.id, teamBObj.id].sort().join('_');
   if (commonCache.has(cacheKey)) return commonCache.get(cacheKey);
@@ -811,6 +818,16 @@ async function findCommonPlayers(teamAObj, teamBObj) {
   }
 
   for (const vp of getVerifiedPlayersForPair(teamAObj.id, teamBObj.id)) addPlayer(vp);
+
+  // Eğer iki takım da yerel 30 yıllık veritabanında varsa doğrudan kesişimini al
+  const localA = LOCAL_TEAM_DB[teamAObj.id]?.players;
+  const localB = LOCAL_TEAM_DB[teamBObj.id]?.players;
+  if (localA?.length && localB?.length) {
+    const setB = new Set(localB.map(p => p.id));
+    for (const p of localA) {
+      if (setB.has(p.id)) addPlayer(p);
+    }
+  }
 
   try {
     const sparql = `
@@ -841,7 +858,6 @@ async function findCommonPlayers(teamAObj, teamBObj) {
   return merged;
 }
 
-// GELİŞMİŞ EŞLEŞTİRME: TAM AD + ALIAS + SOYİSİM / KISA İSİM TANIMA
 function isGuessMatch(list, guessText, guessId) {
   if (guessId) {
     const byId = list.find(p => p.id === guessId);
@@ -850,17 +866,16 @@ function isGuessMatch(list, guessText, guessId) {
   const normGuess = normalize(guessText);
   if (!normGuess) return null;
 
-  // 1. Tam ad veya alias eşleşmesi
   for (const p of list) {
     if (normalize(p.name) === normGuess) return p;
     if (Array.isArray(p.aliases) && p.aliases.some(a => normalize(a) === normGuess)) return p;
   }
 
-  // 2. Soyisim / tek kelime eşleşmesi (en az 4 harf: örn. "icardi", "drogba", "sneijder")
-  if (normGuess.length >= 4 && !normGuess.includes(' ')) {
+  if (normGuess.length >= 3) {
+    const guessWords = normGuess.split(' ');
     for (const p of list) {
       const parts = normalize(p.name).split(' ');
-      if (parts.length > 1 && parts[parts.length - 1] === normGuess) {
+      if (guessWords.every(gw => parts.some(part => part === gw))) {
         return p;
       }
     }
@@ -1541,7 +1556,6 @@ io.on('connection', (socket) => {
 
       let matched = isGuessMatch(room.relayPlayersPool, playerName, playerId);
 
-      // Listede yoksa Wikidata'dan anlık canlı kontrol et
       if (!matched && room.relayClub) {
         if (playerId) {
           matched = await verifyPlayerPlayedForClubs(playerId, [room.relayClub.id]);
@@ -1571,7 +1585,6 @@ io.on('connection', (socket) => {
     if (room.phase !== 'GUESSING') return;
     let matched = isGuessMatch(room.commonPlayers, playerName, playerId);
 
-    // İlk çekilen listede yoksa Wikidata'dan anlık canlı kontrol et
     if (!matched && room.activeTeamA && room.activeTeamB) {
       const reqClubs = [room.activeTeamA.id, room.activeTeamB.id];
       if (playerId) {
