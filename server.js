@@ -903,6 +903,11 @@ function getPublicLobbiesList() {
 
 function broadcastLobbies() { io.emit('lobbies_updated', getPublicLobbiesList()); }
 app.get('/api/lobbies', (req, res) => res.json(getPublicLobbiesList()));
+app.get('/api/download-db', (req, res) => {
+  const dbPath = path.join(__dirname, 'data', 'teams_30y.json');
+  if (!fs.existsSync(dbPath)) return res.status(404).send('Veritabani bulunamadi');
+  res.download(dbPath, 'teams_30y.json');
+});
 
 function getWinGoal(room) { return room.gameMode === 'sudden_death' ? 1 : 3; }
 function isGoldenGoal(room) { const goal = getWinGoal(room); return goal > 1 && room.players.some(p => p.score === goal - 1); }
