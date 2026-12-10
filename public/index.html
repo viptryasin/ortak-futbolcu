@@ -329,7 +329,7 @@
 
     .input-row { display: flex; gap: 8px; }
 
-    input[type="text"], select {
+    input[type="text"], input[type="password"], select {
       width: 100%;
       padding: 12px 13px;
       border-radius: 12px;
@@ -340,7 +340,7 @@
       outline: none;
     }
 
-    input[type="text"]:focus, select:focus {
+    input[type="text"]:focus, input[type="password"]:focus, select:focus {
       border-color: var(--green-bright);
       box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
     }
@@ -407,6 +407,88 @@
       background: #27323f;
       color: #64748b;
       cursor: not-allowed;
+    }
+
+    /* AÇIK LOBİLER LİSTESİ */
+    .lobby-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      margin-bottom: 12px;
+      padding-right: 2px;
+    }
+
+    .lobby-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: rgba(27, 40, 56, 0.75);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .lobby-item:hover, .lobby-item.selected {
+      border-color: var(--green-bright);
+      background: rgba(22, 163, 74, 0.2);
+    }
+
+    .lobby-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .lobby-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .lobby-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lock-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .lock-badge.locked {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fde047;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .lock-badge.open {
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.32);
+    }
+
+    .empty-lobbies {
+      text-align: center;
+      padding: 18px 12px;
+      border-radius: 12px;
+      border: 1px dashed rgba(255, 255, 255, 0.14);
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-bottom: 12px;
     }
 
     /* OYUN İÇİ */
@@ -781,40 +863,60 @@
       </div>
 
       <div class="home-actions">
-        <button id="go-online-btn" class="btn-play">⚽ Online Oyna</button>
+        <button id="go-online-menu-btn" class="btn-play">⚽ Online Oyna</button>
         <button id="go-bot-btn" class="btn-bot">🤖 Bilgisayara Karşı</button>
         <button id="how-to-btn" class="btn-ghost">Nasıl Oynanır?</button>
       </div>
     </div>
   </section>
 
-  <!-- 2. ONLINE LOBİ EKRANI -->
-  <section id="lobby-screen" class="screen hidden">
+  <!-- 2A. ONLINE SEÇİM (LOBİ OLUŞTUR / LOBİ KATIL) -->
+  <section id="online-choice-screen" class="screen hidden">
     <div class="card">
       <div class="card-nav">
-        <button id="back-home-btn" type="button" class="back-btn">← Ana Menü</button>
+        <button id="back-from-choice-btn" type="button" class="back-btn">← Ana Menü</button>
       </div>
       <div class="card-title">
-        <h2>Online Lobi</h2>
-        <p>Lig ve mod seçip arkadaşınla aynı lobide buluş</p>
+        <h2>Online 1v1</h2>
+        <p>Yeni lobi kur veya açık lobilerden birine katıl</p>
+      </div>
+
+      <div class="home-actions">
+        <button id="open-create-lobby-btn" class="btn-play">➕ Lobi Oluştur</button>
+        <button id="open-join-lobby-btn" class="btn-bot">📋 Lobi Katıl</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2B. LOBİ OLUŞTUR EKRANI -->
+  <section id="create-lobby-screen" class="screen hidden">
+    <div class="card">
+      <div class="card-nav">
+        <button id="back-to-choice-from-create-btn" type="button" class="back-btn">← Geri</button>
+      </div>
+      <div class="card-title">
+        <h2>Lobi Oluştur</h2>
+        <p>Lobi adını, parolayı ve kuralları belirle</p>
       </div>
 
       <div class="field">
-        <label for="username">Kullanıcı Adın</label>
-        <input id="username" type="text" placeholder="Örn: Yasin" maxlength="18" autocomplete="off" />
+        <label for="create-username">Kullanıcı Adın</label>
+        <input id="create-username" type="text" placeholder="Örn: Yasin" maxlength="18" autocomplete="off" />
       </div>
 
       <div class="field">
-        <label for="room-id">Lobi Kodu</label>
-        <div class="input-row">
-          <input id="room-id" type="text" placeholder="Örn: SUPER1" maxlength="12" autocomplete="off" style="text-transform: uppercase;" />
-          <button id="random-room-btn" type="button" class="btn-secondary">🎲 Rastgele</button>
-        </div>
+        <label for="create-room-name">Lobi Adı</label>
+        <input id="create-room-name" type="text" placeholder="Örn: ODTÜ Derbi Odası" maxlength="28" autocomplete="off" />
       </div>
 
       <div class="field">
-        <label for="online-league-select">Lig Lobisi</label>
-        <select id="online-league-select">
+        <label for="create-password">Lobi Parolası (İsteğe Bağlı)</label>
+        <input id="create-password" type="password" placeholder="Parolasız bırakmak için boş geç" maxlength="20" autocomplete="off" />
+      </div>
+
+      <div class="field">
+        <label for="create-league-select">Lig Lobisi</label>
+        <select id="create-league-select">
           <option value="all">🌍 Tüm Ligler (Karışık)</option>
           <option value="super_lig">🇹🇷 Süper Lig</option>
           <option value="premier_league">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League</option>
@@ -826,7 +928,7 @@
 
       <div class="field">
         <label>Maç Formatı</label>
-        <div class="seg-group two" id="online-format-group">
+        <div class="seg-group two" id="create-format-group">
           <button type="button" class="seg-btn active" data-format="classic">🏟️ Klasik (3 Puan)</button>
           <button type="button" class="seg-btn" data-format="sudden_death">🔥 Tek Can (1 Puan)</button>
         </div>
@@ -834,18 +936,54 @@
 
       <div class="field">
         <label>Takım Seçimi</label>
-        <div class="seg-group two" id="online-mode-group">
+        <div class="seg-group two" id="create-mode-group">
           <button type="button" class="seg-btn active" data-random="false">✍️ Takım Yaz</button>
           <button type="button" class="seg-btn" data-random="true">⚡ Rastgele Eşleş</button>
         </div>
       </div>
 
-      <button id="join-btn" class="btn-primary">Lobiye Katıl / Oluştur</button>
-      <div id="lobby-error" class="error"></div>
+      <button id="create-lobby-submit-btn" class="btn-primary">Lobiyi Kur</button>
+      <div id="create-lobby-error" class="error"></div>
     </div>
   </section>
 
-  <!-- 2B. BOT AYAR EKRANI -->
+  <!-- 2C. LOBİ KATIL EKRANI -->
+  <section id="join-lobby-screen" class="screen hidden">
+    <div class="card">
+      <div class="card-nav">
+        <button id="back-to-choice-from-join-btn" type="button" class="back-btn">← Geri</button>
+      </div>
+      <div class="card-title">
+        <h2>Lobi Katıl</h2>
+        <p>Açık lobilerden birini seç veya kodla katıl</p>
+      </div>
+
+      <div class="field">
+        <label for="join-username">Kullanıcı Adın</label>
+        <input id="join-username" type="text" placeholder="Örn: Yasin" maxlength="18" autocomplete="off" />
+      </div>
+
+      <div class="field">
+        <label>Açık Lobiler</label>
+        <div id="public-lobbies-list" class="lobby-list"></div>
+      </div>
+
+      <div class="field">
+        <label for="join-room-code">Seçili veya Manuel Lobi Kodu</label>
+        <input id="join-room-code" type="text" placeholder="Listeden seç veya kod yaz" maxlength="12" autocomplete="off" style="text-transform: uppercase;" />
+      </div>
+
+      <div id="join-password-field" class="field hidden">
+        <label for="join-password">Lobi Parolası</label>
+        <input id="join-password" type="password" placeholder="Bu lobi parolalı, şifreyi gir..." maxlength="20" autocomplete="off" />
+      </div>
+
+      <button id="join-lobby-submit-btn" class="btn-primary">Lobiye Katıl</button>
+      <div id="join-lobby-error" class="error"></div>
+    </div>
+  </section>
+
+  <!-- 2D. BOT AYAR EKRANI -->
   <section id="bot-setup-screen" class="screen hidden">
     <div class="card">
       <div class="card-nav">
@@ -902,7 +1040,7 @@
     <div class="card">
       <div class="room-bar">
         <button id="leave-game-btn" type="button" class="back-btn">← Çık</button>
-        <div class="room-pill" id="room-pill-wrap">Lobi: <span id="room-code-label"></span></div>
+        <div class="room-pill" id="room-pill-wrap">Lobi: <span id="room-title-label"></span></div>
         <button id="copy-link-btn" type="button" class="copy-btn">🔗 Davet Linki</button>
       </div>
 
@@ -980,9 +1118,9 @@
   <div id="how-to-modal" class="modal-backdrop hidden">
     <div class="modal-card">
       <h3>Nasıl Oynanır?</h3>
-      <div class="rule-item"><span class="rule-num">1</span><span><strong>Süper Lig, Premier League, La Liga, Serie A</strong> veya <strong>Bundesliga</strong> lobilerinde sadece seçili ligin takımları karşılaştırılır.</span></div>
-      <div class="rule-item"><span class="rule-num">2</span><span><strong>Klasik (3 Puan)</strong> veya <strong>Tek Can (1 Puan)</strong> modlarından birini seçebilirsin.</span></div>
-      <div class="rule-item"><span class="rule-num">3</span><span>Her iki kulüpte de oynamış ortak futbolcuyu 30 saniyede ilk bulan puanı alır.</span></div>
+      <div class="rule-item"><span class="rule-num">1</span><span><strong>Lobi Oluştur</strong> ile parolalı/parolasız oda kurabilir, davet linkini paylaşarak arkadaşını parola sormadan içeri alabilirsin.</span></div>
+      <div class="rule-item"><span class="rule-num">2</span><span><strong>Lobi Katıl</strong> ekranında açık odaları 🔒 / 🔓 simgeleriyle görüp katılabilirsin.</span></div>
+      <div class="rule-item"><span class="rule-num">3</span><span>Seçili ligdeki iki kulüpte de oynamış ortak futbolcuyu 30 saniyede ilk bulan puanı alır.</span></div>
       <button id="close-modal-btn" class="btn-primary" style="margin-top: 8px;">Anladım</button>
     </div>
   </div>
@@ -1068,12 +1206,40 @@
       saveStats(s);
     }
 
+    // EKRANLAR
     const homeScreen = document.getElementById('home-screen');
-    const lobbyScreen = document.getElementById('lobby-screen');
+    const onlineChoiceScreen = document.getElementById('online-choice-screen');
+    const createLobbyScreen = document.getElementById('create-lobby-screen');
+    const joinLobbyScreen = document.getElementById('join-lobby-screen');
     const botSetupScreen = document.getElementById('bot-setup-screen');
     const gameScreen = document.getElementById('game-screen');
     const howToModal = document.getElementById('how-to-modal');
 
+    function showOnlyScreen(target) {
+      [homeScreen, onlineChoiceScreen, createLobbyScreen, joinLobbyScreen, botSetupScreen, gameScreen]
+        .forEach(s => s.classList.add('hidden'));
+      target.classList.remove('hidden');
+    }
+
+    // LOBİ OLUŞTURMA ELEMANLARI
+    const createUsername = document.getElementById('create-username');
+    const createRoomName = document.getElementById('create-room-name');
+    const createPassword = document.getElementById('create-password');
+    const createLeagueSelect = document.getElementById('create-league-select');
+    const createLobbyError = document.getElementById('create-lobby-error');
+
+    // LOBİ KATILMA ELEMANLARI
+    const joinUsername = document.getElementById('join-username');
+    const publicLobbiesList = document.getElementById('public-lobbies-list');
+    const joinRoomCode = document.getElementById('join-room-code');
+    const joinPasswordField = document.getElementById('join-password-field');
+    const joinPassword = document.getElementById('join-password');
+    const joinLobbyError = document.getElementById('join-lobby-error');
+
+    // BOT ELEMANLARI
+    const botLeagueSelect = document.getElementById('bot-league-select');
+
+    // OYUN ELEMANLARI
     const scoreboard = document.getElementById('scoreboard');
     const statusBox = document.getElementById('status-box');
     const teamPhase = document.getElementById('team-phase');
@@ -1084,11 +1250,6 @@
     const winnerSub = document.getElementById('winner-sub');
     const rematchBtn = document.getElementById('rematch-btn');
     const rematchInfo = document.getElementById('rematch-info');
-
-    const usernameInput = document.getElementById('username');
-    const roomIdInput = document.getElementById('room-id');
-    const onlineLeagueSelect = document.getElementById('online-league-select');
-    const botLeagueSelect = document.getElementById('bot-league-select');
     const activeLeagueBadge = document.getElementById('active-league-badge');
     const activeGoalBadge = document.getElementById('active-goal-badge');
 
@@ -1106,43 +1267,122 @@
     const timerEl = document.getElementById('timer');
     const timerBar = document.getElementById('timer-bar');
     const guessFeedback = document.getElementById('guess-feedback');
-    const lobbyError = document.getElementById('lobby-error');
     const roomPillWrap = document.getElementById('room-pill-wrap');
     const copyLinkBtn = document.getElementById('copy-link-btn');
 
     let myPlayerId = null;
     let currentRoomId = '';
+    let currentInviteToken = '';
     let activeLeagueId = 'all';
     let isBotMode = false;
-    let onlineRandomMode = false;
-    let onlineFormat = 'classic';
+    let createRandomMode = false;
+    let createFormat = 'classic';
     let botDifficulty = 'medium';
     let botRandomMode = false;
     let botFormat = 'classic';
     let wrongLockTimer = null;
+    let latestLobbies = [];
+    let pendingInviteRoom = '';
+    let pendingInviteToken = '';
 
-    const urlParams = new URLSearchParams(window.location.search);
-    const inviteRoom = urlParams.get('lobi');
-    if (inviteRoom) {
-      roomIdInput.value = inviteRoom.toUpperCase().slice(0, 12);
-      homeScreen.classList.add('hidden');
-      lobbyScreen.classList.remove('hidden');
-      setTimeout(() => usernameInput.focus(), 150);
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
     }
 
-    document.querySelectorAll('#online-mode-group .seg-btn').forEach(btn => {
+    function syncUsername(val) {
+      if (!val) return;
+      createUsername.value = val;
+      joinUsername.value = val;
+    }
+
+    function refreshPasswordVisibility(code) {
+      const clean = (code || '').trim().toUpperCase();
+      const found = latestLobbies.find(l => l.roomId === clean);
+      if (found && found.hasPassword) {
+        joinPasswordField.classList.remove('hidden');
+      } else {
+        joinPasswordField.classList.add('hidden');
+        joinPassword.value = '';
+      }
+    }
+
+    function renderPublicLobbies(lobbies) {
+      latestLobbies = lobbies || [];
+      const selectedCode = joinRoomCode.value.trim().toUpperCase();
+
+      if (!latestLobbies.length) {
+        publicLobbiesList.innerHTML = `
+          <div class="empty-lobbies">
+            Şu an bekleyen açık lobi yok.<br/>İstersen <strong>Lobi Oluştur</strong> ile yeni oda açabilirsin.
+          </div>
+        `;
+        return;
+      }
+
+      publicLobbiesList.innerHTML = latestLobbies.map(l => {
+        const isSel = l.roomId === selectedCode;
+        return `
+          <div class="lobby-item ${isSel ? 'selected' : ''}" data-room-id="${escapeHtml(l.roomId)}">
+            <div class="lobby-info">
+              <div class="lobby-title-row">
+                <span>${escapeHtml(l.roomName)}</span>
+              </div>
+              <div class="lobby-sub">Kurucu: ${escapeHtml(l.hostName)} • ${escapeHtml(l.leagueLabel)} • ${escapeHtml(l.goalText)}</div>
+            </div>
+            <span class="lock-badge ${l.hasPassword ? 'locked' : 'open'}">
+              ${l.hasPassword ? '🔒 Parolalı' : '🔓 Parolasız'}
+            </span>
+          </div>
+        `;
+      }).join('');
+
+      publicLobbiesList.querySelectorAll('.lobby-item').forEach(el => {
+        el.addEventListener('click', () => {
+          const rid = el.dataset.roomId;
+          joinRoomCode.value = rid;
+          renderPublicLobbies(latestLobbies);
+          refreshPasswordVisibility(rid);
+          joinLobbyError.textContent = '';
+          const lobbyObj = latestLobbies.find(x => x.roomId === rid);
+          if (lobbyObj && lobbyObj.hasPassword) {
+            joinPassword.focus();
+          }
+        });
+      });
+
+      refreshPasswordVisibility(selectedCode);
+    }
+
+    socket.on('lobbies_updated', renderPublicLobbies);
+
+    // DAVET LİNKİ (?lobi=KOD&davet=TOKEN)
+    const urlParams = new URLSearchParams(window.location.search);
+    const invRoom = (urlParams.get('lobi') || '').trim().toUpperCase();
+    const invToken = (urlParams.get('davet') || '').trim();
+    if (invRoom) {
+      pendingInviteRoom = invRoom;
+      pendingInviteToken = invToken;
+      joinRoomCode.value = invRoom;
+      showOnlyScreen(joinLobbyScreen);
+      setTimeout(() => joinUsername.focus(), 150);
+    }
+
+    // SEÇENEK GRUPLARI
+    document.querySelectorAll('#create-mode-group .seg-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('#online-mode-group .seg-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('#create-mode-group .seg-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        onlineRandomMode = btn.dataset.random === 'true';
+        createRandomMode = btn.dataset.random === 'true';
       });
     });
 
-    document.querySelectorAll('#online-format-group .seg-btn').forEach(btn => {
+    document.querySelectorAll('#create-format-group .seg-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('#online-format-group .seg-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('#create-format-group .seg-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        onlineFormat = btn.dataset.format;
+        createFormat = btn.dataset.format;
       });
     });
 
@@ -1170,33 +1410,35 @@
       });
     });
 
-    document.getElementById('go-online-btn').addEventListener('click', () => {
-      homeScreen.classList.add('hidden');
-      lobbyScreen.classList.remove('hidden');
-      setTimeout(() => usernameInput.focus(), 100);
+    // NAVİGASYON
+    document.getElementById('go-online-menu-btn').addEventListener('click', () => showOnlyScreen(onlineChoiceScreen));
+    document.getElementById('back-from-choice-btn').addEventListener('click', () => showOnlyScreen(homeScreen));
+
+    document.getElementById('open-create-lobby-btn').addEventListener('click', () => {
+      createLobbyError.textContent = '';
+      showOnlyScreen(createLobbyScreen);
+      setTimeout(() => createUsername.focus(), 100);
     });
 
-    document.getElementById('go-bot-btn').addEventListener('click', () => {
-      homeScreen.classList.add('hidden');
-      botSetupScreen.classList.remove('hidden');
+    document.getElementById('open-join-lobby-btn').addEventListener('click', () => {
+      joinLobbyError.textContent = '';
+      fetch('/api/lobbies').then(r => r.json()).then(renderPublicLobbies).catch(() => {});
+      showOnlyScreen(joinLobbyScreen);
+      setTimeout(() => joinUsername.focus(), 100);
     });
 
-    document.getElementById('back-home-btn').addEventListener('click', () => {
-      lobbyScreen.classList.add('hidden');
-      homeScreen.classList.remove('hidden');
-      lobbyError.textContent = '';
-    });
+    document.getElementById('back-to-choice-from-create-btn').addEventListener('click', () => showOnlyScreen(onlineChoiceScreen));
+    document.getElementById('back-to-choice-from-join-btn').addEventListener('click', () => showOnlyScreen(onlineChoiceScreen));
 
-    document.getElementById('back-home-bot-btn').addEventListener('click', () => {
-      botSetupScreen.classList.add('hidden');
-      homeScreen.classList.remove('hidden');
-    });
+    document.getElementById('go-bot-btn').addEventListener('click', () => showOnlyScreen(botSetupScreen));
+    document.getElementById('back-home-bot-btn').addEventListener('click', () => showOnlyScreen(homeScreen));
 
     document.getElementById('start-bot-confirm-btn').addEventListener('click', () => {
-      const savedName = usernameInput.value.trim() || 'Sen';
+      const name = (createUsername.value || joinUsername.value || 'Sen').trim() || 'Sen';
+      syncUsername(name);
       activeLeagueId = botLeagueSelect.value;
       socket.emit('start_bot_game', {
-        username: savedName,
+        username: name,
         difficulty: botDifficulty,
         randomMode: botRandomMode,
         league: activeLeagueId,
@@ -1208,13 +1450,65 @@
       socket.emit('leave_room');
       teamAC.close();
       guessAC.close();
-      gameScreen.classList.add('hidden');
-      homeScreen.classList.remove('hidden');
+      showOnlyScreen(homeScreen);
     });
 
     document.getElementById('how-to-btn').addEventListener('click', () => howToModal.classList.remove('hidden'));
     document.getElementById('close-modal-btn').addEventListener('click', () => howToModal.classList.add('hidden'));
     howToModal.addEventListener('click', (e) => { if (e.target === howToModal) howToModal.classList.add('hidden'); });
+
+    // LOBİ OLUŞTUR GÖNDER
+    document.getElementById('create-lobby-submit-btn').addEventListener('click', () => {
+      const uname = createUsername.value.trim();
+      const rname = createRoomName.value.trim();
+      const pwd = createPassword.value.trim();
+      createLobbyError.textContent = '';
+
+      if (!uname) {
+        createLobbyError.textContent = 'Lütfen kullanıcı adını gir.';
+        return;
+      }
+
+      syncUsername(uname);
+      activeLeagueId = createLeagueSelect.value;
+
+      socket.emit('create_room', {
+        username: uname,
+        roomName: rname,
+        password: pwd,
+        league: activeLeagueId,
+        gameMode: createFormat,
+        randomMode: createRandomMode
+      });
+    });
+
+    // LOBİ KATIL GÖNDER
+    joinRoomCode.addEventListener('input', () => {
+      renderPublicLobbies(latestLobbies);
+      refreshPasswordVisibility(joinRoomCode.value);
+    });
+
+    document.getElementById('join-lobby-submit-btn').addEventListener('click', () => {
+      const uname = joinUsername.value.trim();
+      const rid = joinRoomCode.value.trim().toUpperCase();
+      const pwd = joinPassword.value.trim();
+      joinLobbyError.textContent = '';
+
+      if (!uname || !rid) {
+        joinLobbyError.textContent = 'Lütfen kullanıcı adı ve lobi seç/gir.';
+        return;
+      }
+
+      syncUsername(uname);
+      const tokenToUse = (rid === pendingInviteRoom && pendingInviteToken) ? pendingInviteToken : '';
+
+      socket.emit('join_room', {
+        roomId: rid,
+        username: uname,
+        password: pwd,
+        inviteToken: tokenToUse
+      });
+    });
 
     rematchBtn.addEventListener('click', () => {
       rematchBtn.disabled = true;
@@ -1243,12 +1537,6 @@
       div.innerHTML = `<span class="emo">${emoji}</span>${senderName ? `<span class="who">${escapeHtml(senderName)}</span>` : ''}`;
       document.body.appendChild(div);
       setTimeout(() => div.remove(), 1550);
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
     }
 
     function setupAutocomplete({ input, listEl, buildUrl, loadingText, onSelect, onManualEnter }) {
@@ -1373,16 +1661,11 @@
       onManualEnter: () => submitPlayerGuess(guessInput.value)
     });
 
-    document.getElementById('random-room-btn').addEventListener('click', () => {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let code = '';
-      for (let i = 0; i < 5; i++) code += chars[Math.floor(Math.random() * chars.length)];
-      roomIdInput.value = code;
-    });
-
+    // DAVET LİNKİ KOPYALAMA (Parolalı lobide bile doğrudan giriş sağlar)
     copyLinkBtn.addEventListener('click', () => {
       if (!currentRoomId) return;
-      const inviteUrl = `${window.location.origin}/?lobi=${encodeURIComponent(currentRoomId)}`;
+      const tokenParam = currentInviteToken ? `&davet=${encodeURIComponent(currentInviteToken)}` : '';
+      const inviteUrl = `${window.location.origin}/?lobi=${encodeURIComponent(currentRoomId)}${tokenParam}`;
       navigator.clipboard.writeText(inviteUrl).then(() => {
         copyLinkBtn.textContent = '✅ Link Kopyalandı';
         setTimeout(() => { copyLinkBtn.textContent = '🔗 Davet Linki'; }, 2000);
@@ -1430,33 +1713,21 @@
       }
     }
 
-    document.getElementById('join-btn').addEventListener('click', () => {
-      const username = usernameInput.value.trim();
-      const roomId = roomIdInput.value.trim();
-      activeLeagueId = onlineLeagueSelect.value;
-      lobbyError.textContent = '';
-      if (!username || !roomId) {
-        lobbyError.textContent = 'Lütfen kullanıcı adı ve lobi kodu gir.';
-        return;
-      }
-      socket.emit('join_room', {
-        roomId,
-        username,
-        randomMode: onlineRandomMode,
-        league: activeLeagueId,
-        gameMode: onlineFormat
-      });
-    });
-
-    roomIdInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('join-btn').click(); });
     teamBtn.addEventListener('click', () => { teamAC.close(); submitTeamSelection(teamInput.value); });
     guessBtn.addEventListener('click', () => { guessAC.close(); submitPlayerGuess(guessInput.value); });
 
-    socket.on('error_msg', (msg) => { lobbyError.textContent = msg; });
+    socket.on('error_msg', (msg) => {
+      if (!createLobbyScreen.classList.contains('hidden')) {
+        createLobbyError.textContent = msg;
+      } else if (!joinLobbyScreen.classList.contains('hidden')) {
+        joinLobbyError.textContent = msg;
+      }
+    });
 
-    socket.on('joined_success', ({ roomId, playerId, isBotMode: botFlag, leagueLabel, goalText }) => {
+    socket.on('joined_success', ({ roomId, roomName, inviteToken, hasPassword, playerId, isBotMode: botFlag, leagueLabel, goalText }) => {
       myPlayerId = playerId;
       currentRoomId = roomId;
+      currentInviteToken = inviteToken || '';
       isBotMode = Boolean(botFlag);
 
       activeLeagueBadge.textContent = `🏆 ${leagueLabel || 'Tüm Ligler'}`;
@@ -1466,17 +1737,18 @@
         roomPillWrap.textContent = '🤖 Bot Maçı';
         copyLinkBtn.classList.add('hidden');
       } else {
-        roomPillWrap.innerHTML = `Lobi: <span>${escapeHtml(roomId)}</span>`;
+        const lockIcon = hasPassword ? '🔒 ' : '';
+        roomPillWrap.textContent = `${lockIcon}${roomName || roomId}`;
         copyLinkBtn.classList.remove('hidden');
       }
 
-      homeScreen.classList.add('hidden');
-      lobbyScreen.classList.add('hidden');
-      botSetupScreen.classList.add('hidden');
-      gameScreen.classList.remove('hidden');
+      showOnlyScreen(gameScreen);
       gameoverPhase.classList.add('hidden');
+      teamPhase.classList.add('hidden');
+      guessPhase.classList.add('hidden');
+
       if (!isBotMode) {
-        statusBox.textContent = `Lobi (${roomId}) hazır! Davet linkini arkadaşına gönder.`;
+        statusBox.textContent = `"${roomName || roomId}" lobisine girdin! Davet linkini paylaşarak rakibini çağır.`;
       }
     });
 
