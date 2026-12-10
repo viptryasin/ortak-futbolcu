@@ -16,6 +16,7 @@
       --blue: #2563eb;
       --blue-bright: #3b82f6;
       --gold: #facc15;
+      --ice: #38bdf8;
       --green: #15803d;
       --green-hi: #22c55e;
       --text: #f8fafc;
@@ -43,7 +44,6 @@
       overflow-x: hidden;
     }
 
-    /* TAM EKRAN KIRMIZI VS MAVİ ARKA PLAN & YILDIRIM ÇİZGİSİ */
     .full-bg {
       position: fixed;
       inset: 0;
@@ -65,12 +65,14 @@
 
     .split-left {
       height: 100%;
-      background: linear-gradient(135deg, rgba(220, 38, 38, 0.56) 0%, rgba(127, 29, 29, 0.72) 100%);
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.58) 0%, rgba(127, 29, 29, 0.75) 100%);
+      transition: filter 0.25s ease;
     }
 
     .split-right {
       height: 100%;
-      background: linear-gradient(225deg, rgba(37, 99, 235, 0.56) 0%, rgba(30, 58, 138, 0.72) 100%);
+      background: linear-gradient(225deg, rgba(37, 99, 235, 0.58) 0%, rgba(30, 58, 138, 0.75) 100%);
+      transition: filter 0.25s ease;
     }
 
     .full-vignette {
@@ -80,48 +82,44 @@
       pointer-events: none;
       background: linear-gradient(180deg,
         rgba(7, 12, 20, 0.78) 0%,
-        rgba(7, 12, 20, 0.35) 35%,
+        rgba(7, 12, 20, 0.34) 35%,
         rgba(7, 12, 20, 0.55) 72%,
-        rgba(7, 12, 20, 0.92) 100%
+        rgba(7, 12, 20, 0.94) 100%
       );
     }
 
-    /* EKRAN BOYUNCA YILDIRIM & ÇAKMA EFEKTİ */
     .screen-lightning {
       position: fixed;
       inset: 0;
       z-index: 2;
       pointer-events: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       overflow: hidden;
     }
 
     .lightning-beam {
       position: absolute;
-      top: -10%;
-      bottom: -10%;
+      top: -15%;
+      bottom: -15%;
       left: 50%;
       width: 6px;
       transform: translateX(-50%) skewX(-10deg);
       background: linear-gradient(180deg, transparent, var(--gold), #fff, var(--gold), transparent);
-      box-shadow: 0 0 28px var(--gold), 0 0 60px rgba(250, 204, 21, 0.65);
+      box-shadow: 0 0 28px var(--gold), 0 0 65px rgba(250, 204, 21, 0.7);
       opacity: 0.45;
       animation: beamStrike 1.6s infinite;
     }
 
     .screen-lightning.clash-active .lightning-beam {
-      animation: beamBlast 0.55s ease-out;
+      animation: beamBlast 0.6s ease-out;
     }
 
     @keyframes beamStrike {
       0%, 100% { opacity: 0.25; transform: translateX(-50%) skewX(-10deg) scaleX(0.8); }
-      50% { opacity: 0.85; transform: translateX(-50%) skewX(-10deg) scaleX(1.35); }
+      50% { opacity: 0.88; transform: translateX(-50%) skewX(-10deg) scaleX(1.35); }
     }
 
     @keyframes beamBlast {
-      0% { opacity: 1; transform: translateX(-50%) skewX(-12deg) scaleX(4.5); }
+      0% { opacity: 1; transform: translateX(-50%) skewX(-12deg) scaleX(5); }
       100% { opacity: 0.35; transform: translateX(-50%) skewX(-10deg) scaleX(1); }
     }
 
@@ -130,20 +128,17 @@
       inset: 0;
       z-index: 4;
       pointer-events: none;
-      background: radial-gradient(circle at center, rgba(250, 204, 21, 0.38), rgba(239, 68, 68, 0.16) 45%, transparent 75%);
+      background: radial-gradient(circle at center, rgba(250, 204, 21, 0.42), rgba(239, 68, 68, 0.18) 45%, transparent 75%);
       opacity: 0;
     }
 
-    .flash-overlay.go {
-      animation: screenFlash 0.45s ease-out;
-    }
+    .flash-overlay.go { animation: screenFlash 0.48s ease-out; }
 
     @keyframes screenFlash {
       0% { opacity: 0.95; }
       100% { opacity: 0; }
     }
 
-    /* TAM EKRAN KAPSAYICI */
     .viewport-stage {
       position: relative;
       z-index: 3;
@@ -173,7 +168,7 @@
     .screen.game-wide {
       max-width: 860px;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
 
     @keyframes fadeScreen {
@@ -190,7 +185,6 @@
     .shake { animation: shake 0.3s ease; }
     .hidden { display: none !important; }
 
-    /* ÜST BAR */
     .top-bar {
       display: flex;
       align-items: center;
@@ -220,7 +214,6 @@
       font-weight: 800;
     }
 
-    /* ANA EKRAN */
     .hero-banner {
       text-align: center;
       margin: auto 0;
@@ -251,7 +244,7 @@
     }
 
     .stat-box {
-      background: rgba(7, 12, 20, 0.76);
+      background: rgba(7, 12, 20, 0.78);
       backdrop-filter: blur(10px);
       border: 1px solid var(--line);
       border-radius: 16px;
@@ -319,7 +312,7 @@
     }
 
     .btn-dark {
-      background: rgba(7, 12, 20, 0.82);
+      background: rgba(7, 12, 20, 0.84);
       color: #fff;
       border: 1px solid var(--line);
     }
@@ -357,7 +350,6 @@
       color: #fff;
     }
 
-    /* MENÜ KUTULARI */
     .glass-box {
       background: rgba(7, 12, 20, 0.82);
       backdrop-filter: blur(14px);
@@ -487,7 +479,6 @@
       margin-bottom: 11px;
     }
 
-    /* TAM EKRAN KIRMIZI VS MAVİ MÜSABAKA SAHNESİ */
     .arena-top {
       display: flex;
       align-items: center;
@@ -647,7 +638,6 @@
       50% { transform: scale(1.28) rotate(-8deg); }
     }
 
-    /* TAM EKRAN / SAHNE 3 SANİYE GERİ SAYIM */
     .countdown-banner {
       text-align: center;
       padding: 20px 14px;
@@ -699,6 +689,41 @@
       border: 1px solid var(--line);
       border-radius: 20px;
       padding: 16px 14px;
+    }
+
+    /* KAFA TOPU 2 SÜPER GÜÇ BUTONLARI */
+    .powers-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .power-btn {
+      min-height: 46px;
+      padding: 9px 6px;
+      border-radius: 12px;
+      background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.42);
+      color: #fef08a;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .power-btn.used {
+      opacity: 0.35;
+      border-color: var(--line);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+    }
+
+    .freeze-banner {
+      text-align: center;
+      color: var(--ice);
+      font-size: 0.84rem;
+      font-weight: 800;
+      margin-top: 6px;
+      min-height: 18px;
     }
 
     .timer-box { text-align: center; margin-bottom: 12px; }
@@ -1138,6 +1163,12 @@
         </div>
 
         <div id="guess-phase" class="hidden">
+          <div class="powers-row">
+            <button type="button" class="power-btn" id="power-freeze">❄️ Dondur</button>
+            <button type="button" class="power-btn" id="power-time">⏱️ +10sn</button>
+            <button type="button" class="power-btn" id="power-hint">💡 İpucu</button>
+          </div>
+
           <div class="timer-box">
             <div class="timer-num" id="timer">30</div>
             <div class="prog-track"><div class="prog-fill" id="timer-bar"></div></div>
@@ -1151,9 +1182,9 @@
 
           <div class="sub-row">
             <button id="pass-btn" type="button" class="btn-sub">Pas</button>
-            <button id="hint-btn" type="button" class="btn-sub hidden">💡 İpucu</button>
           </div>
 
+          <div id="freeze-banner" class="freeze-banner"></div>
           <div id="hint-box" class="hint-txt"></div>
           <div id="guess-feedback" class="err-txt"></div>
         </div>
@@ -1177,13 +1208,13 @@
     </section>
   </div>
 
-  <!-- KURALLAR -->
   <div id="how-to-modal" class="modal-bg hidden">
     <div class="modal-box">
       <h3>Kurallar</h3>
       <p>1. İki kulüpte de oynamış ortak futbolcuyu 30 saniyede ilk bilen puan alır.</p>
       <p>2. Takımlar seçildikten sonra 3 saniye geri sayım başlar, ardından tahmin açılır.</p>
-      <p>3. Parolalı lobide şifre gerekir; davet linkiyle gelen direkt girer.</p>
+      <p>3. Dondur, +10sn ve İpucu güçlerini maçta birer kez kullanabilirsin.</p>
+      <p>4. Bir maçta bilinen futbolcu aynı maçta tekrar kabul edilmez.</p>
       <button id="close-modal-btn" class="btn-big btn-green">Tamam</button>
     </div>
   </div>
@@ -1343,6 +1374,11 @@
     const activeLeagueBadge = document.getElementById('active-league-badge');
     const activeGoalBadge = document.getElementById('active-goal-badge');
 
+    const powerFreezeBtn = document.getElementById('power-freeze');
+    const powerTimeBtn = document.getElementById('power-time');
+    const powerHintBtn = document.getElementById('power-hint');
+    const freezeBanner = document.getElementById('freeze-banner');
+
     const teamInput = document.getElementById('team-input');
     const teamAcList = document.getElementById('team-ac-list');
     const teamBtn = document.getElementById('team-btn');
@@ -1350,7 +1386,6 @@
     const guessAcList = document.getElementById('guess-ac-list');
     const guessBtn = document.getElementById('guess-btn');
     const passBtn = document.getElementById('pass-btn');
-    const hintBtn = document.getElementById('hint-btn');
     const hintBox = document.getElementById('hint-box');
     const timerEl = document.getElementById('timer');
     const timerBar = document.getElementById('timer-bar');
@@ -1369,10 +1404,19 @@
     let botRandomMode = false;
     let botFormat = 'classic';
     let wrongLockTimer = null;
+    let freezeTimer = null;
     let latestLobbies = [];
     let pendingInviteRoom = '';
     let pendingInviteToken = '';
     let lastPlayerCount = 0;
+
+    function resetMatchPowersUI() {
+      [powerFreezeBtn, powerTimeBtn, powerHintBtn].forEach(btn => {
+        btn.disabled = false;
+        btn.classList.remove('used');
+      });
+      freezeBanner.textContent = '';
+    }
 
     function resetPickedTeams() {
       leftPickedTeam.classList.add('hidden');
@@ -1631,6 +1675,18 @@
       });
     });
 
+    function triggerPower(powerType, btnEl) {
+      if (btnEl.disabled) return;
+      btnEl.disabled = true;
+      btnEl.classList.add('used');
+      triggerFullScreenLightning();
+      socket.emit('use_power', { powerType });
+    }
+
+    powerFreezeBtn.addEventListener('click', () => triggerPower('freeze', powerFreezeBtn));
+    powerTimeBtn.addEventListener('click', () => triggerPower('time_boost', powerTimeBtn));
+    powerHintBtn.addEventListener('click', () => triggerPower('hint', powerHintBtn));
+
     rematchBtn.addEventListener('click', () => {
       rematchBtn.disabled = true;
       rematchBtn.textContent = 'Bekleniyor...';
@@ -1641,11 +1697,6 @@
       passBtn.disabled = true;
       passBtn.textContent = 'Pas...';
       socket.emit('request_pass');
-    });
-
-    hintBtn.addEventListener('click', () => {
-      hintBtn.disabled = true;
-      socket.emit('request_hint');
     });
 
     document.querySelectorAll('.emoji-btn').forEach(btn => {
@@ -1790,7 +1841,7 @@
 
     function updateTimerUI(timeLeft) {
       timerEl.textContent = timeLeft;
-      const pct = Math.max(0, (timeLeft / 30) * 100);
+      const pct = Math.max(0, Math.min(100, (timeLeft / 30) * 100));
       timerBar.style.width = pct + '%';
       timerEl.classList.remove('warn', 'danger');
       timerBar.classList.remove('warn', 'danger');
@@ -1818,6 +1869,7 @@
       currentInviteToken = inviteToken || '';
       isBotMode = Boolean(botFlag);
       lastPlayerCount = 0;
+      resetMatchPowersUI();
 
       activeLeagueBadge.textContent = `🏆 ${leagueLabel || 'Tüm Ligler'}`;
       activeGoalBadge.textContent = `🎯 ${goalText || '3 Puan'}`;
@@ -1874,6 +1926,7 @@
       teamBtn.disabled = false;
       guessFeedback.textContent = '';
       hintBox.textContent = '';
+      freezeBanner.textContent = '';
       teamInput.focus();
     });
 
@@ -1918,10 +1971,11 @@
       sfx.tick();
     });
 
-    socket.on('phase_guessing', ({ teamA, teamB, commonCount, timeLeft, bannerMsg, hintAvailable }) => {
+    socket.on('phase_guessing', ({ teamA, teamB, commonCount, timeLeft, bannerMsg }) => {
       teamAC.close();
       guessAC.close();
       clearTimeout(wrongLockTimer);
+      clearTimeout(freezeTimer);
       countdownPhase.classList.add('hidden');
       teamPhase.classList.add('hidden');
       gameoverPhase.classList.add('hidden');
@@ -1933,18 +1987,11 @@
 
       guessInput.disabled = false;
       guessBtn.disabled = false;
-      guessFeedback.textContent = '';
-      hintBox.textContent = '';
-
       passBtn.disabled = false;
       passBtn.textContent = 'Pas';
-
-      if (hintAvailable) {
-        hintBtn.classList.remove('hidden');
-        hintBtn.disabled = false;
-      } else {
-        hintBtn.classList.add('hidden');
-      }
+      guessFeedback.textContent = '';
+      hintBox.textContent = '';
+      freezeBanner.textContent = '';
 
       updateTimerUI(timeLeft);
       sfx.whistle();
@@ -1970,6 +2017,32 @@
       }, 2000);
     });
 
+    socket.on('already_used_guess', ({ name }) => {
+      sfx.wrong();
+      guessFeedback.textContent = `"${name}" bu maçta zaten söylendi!`;
+      guessInput.classList.remove('shake');
+      void guessInput.offsetWidth;
+      guessInput.classList.add('shake');
+    });
+
+    socket.on('power_effect', ({ text }) => {
+      hintBox.textContent = text;
+    });
+
+    socket.on('frozen_by_power', ({ durationMs, byName }) => {
+      sfx.wrong();
+      guessInput.disabled = true;
+      guessBtn.disabled = true;
+      freezeBanner.textContent = `❄️ ${byName} seni 5s dondurdu!`;
+      clearTimeout(freezeTimer);
+      freezeTimer = setTimeout(() => {
+        guessInput.disabled = false;
+        guessBtn.disabled = false;
+        freezeBanner.textContent = '';
+        guessInput.focus();
+      }, durationMs || 5000);
+    });
+
     socket.on('round_won', ({ winnerId, elapsedSec, players }) => {
       renderSplitScoreboard(players);
       triggerFullScreenLightning();
@@ -1987,6 +2060,7 @@
       teamAC.close();
       guessAC.close();
       clearTimeout(wrongLockTimer);
+      clearTimeout(freezeTimer);
       renderSplitScoreboard(players);
       countdownPhase.classList.add('hidden');
       teamPhase.classList.add('hidden');
