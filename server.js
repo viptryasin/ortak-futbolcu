@@ -1,5 +1,6 @@
 const express = require('express');
 const http = require('http');
+const crypto = require('crypto');
 const { Server } = require('socket.io');
 
 const app = express();
@@ -16,7 +17,6 @@ const BOT_DELAYS = {
   hard: [5, 11]
 };
 
-// GENİŞLETİLMİŞ LİG VE KULÜP HAVUZU
 const LEAGUES = {
   all: {
     id: 'all',
@@ -131,7 +131,6 @@ const LEAGUES = {
   }
 };
 
-// DİĞER BÜYÜK AVRUPA KULÜPLERİ (Tüm Ligler modunda eşleşme ve arama için)
 const EXTRA_CLUBS = [
   { id: 'Q483020', label: 'Paris Saint-Germain', aliases: ['psg', 'paris saint germain', 'paris sg'] },
   { id: 'Q48288', label: 'Olympique Lyonnais', aliases: ['lyon', 'olympique lyon'] },
@@ -145,10 +144,9 @@ const EXTRA_CLUBS = [
   { id: 'Q756784', label: 'Sporting CP', aliases: ['sporting', 'sporting lizbon', 'sporting cp'] }
 ];
 
-// WIKIDATA'DA EKSİK/GECİKMELİ OLABİLEN DOĞRULANMIŞ ORTAK FUTBOLCULAR
 const VERIFIED_COMMON_PLAYERS = [
   {
-    pair: ['Q495299', 'Q6601875'], // Galatasaray - Fenerbahçe
+    pair: ['Q495299', 'Q6601875'],
     players: [
       { id: 'Q97725322', name: 'Kerem Aktürkoğlu', aliases: ['kerem akturkoglu', 'muhammed kerem akturkoglu', 'kerem'] },
       { id: 'Q215862', name: 'Emre Belözoğlu', aliases: ['emre belozoglu', 'emre'] },
@@ -180,7 +178,7 @@ const VERIFIED_COMMON_PLAYERS = [
     ]
   },
   {
-    pair: ['Q495299', 'Q172567'], // Galatasaray - Beşiktaş
+    pair: ['Q495299', 'Q172567'],
     players: [
       { id: 'Q315659', name: 'Caner Erkin', aliases: ['caner erkin', 'caner'] },
       { id: 'Q314122', name: 'Volkan Yaman', aliases: ['volkan yaman'] },
@@ -205,7 +203,7 @@ const VERIFIED_COMMON_PLAYERS = [
     ]
   },
   {
-    pair: ['Q6601875', 'Q172567'], // Fenerbahçe - Beşiktaş
+    pair: ['Q6601875', 'Q172567'],
     players: [
       { id: 'Q315659', name: 'Caner Erkin', aliases: ['caner erkin', 'caner'] },
       { id: 'Q316932', name: 'Mehmet Topal', aliases: ['mehmet topal'] },
@@ -225,7 +223,7 @@ const VERIFIED_COMMON_PLAYERS = [
     ]
   },
   {
-    pair: ['Q495299', 'Q192641'], // Galatasaray - Trabzonspor
+    pair: ['Q495299', 'Q192641'],
     players: [
       { id: 'Q314209', name: 'Burak Yılmaz', aliases: ['burak yilmaz'] },
       { id: 'Q314231', name: 'Selçuk İnan', aliases: ['selcuk inan'] },
@@ -241,7 +239,7 @@ const VERIFIED_COMMON_PLAYERS = [
     ]
   },
   {
-    pair: ['Q6601875', 'Q192641'], // Fenerbahçe - Trabzonspor
+    pair: ['Q6601875', 'Q192641'],
     players: [
       { id: 'Q314209', name: 'Burak Yılmaz', aliases: ['burak yilmaz'] },
       { id: 'Q430764', name: 'Olcan Adın', aliases: ['olcan adin'] },
@@ -255,7 +253,7 @@ const VERIFIED_COMMON_PLAYERS = [
     ]
   },
   {
-    pair: ['Q172567', 'Q192641'], // Beşiktaş - Trabzonspor
+    pair: ['Q172567', 'Q192641'],
     players: [
       { id: 'Q314209', name: 'Burak Yılmaz', aliases: ['burak yilmaz'] },
       { id: 'Q316918', name: 'Cenk Tosun', aliases: ['cenk tosun'] },
@@ -268,7 +266,7 @@ const VERIFIED_COMMON_PLAYERS = [
     ]
   },
   {
-    pair: ['Q7156', 'Q8682'], // Barcelona - Real Madrid
+    pair: ['Q7156', 'Q8682'],
     players: [
       { id: 'Q180756', name: 'Luís Figo', aliases: ['luis figo', 'figo'] },
       { id: 'Q184326', name: 'Ronaldo Nazário', aliases: ['ronaldo', 'ronaldo nazario', 'fenomeno'] },
@@ -282,7 +280,7 @@ const VERIFIED_COMMON_PLAYERS = [
     ]
   },
   {
-    pair: ['Q631', 'Q1543'], // Inter - Milan
+    pair: ['Q631', 'Q1543'],
     players: [
       { id: 'Q184326', name: 'Ronaldo Nazário', aliases: ['ronaldo', 'ronaldo nazario'] },
       { id: 'Q483121', name: 'Zlatan Ibrahimović', aliases: ['zlatan ibrahimovic', 'ibrahimovic', 'zlatan'] },
@@ -296,7 +294,7 @@ const VERIFIED_COMMON_PLAYERS = [
     ]
   },
   {
-    pair: ['Q18656', 'Q50602'], // Manchester United - Manchester City
+    pair: ['Q18656', 'Q50602'],
     players: [
       { id: 'Q208564', name: 'Carlos Tévez', aliases: ['carlos tevez', 'tevez'] },
       { id: 'Q193365', name: 'Peter Schmeichel', aliases: ['peter schmeichel', 'schmeichel'] },
@@ -484,7 +482,6 @@ app.get('/api/search-players', async (req, res) => {
   const results = [];
   const seenNorm = new Set();
 
-  // Önce bilinen ortak oyuncular ve takma adlardan eşleşenleri ekle
   for (const entry of VERIFIED_COMMON_PLAYERS) {
     for (const p of entry.players) {
       const nName = normalize(p.name);
@@ -594,7 +591,6 @@ async function resolveTeam(teamName, leagueId = 'all') {
   return result;
 }
 
-// LİMİTSİZ ORTAK FUTBOLCU ARAMA (Wikidata + Doğrulanmış Liste)
 async function findCommonPlayers(teamAObj, teamBObj) {
   const cacheKey = [teamAObj.id, teamBObj.id].sort().join('_');
   if (commonCache.has(cacheKey)) return commonCache.get(cacheKey);
@@ -620,12 +616,10 @@ async function findCommonPlayers(teamAObj, teamBObj) {
     });
   }
 
-  // 1) Önce doğrulanmış ortak oyuncuları ekle
   for (const vp of getVerifiedPlayersForPair(teamAObj.id, teamBObj.id)) {
     addPlayer(vp);
   }
 
-  // 2) Wikidata'dan limitsiz olarak ortak futbolcuları çek
   try {
     const sparql = `
       SELECT DISTINCT ?player ?playerLabel WHERE {
@@ -651,7 +645,7 @@ async function findCommonPlayers(teamAObj, teamBObj) {
       }
     }
   } catch (err) {
-    console.error('Limitsiz Wikidata ortak oyuncu sorgusu hatası:', err);
+    console.error('Wikidata ortak oyuncu sorgusu hatası:', err);
   }
 
   if (commonCache.size > 300) commonCache.clear();
@@ -677,6 +671,29 @@ function isGuessMatch(commonPlayers, guessText, guessId) {
 }
 
 const rooms = {};
+
+function getPublicLobbiesList() {
+  return Object.values(rooms)
+    .filter(r => !r.isBotMode && r.players.length > 0 && r.players.length < 2)
+    .map(r => ({
+      roomId: r.id,
+      roomName: r.roomName || r.id,
+      hostName: r.players[0]?.name || 'Oyuncu',
+      hasPassword: Boolean(r.password),
+      leagueLabel: getLeagueLabel(r.league),
+      goalText: getWinGoal(r) === 1 ? 'Tek Puan' : '3 Puan',
+      randomMode: Boolean(r.randomMode),
+      playerCount: r.players.length
+    }));
+}
+
+function broadcastLobbies() {
+  io.emit('lobbies_updated', getPublicLobbiesList());
+}
+
+app.get('/api/lobbies', (req, res) => {
+  res.json(getPublicLobbiesList());
+});
 
 function getWinGoal(room) {
   return room.gameMode === 'sudden_death' ? 1 : 3;
@@ -872,44 +889,103 @@ function leaveCurrentRoom(socket) {
       players: room.players
     });
   }
+  broadcastLobbies();
 }
 
 io.on('connection', (socket) => {
-  socket.on('join_room', ({ roomId, username, randomMode, league, gameMode }) => {
+  socket.emit('lobbies_updated', getPublicLobbiesList());
+
+  // YENİ LOBİ OLUŞTUR
+  socket.on('create_room', ({ roomName, password, username, randomMode, league, gameMode }) => {
+    leaveCurrentRoom(socket);
+
+    const cleanUser = (username || '').trim();
+    const cleanName = (roomName || '').trim() || `${cleanUser}'nin Lobisi`;
+    const cleanPassword = (password || '').trim();
+    if (!cleanUser) {
+      socket.emit('error_msg', 'Lütfen kullanıcı adını gir.');
+      return;
+    }
+
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let roomId = '';
+    for (let i = 0; i < 5; i++) roomId += chars[Math.floor(Math.random() * chars.length)];
+    while (rooms[roomId]) {
+      roomId = '';
+      for (let i = 0; i < 5; i++) roomId += chars[Math.floor(Math.random() * chars.length)];
+    }
+
+    const inviteToken = crypto.randomBytes(6).toString('hex');
+    const validLeague = LEAGUES[league] ? league : 'all';
+    const validGameMode = gameMode === 'sudden_death' ? 'sudden_death' : 'classic';
+
+    rooms[roomId] = {
+      id: roomId,
+      roomName: cleanName.slice(0, 28),
+      password: cleanPassword || null,
+      inviteToken,
+      isBotMode: false,
+      league: validLeague,
+      gameMode: validGameMode,
+      randomMode: Boolean(randomMode),
+      players: [{ id: socket.id, name: cleanUser, score: 0 }],
+      phase: 'WAITING',
+      teamSubmissions: {},
+      commonPlayers: [],
+      passVotes: new Set(),
+      hintUsed: false,
+      timeLeft: 30,
+      timerInterval: null,
+      botGuessTimeout: null,
+      nextRoundTimeout: null
+    };
+
+    socket.join(roomId);
+    socket.roomId = roomId;
+
+    const goalText = getWinGoal(rooms[roomId]) === 1 ? 'Tek Puan' : '3 Puan';
+    socket.emit('joined_success', {
+      roomId,
+      roomName: rooms[roomId].roomName,
+      inviteToken,
+      hasPassword: Boolean(cleanPassword),
+      playerId: socket.id,
+      isBotMode: false,
+      leagueLabel: getLeagueLabel(validLeague),
+      goalText
+    });
+
+    broadcastLobbies();
+  });
+
+  // MEVCUT LOBİYE KATIL (PAROLA veya DAVET ANAHTARI KONTROLLÜ)
+  socket.on('join_room', ({ roomId, password, inviteToken, username }) => {
     leaveCurrentRoom(socket);
 
     const cleanRoomId = (roomId || '').trim().toUpperCase();
     const cleanUser = (username || '').trim();
-    if (!cleanRoomId || !cleanUser) return;
-
-    const validLeague = LEAGUES[league] ? league : 'all';
-    const validGameMode = gameMode === 'sudden_death' ? 'sudden_death' : 'classic';
-
-    if (!rooms[cleanRoomId]) {
-      rooms[cleanRoomId] = {
-        id: cleanRoomId,
-        isBotMode: false,
-        league: validLeague,
-        gameMode: validGameMode,
-        randomMode: Boolean(randomMode),
-        players: [],
-        phase: 'WAITING',
-        teamSubmissions: {},
-        commonPlayers: [],
-        passVotes: new Set(),
-        hintUsed: false,
-        timeLeft: 30,
-        timerInterval: null,
-        botGuessTimeout: null,
-        nextRoundTimeout: null
-      };
+    if (!cleanRoomId || !cleanUser) {
+      socket.emit('error_msg', 'Lütfen kullanıcı adı ve lobi seç/gir.');
+      return;
     }
 
     const room = rooms[cleanRoomId];
-
-    if (room.isBotMode || room.players.length >= 2) {
-      socket.emit('error_msg', 'Bu lobi dolu (Maksimum 2 kişi).');
+    if (!room || room.isBotMode) {
+      socket.emit('error_msg', 'Böyle bir açık lobi bulunamadı.');
       return;
+    }
+
+    if (room.players.length >= 2) {
+      socket.emit('error_msg', 'Bu lobi şu an dolu (2/2).');
+      return;
+    }
+
+    const validInvite = inviteToken && room.inviteToken && inviteToken === room.inviteToken;
+    if (room.password && !validInvite) {
+      if ((password || '').trim() !== room.password) {
+        socket.emit('error_msg', 'Lobi parolası hatalı! Tekrar dene.');
+        return;
+      }
     }
 
     socket.join(cleanRoomId);
@@ -920,12 +996,17 @@ io.on('connection', (socket) => {
     const goalText = getWinGoal(room) === 1 ? 'Tek Puan' : '3 Puan';
     socket.emit('joined_success', {
       roomId: cleanRoomId,
+      roomName: room.roomName,
+      inviteToken: room.inviteToken,
+      hasPassword: Boolean(room.password),
       playerId: socket.id,
       isBotMode: false,
       leagueLabel: getLeagueLabel(room.league),
       goalText
     });
+
     io.to(cleanRoomId).emit('room_update', { players: room.players });
+    broadcastLobbies();
 
     if (room.players.length === 2) {
       const startNote = `2 oyuncu hazır! [${getLeagueLabel(room.league)} • ${goalText}]`;
@@ -949,6 +1030,9 @@ io.on('connection', (socket) => {
 
     rooms[botRoomId] = {
       id: botRoomId,
+      roomName: 'Bot Maçı',
+      password: null,
+      inviteToken: null,
       isBotMode: true,
       botDifficulty: diff,
       league: validLeague,
@@ -975,6 +1059,9 @@ io.on('connection', (socket) => {
     const goalText = validGameMode === 'sudden_death' ? 'Tek Puan' : '3 Puan';
     socket.emit('joined_success', {
       roomId: 'BOT',
+      roomName: 'Bot Maçı',
+      inviteToken: null,
+      hasPassword: false,
       playerId: socket.id,
       isBotMode: true,
       leagueLabel: getLeagueLabel(validLeague),
