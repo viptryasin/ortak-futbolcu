@@ -17,6 +17,12 @@ const BOT_DELAYS = {
   hard: [5, 11]
 };
 
+const BOT_RELAY_DELAYS = {
+  easy: [4500, 7500],
+  medium: [2500, 5000],
+  hard: [1400, 3200]
+};
+
 const VALID_HEADS = ['spiky', 'blonde', 'mohawk', 'dreads', 'bandana'];
 const VALID_JERSEYS = ['gs', 'fb', 'bjk', 'ts', 'green', 'tr'];
 
@@ -360,6 +366,7 @@ for (const t of ALL_KNOWN_CLUBS) {
 
 const teamCache = new Map();
 const commonCache = new Map();
+const clubPlayersCache = new Map();
 const teamSearchCache = new Map();
 const playerSearchCache = new Map();
 const leagueClubsCache = new Map();
@@ -375,6 +382,82 @@ function getVerifiedPlayersForPair(idA, idB) {
     }
   }
   return matched;
+}
+
+function getVerifiedPlayersForClub(clubId) {
+  const matched = [];
+  const seen = new Set();
+  for (const entry of VERIFIED_COMMON_PLAYERS) {
+    if (entry.pair.includes(clubId)) {
+      for (const p of entry.players) {
+        const n = normalize(p.name);
+        if (!seen.has(n)) {
+          seen.add(n);
+          matched.push({ id: p.id, name: p.name, aliases: p.aliases || [] });
+        }
+      }
+    }
+  }
+  return matched;
+}
+
+async function fetchClubPlayers(clubObj) {
+  if (clubPlayersCache.has(clubObj.id)) return clubPlayersCache.get(clubObj.id);
+
+  const merged = [];
+  const seen = new Set();
+
+  function addPlayer(p) {
+    const n = normalize(p.name);
+    if (!n || /^q\d+$/.test(n) || seen.has(n)) return;
+    seen.add(n);
+    merged.push({ id: p.id, name: p.name, aliases: p.aliases || [] });
+  }
+
+  for (const vp of getVerifiedPlayersForClub(clubObj.id)) addPlayer(vp);
+
+  try {
+    const sparql = `
+      SELECT DISTINCT ?player ?playerLabel WHERE {
+        ?player wdt:P106 wd:Q937857 ;
+                wdt:P54 wd:${clubObj.id} .
+        SERVICE wikibase:label { bd:serviceParam wikibase:language "tr,en,es,fr,de,it,pt". }
+      }
+      LIMIT 250
+    `;
+    const url = `https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(sparql)}`;
+    const res = await fetch(url, {
+      headers: { 'User-Agent': USER_AGENT, 'Accept': 'application/sparql-results+json' },
+      signal: AbortSignal.timeout(14000)
+    });
+    const data = await res.json();
+    for (const b of data.results?.bindings || []) {
+      const id = b.player?.value?.split('/').pop();
+      const name = b.playerLabel?.value;
+      if (id && name) addPlayer({ id, name, aliases: [] });
+    }
+  } catch (err) {
+    console.error('Kulüp oyuncuları sorgu hatası:', err);
+  }
+
+  if (clubPlayersCache.size > 150) clubPlayersCache.clear();
+  clubPlayersCache.set(clubObj.id, merged);
+  return merged;
+}
+
+async function verifyPlayerPlayedForClub(playerId, clubId) {
+  if (!playerId || !/^Q\d+$/.test(playerId)) return false;
+  try {
+    const entUrl = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${playerId}&props=claims&format=json`;
+    const res = await fetch(entUrl, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(6000) });
+    const data = await res.json();
+    const entity = data.entities?.[playerId];
+    if (!entity || !entity.claims) return false;
+    const teams = (entity.claims.P54 || []).map(c => c.mainsnak?.datavalue?.value?.id);
+    return teams.includes(clubId);
+  } catch {
+    return false;
+  }
 }
 
 async function getWikidataLeagueClubIds(leagueId) {
@@ -634,15 +717,15 @@ async function findCommonPlayers(teamAObj, teamBObj) {
   return merged;
 }
 
-function isGuessMatch(commonPlayers, guessText, guessId) {
+function isGuessMatch(list, guessText, guessId) {
   if (guessId) {
-    const byId = commonPlayers.find(p => p.id === guessId);
+    const byId = list.find(p => p.id === guessId);
     if (byId) return byId;
   }
   const normGuess = normalize(guessText);
   if (!normGuess) return null;
 
-  for (const p of commonPlayers) {
+  for (const p of list) {
     if (normalize(p.name) === normGuess) return p;
     if (Array.isArray(p.aliases) && p.aliases.some(a => normalize(a) === normGuess)) return p;
   }
@@ -661,7 +744,7 @@ function getPublicLobbiesList() {
       hasPassword: Boolean(r.password),
       leagueLabel: getLeagueLabel(r.league),
       goalText: getWinGoal(r) === 1 ? 'Tek Puan' : '3 Puan',
-      randomMode: Boolean(r.randomMode),
+      playStyleLabel: r.playStyle === 'relay' ? '💣 90sn Kadro' : '⚽ Ortak Oyuncu',
       playerCount: r.players.length
     }));
 }
@@ -674,6 +757,11 @@ app.get('/api/lobbies', (req, res) => res.json(getPublicLobbiesList()));
 
 function getWinGoal(room) {
   return room.gameMode === 'sudden_death' ? 1 : 3;
+}
+
+function isGoldenGoal(room) {
+  const goal = getWinGoal(room);
+  return goal > 1 && room.players.some(p => p.score === goal - 1);
 }
 
 function getLeagueLabel(leagueId) {
@@ -704,9 +792,142 @@ function scheduleBotGuess(room) {
   }, delaySec * 1000);
 }
 
+function scheduleBotRelayAnswer(room) {
+  if (!room.isBotMode || room.phase !== 'RELAY_GUESSING') return;
+  const activePlayer = room.players[room.turnIndex];
+  if (!activePlayer || activePlayer.id !== 'BOT') return;
+
+  if (room.botGuessTimeout) clearTimeout(room.botGuessTimeout);
+  const [minMs, maxMs] = BOT_RELAY_DELAYS[room.botDifficulty] || BOT_RELAY_DELAYS.medium;
+  const delayMs = minMs + Math.floor(Math.random() * (maxMs - minMs));
+
+  room.botGuessTimeout = setTimeout(() => {
+    if (!rooms[room.id] || room.phase !== 'RELAY_GUESSING') return;
+    if (room.players[room.turnIndex]?.id !== 'BOT') return;
+
+    const available = room.relayPlayersPool.filter(p => !room.relayUsedNorms.has(normalize(p.name)));
+    if (available.length === 0) return;
+
+    const pick = available[Math.floor(Math.random() * available.length)];
+    acceptRelayAnswer(room, room.players[room.turnIndex], pick.name);
+  }, delayMs);
+}
+
+function acceptRelayAnswer(room, actor, playerName) {
+  room.relayUsedNorms.add(normalize(playerName));
+  room.relayNamedList.unshift({ name: playerName, by: actor.name });
+  if (room.relayNamedList.length > 18) room.relayNamedList.pop();
+
+  room.turnIndex = 1 - room.turnIndex;
+  const nextPlayer = room.players[room.turnIndex];
+
+  io.to(room.id).emit('relay_turn_update', {
+    lastAnswer: playerName,
+    byName: actor.name,
+    turnPlayerId: nextPlayer ? nextPlayer.id : null,
+    turnPlayerName: nextPlayer ? nextPlayer.name : '',
+    turnSide: room.turnIndex === 1 ? 'right' : 'left',
+    namedList: room.relayNamedList
+  });
+
+  scheduleBotRelayAnswer(room);
+}
+
+async function startRelayRound(roomId, prefixMessage) {
+  const room = rooms[roomId];
+  if (!room) return;
+
+  clearRoomTimers(room);
+  room.phase = 'CHECKING';
+
+  io.to(roomId).emit('random_loading', {
+    message: `${prefixMessage} — Kulüp seçiliyor...`,
+    players: room.players
+  });
+
+  const pool = getLeagueClubs(room.league).slice().sort(() => Math.random() - 0.5);
+  const club = pool[0] || ALL_KNOWN_CLUBS[0];
+  const playersPool = await fetchClubPlayers(club);
+  if (!rooms[roomId]) return;
+
+  room.phase = 'COUNTDOWN';
+  room.relayClub = club;
+  room.relayPlayersPool = playersPool;
+  room.relayUsedNorms = new Set();
+  room.relayNamedList = [];
+  room.turnIndex = Math.floor(Math.random() * 2);
+
+  let prepLeft = 3;
+  io.to(roomId).emit('teams_locked_countdown', {
+    playStyle: 'relay',
+    teamA: club.label,
+    teamB: '90sn KADRO',
+    commonCount: playersPool.length,
+    countdown: prepLeft,
+    bannerMsg: `💣 ${club.label} kadrosunu sırayla sayın!`,
+    isGoldenGoal: isGoldenGoal(room)
+  });
+
+  room.prepInterval = setInterval(() => {
+    if (!rooms[roomId] || room.phase !== 'COUNTDOWN') {
+      clearInterval(room.prepInterval);
+      return;
+    }
+    prepLeft -= 1;
+    if (prepLeft > 0) {
+      io.to(roomId).emit('countdown_tick', {
+        teamA: club.label,
+        teamB: '90sn KADRO',
+        countdown: prepLeft
+      });
+    } else {
+      clearInterval(room.prepInterval);
+      room.prepInterval = null;
+      startRelayPhase(room);
+    }
+  }, 1000);
+}
+
+function startRelayPhase(room) {
+  room.phase = 'RELAY_GUESSING';
+  room.timeLeft = 90;
+  room.roundStartTime = Date.now();
+  const activePlayer = room.players[room.turnIndex];
+
+  io.to(room.id).emit('phase_relay_guessing', {
+    clubName: room.relayClub.label,
+    timeLeft: room.timeLeft,
+    turnPlayerId: activePlayer ? activePlayer.id : null,
+    turnPlayerName: activePlayer ? activePlayer.name : '',
+    turnSide: room.turnIndex === 1 ? 'right' : 'left',
+    namedList: [],
+    isGoldenGoal: isGoldenGoal(room)
+  });
+
+  clearRoomTimers(room);
+  scheduleBotRelayAnswer(room);
+
+  room.timerInterval = setInterval(() => {
+    if (!rooms[room.id] || room.phase !== 'RELAY_GUESSING') return;
+    room.timeLeft -= 1;
+    io.to(room.id).emit('timer_tick', { timeLeft: room.timeLeft, maxTime: 90 });
+
+    if (room.timeLeft <= 0) {
+      const loser = room.players[room.turnIndex];
+      const winner = room.players[1 - room.turnIndex];
+      handleRoundWin(room, winner, { name: `${loser ? loser.name : 'Rakip'} elinde patladı (90sn)` });
+    }
+  }, 1000);
+}
+
 async function startRandomRound(roomId, prefixMessage) {
   const room = rooms[roomId];
   if (!room) return;
+
+  if (room.playStyle === 'relay') {
+    startRelayRound(roomId, prefixMessage);
+    return;
+  }
 
   clearRoomTimers(room);
   room.phase = 'CHECKING';
@@ -741,6 +962,11 @@ function resetToTeamSelection(roomId, message) {
   const room = rooms[roomId];
   if (!room) return;
 
+  if (room.playStyle === 'relay') {
+    startRelayRound(roomId, message);
+    return;
+  }
+
   clearRoomTimers(room);
   room.phase = 'TEAM_SELECT';
   room.teamSubmissions = {};
@@ -751,24 +977,27 @@ function resetToTeamSelection(roomId, message) {
   io.to(roomId).emit('phase_team_select', {
     message,
     players: room.players,
-    leagueLabel: getLeagueLabel(room.league)
+    leagueLabel: getLeagueLabel(room.league),
+    isGoldenGoal: isGoldenGoal(room)
   });
 }
 
-// 5 SANİYELİK DURAKSAMA İLE SONRAKİ TURA GEÇİŞ
 function scheduleNextRoundAfterPause(room, message, delayMs = 5000) {
   clearRoomTimers(room);
   room.phase = 'PAUSE';
   room.nextRoundTimeout = setTimeout(() => {
     if (!rooms[room.id]) return;
-    if (room.randomMode) startRandomRound(room.id, message);
+    if (room.playStyle === 'relay') startRelayRound(room.id, message);
+    else if (room.randomMode) startRandomRound(room.id, message);
     else resetToTeamSelection(room.id, message);
   }, delayMs);
 }
 
 function handleRoundWin(room, winner, matchedPlayer) {
   clearRoomTimers(room);
-  room.usedPlayerNorms.add(normalize(matchedPlayer.name));
+  if (room.playStyle !== 'relay') {
+    room.usedPlayerNorms.add(normalize(matchedPlayer.name));
+  }
 
   const winGoal = getWinGoal(room);
   const elapsedSec = room.roundStartTime
@@ -801,8 +1030,7 @@ function handleRoundWin(room, winner, matchedPlayer) {
     players: room.players
   });
 
-  const sampleNames = room.commonPlayers.slice(0, 5).map(p => p.name).join(', ');
-  const msg = `⚽ ${winner.name}: ${matchedPlayer.name} (+1) | ${sampleNames}`;
+  const msg = `⚽ ${winner.name} (+1)`;
   scheduleNextRoundAfterPause(room, msg, 5000);
 }
 
@@ -826,11 +1054,13 @@ function startPreCountdownThenGuessing(room, teamAObj, teamBObj, common, bannerM
   let prepLeft = 3;
 
   io.to(room.id).emit('teams_locked_countdown', {
+    playStyle: 'common',
     teamA: teamAObj.label,
     teamB: teamBObj.label,
     commonCount: common.length,
     countdown: prepLeft,
-    bannerMsg
+    bannerMsg,
+    isGoldenGoal: isGoldenGoal(room)
   });
 
   room.prepInterval = setInterval(() => {
@@ -866,7 +1096,8 @@ function startGuessingPhase(room, teamAObj, teamBObj, common, bannerMsg = '') {
     teamB: teamBObj.label,
     commonCount: common.length,
     timeLeft: room.timeLeft,
-    bannerMsg
+    bannerMsg,
+    isGoldenGoal: isGoldenGoal(room)
   });
 
   clearRoomTimers(room);
@@ -875,7 +1106,7 @@ function startGuessingPhase(room, teamAObj, teamBObj, common, bannerMsg = '') {
   room.timerInterval = setInterval(() => {
     if (!rooms[room.id] || room.phase !== 'GUESSING') return;
     room.timeLeft -= 1;
-    io.to(room.id).emit('timer_tick', { timeLeft: room.timeLeft });
+    io.to(room.id).emit('timer_tick', { timeLeft: room.timeLeft, maxTime: 30 });
 
     if (room.timeLeft <= 0) {
       handleRoundNoWinner(room, '⏱️ SÜRE DOLDU!');
@@ -913,16 +1144,13 @@ function leaveCurrentRoom(socket) {
 io.on('connection', (socket) => {
   socket.emit('lobbies_updated', getPublicLobbiesList());
 
-  socket.on('create_room', ({ roomName, password, username, avatar, randomMode, league, gameMode }) => {
+  socket.on('create_room', ({ roomName, password, username, avatar, randomMode, league, gameMode, playStyle }) => {
     leaveCurrentRoom(socket);
 
     const cleanUser = (username || '').trim();
     const cleanName = (roomName || '').trim() || `${cleanUser}'nin Lobisi`;
     const cleanPassword = (password || '').trim();
-    if (!cleanUser) {
-      socket.emit('error_msg', 'Adını gir.');
-      return;
-    }
+    if (!cleanUser) { socket.emit('error_msg', 'Adını gir.'); return; }
 
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     let roomId = '';
@@ -935,6 +1163,7 @@ io.on('connection', (socket) => {
     const inviteToken = crypto.randomBytes(6).toString('hex');
     const validLeague = LEAGUES[league] ? league : 'all';
     const validGameMode = gameMode === 'sudden_death' ? 'sudden_death' : 'classic';
+    const validPlayStyle = playStyle === 'relay' ? 'relay' : 'common';
 
     rooms[roomId] = {
       id: roomId,
@@ -944,6 +1173,7 @@ io.on('connection', (socket) => {
       isBotMode: false,
       league: validLeague,
       gameMode: validGameMode,
+      playStyle: validPlayStyle,
       randomMode: Boolean(randomMode),
       players: [{ id: socket.id, name: cleanUser, score: 0, avatar: sanitizeAvatar(avatar) }],
       phase: 'WAITING',
@@ -969,6 +1199,7 @@ io.on('connection', (socket) => {
       hasPassword: Boolean(cleanPassword),
       playerId: socket.id,
       isBotMode: false,
+      playStyle: validPlayStyle,
       players: rooms[roomId].players,
       leagueLabel: getLeagueLabel(validLeague),
       goalText
@@ -982,21 +1213,11 @@ io.on('connection', (socket) => {
 
     const cleanRoomId = (roomId || '').trim().toUpperCase();
     const cleanUser = (username || '').trim();
-    if (!cleanRoomId || !cleanUser) {
-      socket.emit('error_msg', 'Ad ve lobi seç.');
-      return;
-    }
+    if (!cleanRoomId || !cleanUser) { socket.emit('error_msg', 'Ad ve lobi seç.'); return; }
 
     const room = rooms[cleanRoomId];
-    if (!room || room.isBotMode) {
-      socket.emit('error_msg', 'Lobi bulunamadı.');
-      return;
-    }
-
-    if (room.players.length >= 2) {
-      socket.emit('error_msg', 'Lobi dolu (2/2).');
-      return;
-    }
+    if (!room || room.isBotMode) { socket.emit('error_msg', 'Lobi bulunamadı.'); return; }
+    if (room.players.length >= 2) { socket.emit('error_msg', 'Lobi dolu (2/2).'); return; }
 
     const validInvite = inviteToken && room.inviteToken && inviteToken === room.inviteToken;
     if (room.password && !validInvite) {
@@ -1019,6 +1240,7 @@ io.on('connection', (socket) => {
       hasPassword: Boolean(room.password),
       playerId: socket.id,
       isBotMode: false,
+      playStyle: room.playStyle,
       players: room.players,
       leagueLabel: getLeagueLabel(room.league),
       goalText
@@ -1029,12 +1251,13 @@ io.on('connection', (socket) => {
 
     if (room.players.length === 2) {
       const startNote = `${getLeagueLabel(room.league)} • ${goalText}`;
-      if (room.randomMode) startRandomRound(cleanRoomId, startNote);
+      if (room.playStyle === 'relay') startRelayRound(cleanRoomId, startNote);
+      else if (room.randomMode) startRandomRound(cleanRoomId, startNote);
       else resetToTeamSelection(cleanRoomId, `${startNote} — Takımını seç.`);
     }
   });
 
-  socket.on('start_bot_game', ({ username, avatar, difficulty, randomMode, league, gameMode }) => {
+  socket.on('start_bot_game', ({ username, avatar, difficulty, randomMode, league, gameMode, playStyle }) => {
     leaveCurrentRoom(socket);
 
     const cleanUser = (username || 'Sen').trim() || 'Sen';
@@ -1042,6 +1265,7 @@ io.on('connection', (socket) => {
     const diffLabels = { easy: 'Kolay', medium: 'Orta', hard: 'Zor' };
     const validLeague = LEAGUES[league] ? league : 'all';
     const validGameMode = gameMode === 'sudden_death' ? 'sudden_death' : 'classic';
+    const validPlayStyle = playStyle === 'relay' ? 'relay' : 'common';
     const botRoomId = `BOT_${socket.id}`;
 
     const players = [
@@ -1058,6 +1282,7 @@ io.on('connection', (socket) => {
       botDifficulty: diff,
       league: validLeague,
       gameMode: validGameMode,
+      playStyle: validPlayStyle,
       randomMode: Boolean(randomMode),
       players,
       phase: 'TEAM_SELECT',
@@ -1083,13 +1308,15 @@ io.on('connection', (socket) => {
       hasPassword: false,
       playerId: socket.id,
       isBotMode: true,
+      playStyle: validPlayStyle,
       players,
       leagueLabel: getLeagueLabel(validLeague),
       goalText
     });
 
     const startNote = `${diffLabels[diff]} • ${getLeagueLabel(validLeague)} • ${goalText}`;
-    if (randomMode) startRandomRound(botRoomId, startNote);
+    if (validPlayStyle === 'relay') startRelayRound(botRoomId, startNote);
+    else if (randomMode) startRandomRound(botRoomId, startNote);
     else resetToTeamSelection(botRoomId, `${startNote} — Takımını seç.`);
   });
 
@@ -1106,10 +1333,7 @@ io.on('connection', (socket) => {
 
       try {
         const userTeamObj = await resolveTeam(teamName.trim(), room.league);
-        if (!userTeamObj) {
-          resetToTeamSelection(room.id, `"${teamName.trim()}" (${leagueLabel}) bulunamadı.`);
-          return;
-        }
+        if (!userTeamObj) { resetToTeamSelection(room.id, `"${teamName.trim()}" (${leagueLabel}) bulunamadı.`); return; }
 
         const pool = getLeagueClubs(room.league).filter(t => t.id !== userTeamObj.id).sort(() => Math.random() - 0.5);
         let chosenBotTeam = null;
@@ -1185,11 +1409,46 @@ io.on('connection', (socket) => {
     }
   });
 
-  socket.on('submit_guess', ({ playerName, playerId }) => {
+  socket.on('submit_guess', async ({ playerName, playerId }) => {
     const room = rooms[socket.roomId];
-    if (!room || room.phase !== 'GUESSING') return;
-    if (!playerName || !playerName.trim()) return;
+    if (!room || !playerName || !playerName.trim()) return;
 
+    // 90sn KADRO SAYMA MODU
+    if (room.phase === 'RELAY_GUESSING') {
+      const activePlayer = room.players[room.turnIndex];
+      if (!activePlayer || activePlayer.id !== socket.id) return;
+
+      const normInput = normalize(playerName);
+      if (room.relayUsedNorms.has(normInput)) {
+        socket.emit('already_used_guess', { name: playerName.trim() });
+        return;
+      }
+
+      const matched = isGuessMatch(room.relayPlayersPool, playerName, playerId);
+      if (matched) {
+        if (room.relayUsedNorms.has(normalize(matched.name))) {
+          socket.emit('already_used_guess', { name: matched.name });
+          return;
+        }
+        acceptRelayAnswer(room, activePlayer, matched.name);
+        return;
+      }
+
+      // Listede yoksa Wikidata'dan anlık kulüp kontrolü yap
+      if (playerId && room.relayClub) {
+        const played = await verifyPlayerPlayedForClub(playerId, room.relayClub.id);
+        if (played && rooms[room.id] && room.phase === 'RELAY_GUESSING' && room.players[room.turnIndex]?.id === socket.id) {
+          acceptRelayAnswer(room, activePlayer, playerName.trim());
+          return;
+        }
+      }
+
+      socket.emit('wrong_guess', { guess: playerName.trim() });
+      return;
+    }
+
+    // ORTAK FUTBOLCU MODU
+    if (room.phase !== 'GUESSING') return;
     const matched = isGuessMatch(room.commonPlayers, playerName, playerId);
 
     if (matched) {
@@ -1206,7 +1465,7 @@ io.on('connection', (socket) => {
 
   socket.on('use_power', ({ powerType }) => {
     const room = rooms[socket.roomId];
-    if (!room || room.phase !== 'GUESSING') return;
+    if (!room || (room.phase !== 'GUESSING' && room.phase !== 'RELAY_GUESSING')) return;
     if (!room.usedPowers) room.usedPowers = new Set();
     const powerKey = `${socket.id}_${powerType}`;
     if (room.usedPowers.has(powerKey)) return;
@@ -1219,8 +1478,9 @@ io.on('connection', (socket) => {
       if (room.isBotMode) {
         if (room.botGuessTimeout) clearTimeout(room.botGuessTimeout);
         room.botGuessTimeout = setTimeout(() => {
-          if (!rooms[room.id] || room.phase !== 'GUESSING') return;
-          scheduleBotGuess(room);
+          if (!rooms[room.id]) return;
+          if (room.phase === 'GUESSING') scheduleBotGuess(room);
+          else if (room.phase === 'RELAY_GUESSING') scheduleBotRelayAnswer(room);
         }, 5000);
         socket.emit('power_effect', { text: '❄️ Bot 5s donduruldu!' });
       } else {
@@ -1229,17 +1489,16 @@ io.on('connection', (socket) => {
       }
     } else if (powerType === 'time_boost') {
       room.timeLeft += 10;
-      io.to(room.id).emit('timer_tick', { timeLeft: room.timeLeft });
+      io.to(room.id).emit('timer_tick', { timeLeft: room.timeLeft, maxTime: room.playStyle === 'relay' ? 90 : 30 });
       io.to(room.id).emit('power_effect', { text: `⏱️ ${actorName} +10sn ekledi!` });
     } else if (powerType === 'hint') {
-      const available = room.commonPlayers.filter(p => !room.usedPlayerNorms.has(normalize(p.name)));
-      const pool = available.length > 0 ? available : room.commonPlayers;
+      const sourcePool = room.phase === 'RELAY_GUESSING' ? room.relayPlayersPool : room.commonPlayers;
+      const usedSet = room.phase === 'RELAY_GUESSING' ? room.relayUsedNorms : room.usedPlayerNorms;
+      const available = sourcePool.filter(p => !usedSet.has(normalize(p.name)));
+      const pool = available.length > 0 ? available : sourcePool;
       if (pool.length > 0) {
         const sample = pool[Math.floor(Math.random() * pool.length)];
-        const masked = sample.name
-          .split(' ')
-          .map(w => (w.length > 1 ? w[0] + '*'.repeat(Math.min(w.length - 1, 4)) : w))
-          .join(' ');
+        const masked = sample.name.split(' ').map(w => (w.length > 1 ? w[0] + '*'.repeat(Math.min(w.length - 1, 4)) : w)).join(' ');
         socket.emit('hint_received', { hint: `💡 ${masked}` });
       }
     }
@@ -1261,9 +1520,7 @@ io.on('connection', (socket) => {
       handleRoundNoWinner(room, '⏭️ ORTAK PAS!');
     } else {
       const voter = room.players.find(p => p.id === socket.id);
-      io.to(room.id).emit('pass_status', {
-        message: `${voter ? voter.name : 'Rakip'} pas dedi (1/2)`
-      });
+      io.to(room.id).emit('pass_status', { message: `${voter ? voter.name : 'Rakip'} pas dedi (1/2)` });
     }
   });
 
@@ -1272,10 +1529,26 @@ io.on('connection', (socket) => {
     if (!room) return;
     const allowed = ['😂', '🔥', '🤫', '👏', '😱'];
     if (!allowed.includes(emoji)) return;
-    const sender = room.players.find(p => p.id === socket.id);
+    const idx = room.players.findIndex(p => p.id === socket.id);
+    const sender = room.players[idx];
     io.to(room.id).emit('receive_emoji', {
       emoji,
-      senderName: sender ? sender.name : ''
+      senderName: sender ? sender.name : '',
+      senderSide: idx === 1 ? 'right' : 'left'
+    });
+  });
+
+  socket.on('send_taunt', ({ text }) => {
+    const room = rooms[socket.roomId];
+    if (!room) return;
+    const allowed = ['Çok kolaydı!', 'Nasıl bildin?!', 'Hakem!', 'Şans!'];
+    if (!allowed.includes(text)) return;
+    const idx = room.players.findIndex(p => p.id === socket.id);
+    const sender = room.players[idx];
+    io.to(room.id).emit('receive_taunt', {
+      text,
+      senderName: sender ? sender.name : '',
+      senderSide: idx === 1 ? 'right' : 'left'
     });
   });
 
@@ -1291,7 +1564,8 @@ io.on('connection', (socket) => {
 
     if (room.isBotMode) {
       room.players.forEach(p => { p.score = 0; });
-      if (room.randomMode) startRandomRound(room.id, note);
+      if (room.playStyle === 'relay') startRelayRound(room.id, note);
+      else if (room.randomMode) startRandomRound(room.id, note);
       else resetToTeamSelection(room.id, `${note} — Takımını seç.`);
       return;
     }
@@ -1302,7 +1576,8 @@ io.on('connection', (socket) => {
     if (room.rematchVotes.size >= 2 && room.players.length === 2) {
       room.players.forEach(p => { p.score = 0; });
       room.rematchVotes.clear();
-      if (room.randomMode) startRandomRound(room.id, note);
+      if (room.playStyle === 'relay') startRelayRound(room.id, note);
+      else if (room.randomMode) startRandomRound(room.id, note);
       else resetToTeamSelection(room.id, `${note} — Takımları seç.`);
     } else {
       const voter = room.players.find(p => p.id === socket.id);
