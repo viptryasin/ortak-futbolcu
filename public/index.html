@@ -13,11 +13,15 @@
       --bg: #0B1219;
       --card: rgba(11, 18, 25, 0.86);
       --slate: #1E2A36;
+      --red-side: #dc2626;
+      --red-dark: rgba(220, 38, 38, 0.24);
+      --blue-side: #2563eb;
+      --blue-dark: rgba(37, 99, 235, 0.24);
       --green: #2D5A27;
       --green-hi: #3a7332;
       --text: #F2F4F0;
       --muted: #94a3b8;
-      --line: rgba(242, 244, 240, 0.12);
+      --line: rgba(242, 244, 240, 0.14);
       --warn: #f59e0b;
       --danger: #ef4444;
       --safe-top: env(safe-area-inset-top, 0px);
@@ -51,17 +55,23 @@
       background-repeat: no-repeat;
     }
 
-    .bg-shade {
+    .bg-split-tint {
       position: fixed;
       inset: 0;
       z-index: 1;
-      background: linear-gradient(
-        180deg,
-        rgba(11, 18, 25, 0.72) 0%,
-        rgba(11, 18, 25, 0.35) 38%,
-        rgba(11, 18, 25, 0.88) 72%,
-        rgba(11, 18, 25, 0.98) 100%
-      );
+      background:
+        linear-gradient(90deg,
+          rgba(220, 38, 38, 0.34) 0%,
+          rgba(11, 18, 25, 0.45) 48%,
+          rgba(11, 18, 25, 0.45) 52%,
+          rgba(37, 99, 235, 0.34) 100%
+        ),
+        linear-gradient(180deg,
+          rgba(11, 18, 25, 0.72) 0%,
+          rgba(11, 18, 25, 0.35) 38%,
+          rgba(11, 18, 25, 0.9) 75%,
+          rgba(11, 18, 25, 0.99) 100%
+        );
     }
 
     .shell {
@@ -84,9 +94,7 @@
       animation: fadeUp 0.2s ease;
     }
 
-    .screen.center {
-      justify-content: center;
-    }
+    .screen.center { justify-content: center; }
 
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(8px); }
@@ -102,7 +110,6 @@
     .shake { animation: shake 0.32s ease; }
     .hidden { display: none !important; }
 
-    /* ÜST ŞERİT */
     .top-bar {
       display: flex;
       justify-content: space-between;
@@ -113,7 +120,7 @@
     .tag-pill {
       padding: 7px 12px;
       border-radius: 999px;
-      background: rgba(11, 18, 25, 0.75);
+      background: rgba(11, 18, 25, 0.78);
       border: 1px solid var(--line);
       font-size: 0.72rem;
       font-weight: 700;
@@ -132,7 +139,6 @@
       font-weight: 700;
     }
 
-    /* ANA BAŞLIK */
     .hero {
       text-align: center;
       margin-top: auto;
@@ -151,7 +157,6 @@
       text-shadow: 0 8px 26px rgba(0, 0, 0, 0.85);
     }
 
-    /* İSTATİSTİK */
     .stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -182,12 +187,18 @@
       text-transform: uppercase;
     }
 
-    /* SADE KART */
     .card {
-      background: var(--card);
+      background:
+        linear-gradient(90deg,
+          rgba(220, 38, 38, 0.14) 0%,
+          rgba(11, 18, 25, 0.92) 50%,
+          rgba(37, 99, 235, 0.14) 100%
+        );
       border: 1px solid var(--line);
       border-radius: 20px;
       padding: 18px 16px;
+      position: relative;
+      overflow: hidden;
     }
 
     .card-top {
@@ -242,10 +253,7 @@
       outline: none;
     }
 
-    input:focus, select:focus {
-      border-color: var(--text);
-    }
-
+    input:focus, select:focus { border-color: var(--text); }
     input:disabled { opacity: 0.5; }
 
     .seg {
@@ -270,7 +278,6 @@
       color: var(--text);
     }
 
-    /* BÜYÜK BUTONLAR */
     button {
       width: 100%;
       border: none;
@@ -290,34 +297,16 @@
       text-transform: uppercase;
     }
 
-    .btn-green {
-      background: var(--green);
-      color: var(--text);
-    }
-
+    .btn-green { background: var(--green); color: var(--text); }
     .btn-green:hover:not(:disabled) { background: var(--green-hi); }
 
-    .btn-dark {
-      background: var(--slate);
-      color: var(--text);
-      border: 1px solid var(--line);
-    }
-
+    .btn-dark { background: var(--slate); color: var(--text); border: 1px solid var(--line); }
     .btn-dark:hover:not(:disabled) { background: #263544; }
 
-    button:disabled {
-      background: #17202a;
-      color: #64748b;
-      cursor: not-allowed;
-    }
+    button:disabled { background: #17202a; color: #64748b; cursor: not-allowed; }
 
-    .btn-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .btn-stack { display: flex; flex-direction: column; gap: 10px; }
 
-    /* AÇIK LOBİ LİSTESİ */
     .lobby-list {
       display: flex;
       flex-direction: column;
@@ -339,11 +328,7 @@
       cursor: pointer;
     }
 
-    .lobby-row.selected {
-      background: var(--green);
-      border-color: var(--text);
-    }
-
+    .lobby-row.selected { background: var(--green); border-color: var(--text); }
     .lobby-name { font-size: 0.92rem; font-weight: 700; }
     .lobby-sub { font-size: 0.72rem; color: #cbd5e1; margin-top: 2px; }
 
@@ -366,7 +351,6 @@
       margin-bottom: 12px;
     }
 
-    /* MAÇ EKRANI */
     .match-top {
       display: flex;
       align-items: center;
@@ -413,53 +397,139 @@
       color: #cbd5e1;
     }
 
-    .score-board {
-      display: flex;
+    .split-arena {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      justify-content: space-between;
-      background: rgba(11, 18, 25, 0.9);
-      border: 1px solid var(--line);
-      border-radius: 15px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
       gap: 8px;
+      border-radius: 16px;
+      padding: 12px 10px;
+      margin-bottom: 10px;
+      border: 1px solid var(--line);
+      background: linear-gradient(90deg, var(--red-dark) 0%, rgba(11, 18, 25, 0.94) 50%, var(--blue-dark) 100%);
     }
 
-    .p-col {
-      flex: 1;
+    .side-box {
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
       min-width: 0;
+      padding: 8px 6px;
+      border-radius: 12px;
+      animation: nameSlideIn 0.4s cubic-bezier(0.2, 0.9, 0.2, 1);
     }
 
-    .p-name {
-      font-size: 0.84rem;
-      font-weight: 700;
+    .side-box.red { border-bottom: 3px solid var(--red-side); }
+    .side-box.blue { border-bottom: 3px solid var(--blue-side); }
+
+    @keyframes nameSlideIn {
+      from { opacity: 0; transform: scale(0.88); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .side-player-name {
+      font-size: 0.86rem;
+      font-weight: 800;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       max-width: 100%;
     }
 
-    .p-name.me { color: #86efac; }
+    .side-player-name.red-txt { color: #fca5a5; }
+    .side-player-name.blue-txt { color: #93c5fd; }
 
-    .p-score {
+    .side-score {
       font-family: 'Barlow Condensed', sans-serif;
-      font-size: 2.1rem;
+      font-size: 2.2rem;
       font-weight: 800;
       line-height: 1;
       margin-top: 2px;
     }
 
-    .vs-dot {
-      font-size: 0.72rem;
+    .side-picked-team {
+      margin-top: 6px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.02rem;
       font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: rgba(11, 18, 25, 0.78);
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .side-box.red .side-picked-team { border: 1px solid rgba(248, 113, 113, 0.45); color: #fecaca; }
+    .side-box.blue .side-picked-team { border: 1px solid rgba(96, 165, 250, 0.45); color: #bfdbfe; }
+
+    .bolt-vs {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 6px;
+    }
+
+    .bolt-svg {
+      width: 24px;
+      height: 24px;
+      color: #fde047;
+      filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.85));
+      animation: boltFlash 1.3s infinite;
+    }
+
+    .vs-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-style: italic;
+      font-weight: 800;
+      font-size: 1.35rem;
+      line-height: 0.9;
+      color: #fff;
+      text-shadow: 0 0 12px rgba(250, 204, 21, 0.7);
+    }
+
+    @keyframes boltFlash {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+      50% { transform: scale(1.22) rotate(-6deg); opacity: 0.8; }
+    }
+
+    .countdown-box {
+      text-align: center;
+      padding: 14px 10px;
+      margin-bottom: 12px;
+      border-radius: 14px;
+      background: rgba(11, 18, 25, 0.85);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+    }
+
+    .countdown-num {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-style: italic;
+      font-weight: 800;
+      font-size: 3.4rem;
+      line-height: 1;
+      color: #fde047;
+      animation: countPop 0.95s ease infinite;
+    }
+
+    @keyframes countPop {
+      0% { transform: scale(0.75); opacity: 0.4; }
+      40% { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(1); opacity: 0.95; }
+    }
+
+    .countdown-caption {
+      font-size: 0.76rem;
+      font-weight: 700;
       color: var(--muted);
-      background: var(--slate);
-      padding: 5px 8px;
-      border-radius: 999px;
+      text-transform: uppercase;
+      margin-top: 4px;
     }
 
     .msg-box {
@@ -470,28 +540,6 @@
       font-size: 0.86rem;
       line-height: 1.38;
       margin-bottom: 12px;
-    }
-
-    .teams-bar {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      background: rgba(45, 90, 39, 0.32);
-      border-radius: 12px;
-      padding: 10px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-
-    .team-badge {
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 1.3rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      background: var(--bg);
-      padding: 4px 11px;
-      border-radius: 8px;
     }
 
     .timer-area { text-align: center; margin-bottom: 12px; }
@@ -552,7 +600,6 @@
       min-height: 18px;
     }
 
-    /* ALT DOCK */
     .dock {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -573,12 +620,8 @@
       font-size: 0.76rem;
     }
 
-    .dock button.active {
-      background: var(--slate);
-      color: var(--text);
-    }
+    .dock button.active { background: var(--slate); color: var(--text); }
 
-    /* EMOJİ */
     .emoji-row {
       display: flex;
       justify-content: space-between;
@@ -625,7 +668,6 @@
       100% { opacity: 0; transform: translate(-50%, -105px) scale(1); }
     }
 
-    /* AUTOCOMPLETE */
     .ac-wrap { position: relative; }
 
     .ac-list {
@@ -653,7 +695,6 @@
     .ac-item:hover, .ac-item.active { background: var(--green); }
     .ac-load { padding: 10px; text-align: center; font-size: 0.8rem; color: var(--muted); }
 
-    /* MAÇ SONU */
     .end-area { text-align: center; padding: 8px 0 2px; }
     .end-ico { font-size: 3.2rem; line-height: 1; margin-bottom: 8px; }
     .end-h {
@@ -677,7 +718,6 @@
       min-height: 18px;
     }
 
-    /* KURALLAR PENCERESİ */
     .modal-bg {
       position: fixed;
       inset: 0;
@@ -715,7 +755,7 @@
 </head>
 <body>
   <div class="bg-photo"></div>
-  <div class="bg-shade"></div>
+  <div class="bg-split-tint"></div>
 
   <div class="shell">
     <!-- 1. ANA EKRAN -->
@@ -915,11 +955,33 @@
           <span class="info-pill" id="active-goal-badge">3 Puan</span>
         </div>
 
-        <div class="score-board" id="scoreboard">
-          <div class="p-col"><span class="p-name">Bekleniyor...</span></div>
+        <div class="split-arena" id="split-arena">
+          <div class="side-box red">
+            <span class="side-player-name red-txt" id="left-player-name">Oyuncu 1</span>
+            <span class="side-score" id="left-player-score">0</span>
+            <span class="side-picked-team hidden" id="left-picked-team">-</span>
+          </div>
+
+          <div class="bolt-vs">
+            <svg class="bolt-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" />
+            </svg>
+            <span class="vs-label">VS</span>
+          </div>
+
+          <div class="side-box blue">
+            <span class="side-player-name blue-txt" id="right-player-name">Oyuncu 2</span>
+            <span class="side-score" id="right-player-score">-</span>
+            <span class="side-picked-team hidden" id="right-picked-team">-</span>
+          </div>
         </div>
 
         <div class="msg-box" id="status-box">Bekleniyor...</div>
+
+        <div id="countdown-phase" class="countdown-box hidden">
+          <div class="countdown-num" id="countdown-num">3</div>
+          <div class="countdown-caption">Tahmin Başlıyor</div>
+        </div>
 
         <div id="team-phase" class="hidden">
           <div class="field ac-wrap">
@@ -930,12 +992,6 @@
         </div>
 
         <div id="guess-phase" class="hidden">
-          <div class="teams-bar">
-            <span class="team-badge" id="team-a-chip"></span>
-            <span class="vs-dot">VS</span>
-            <span class="team-badge" id="team-b-chip"></span>
-          </div>
-
           <div class="timer-area">
             <div class="timer-val" id="timer">30</div>
             <div class="bar-bg"><div class="bar-fill" id="timer-bar"></div></div>
@@ -975,13 +1031,12 @@
     </section>
   </div>
 
-  <!-- KURALLAR -->
   <div id="how-to-modal" class="modal-bg hidden">
     <div class="modal-box">
       <h3>Kurallar</h3>
       <p>1. İki kulüpte de oynamış ortak futbolcuyu 30 saniyede ilk bilen puan alır.</p>
-      <p>2. Parolalı lobide şifre gerekir; davet linkiyle gelen direkt girer.</p>
-      <p>3. Yanlış tahminde kutu 2 saniye kilitlenir.</p>
+      <p>2. Takımlar seçildikten sonra 3 saniye sayar, ardından tahmin başlar.</p>
+      <p>3. Parolalı lobide şifre gerekir; davet linkiyle gelen direkt girer.</p>
       <button id="close-modal-btn" class="btn-big btn-green">Tamam</button>
     </div>
   </div>
@@ -1099,8 +1154,16 @@
 
     const botLeagueSelect = document.getElementById('bot-league-select');
 
-    const scoreboard = document.getElementById('scoreboard');
+    const leftPlayerName = document.getElementById('left-player-name');
+    const leftPlayerScore = document.getElementById('left-player-score');
+    const leftPickedTeam = document.getElementById('left-picked-team');
+    const rightPlayerName = document.getElementById('right-player-name');
+    const rightPlayerScore = document.getElementById('right-player-score');
+    const rightPickedTeam = document.getElementById('right-picked-team');
+
     const statusBox = document.getElementById('status-box');
+    const countdownPhase = document.getElementById('countdown-phase');
+    const countdownNum = document.getElementById('countdown-num');
     const teamPhase = document.getElementById('team-phase');
     const guessPhase = document.getElementById('guess-phase');
     const gameoverPhase = document.getElementById('gameover-phase');
@@ -1121,8 +1184,6 @@
     const passBtn = document.getElementById('pass-btn');
     const hintBtn = document.getElementById('hint-btn');
     const hintBox = document.getElementById('hint-box');
-    const teamAChip = document.getElementById('team-a-chip');
-    const teamBChip = document.getElementById('team-b-chip');
     const timerEl = document.getElementById('timer');
     const timerBar = document.getElementById('timer-bar');
     const guessFeedback = document.getElementById('guess-feedback');
@@ -1143,6 +1204,44 @@
     let latestLobbies = [];
     let pendingInviteRoom = '';
     let pendingInviteToken = '';
+
+    function resetPickedTeams() {
+      leftPickedTeam.classList.add('hidden');
+      rightPickedTeam.classList.add('hidden');
+      leftPickedTeam.textContent = '-';
+      rightPickedTeam.textContent = '-';
+    }
+
+    function setPickedTeams(leftTeam, rightTeam) {
+      if (leftTeam) {
+        leftPickedTeam.textContent = leftTeam;
+        leftPickedTeam.classList.remove('hidden');
+      } else {
+        leftPickedTeam.classList.add('hidden');
+      }
+      if (rightTeam) {
+        rightPickedTeam.textContent = rightTeam;
+        rightPickedTeam.classList.remove('hidden');
+      } else {
+        rightPickedTeam.classList.add('hidden');
+      }
+    }
+
+    function renderSplitScoreboard(players) {
+      const p1 = players && players[0];
+      const p2 = players && players[1];
+
+      leftPlayerName.textContent = p1 ? p1.name : 'Oyuncu 1';
+      leftPlayerScore.textContent = p1 ? p1.score : 0;
+
+      if (p2) {
+        rightPlayerName.textContent = p2.name;
+        rightPlayerScore.textContent = p2.score;
+      } else {
+        rightPlayerName.textContent = 'Bekleniyor...';
+        rightPlayerScore.textContent = '-';
+      }
+    }
 
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, m => ({
@@ -1514,31 +1613,6 @@
       });
     });
 
-    function renderScoreboard(players) {
-      if (players.length === 1) {
-        const p = players[0];
-        scoreboard.innerHTML = `
-          <div class="p-col">
-            <span class="p-name ${p.id === myPlayerId ? 'me' : ''}">${escapeHtml(p.name)}</span>
-            <span class="p-score">${p.score}</span>
-          </div>
-          <span class="vs-dot">VS</span>
-          <div class="p-col">
-            <span class="p-name" style="color:#64748b;">...</span>
-            <span class="p-score" style="color:#475569;">-</span>
-          </div>
-        `;
-        return;
-      }
-
-      scoreboard.innerHTML = players.map(p => `
-        <div class="p-col">
-          <span class="p-name ${p.id === myPlayerId ? 'me' : ''}">${escapeHtml(p.name)}</span>
-          <span class="p-score">${p.score}</span>
-        </div>
-      `).join('<span class="vs-dot">VS</span>');
-    }
-
     function updateTimerUI(timeLeft) {
       timerEl.textContent = timeLeft;
       const pct = Math.max(0, (timeLeft / 30) * 100);
@@ -1563,7 +1637,7 @@
       else if (!joinLobbyScreen.classList.contains('hidden')) joinLobbyError.textContent = msg;
     });
 
-    socket.on('joined_success', ({ roomId, roomName, inviteToken, hasPassword, playerId, isBotMode: botFlag, leagueLabel, goalText }) => {
+    socket.on('joined_success', ({ roomId, roomName, inviteToken, hasPassword, playerId, isBotMode: botFlag, players, leagueLabel, goalText }) => {
       myPlayerId = playerId;
       currentRoomId = roomId;
       currentInviteToken = inviteToken || '';
@@ -1580,7 +1654,11 @@
         copyLinkBtn.classList.remove('hidden');
       }
 
+      renderSplitScoreboard(players);
+      resetPickedTeams();
+
       showOnlyScreen(gameScreen);
+      countdownPhase.classList.add('hidden');
       gameoverPhase.classList.add('hidden');
       teamPhase.classList.add('hidden');
       guessPhase.classList.add('hidden');
@@ -1590,13 +1668,15 @@
       }
     });
 
-    socket.on('room_update', ({ players }) => renderScoreboard(players));
+    socket.on('room_update', ({ players }) => renderSplitScoreboard(players));
 
     socket.on('random_loading', ({ message, players }) => {
       teamAC.close();
       guessAC.close();
-      renderScoreboard(players);
+      renderSplitScoreboard(players);
+      resetPickedTeams();
       statusBox.textContent = message;
+      countdownPhase.classList.add('hidden');
       teamPhase.classList.add('hidden');
       guessPhase.classList.add('hidden');
       gameoverPhase.classList.add('hidden');
@@ -1606,8 +1686,10 @@
       teamAC.close();
       guessAC.close();
       if (leagueLabel) activeLeagueBadge.textContent = `🏆 ${leagueLabel}`;
-      renderScoreboard(players);
+      renderSplitScoreboard(players);
+      resetPickedTeams();
       statusBox.textContent = message;
+      countdownPhase.classList.add('hidden');
       guessPhase.classList.add('hidden');
       gameoverPhase.classList.add('hidden');
       teamPhase.classList.remove('hidden');
@@ -1619,23 +1701,56 @@
       teamInput.focus();
     });
 
-    socket.on('team_accepted', ({ teamName }) => {
+    socket.on('team_accepted', ({ teamName, side }) => {
       teamAC.close();
+      if (side === 'right') {
+        rightPickedTeam.textContent = teamName;
+        rightPickedTeam.classList.remove('hidden');
+      } else {
+        leftPickedTeam.textContent = teamName;
+        leftPickedTeam.classList.remove('hidden');
+      }
       statusBox.textContent = `${teamName} seçildi...`;
       teamInput.disabled = true;
       teamBtn.disabled = true;
+    });
+
+    socket.on('opponent_team_locked', ({ side }) => {
+      const targetEl = side === 'right' ? rightPickedTeam : leftPickedTeam;
+      targetEl.textContent = 'Hazır ✓';
+      targetEl.classList.remove('hidden');
+    });
+
+    socket.on('teams_locked_countdown', ({ teamA, teamB, commonCount, countdown, bannerMsg }) => {
+      teamAC.close();
+      guessAC.close();
+      teamPhase.classList.add('hidden');
+      guessPhase.classList.add('hidden');
+      gameoverPhase.classList.add('hidden');
+      countdownPhase.classList.remove('hidden');
+
+      setPickedTeams(teamA, teamB);
+      countdownNum.textContent = countdown;
+      statusBox.textContent = bannerMsg ? `${bannerMsg} (${commonCount})` : `${commonCount} ortak futbolcu`;
+      sfx.tick();
+    });
+
+    socket.on('countdown_tick', ({ teamA, teamB, countdown }) => {
+      setPickedTeams(teamA, teamB);
+      countdownNum.textContent = countdown;
+      sfx.tick();
     });
 
     socket.on('phase_guessing', ({ teamA, teamB, commonCount, timeLeft, bannerMsg, hintAvailable }) => {
       teamAC.close();
       guessAC.close();
       clearTimeout(wrongLockTimer);
+      countdownPhase.classList.add('hidden');
       teamPhase.classList.add('hidden');
       gameoverPhase.classList.add('hidden');
       guessPhase.classList.remove('hidden');
 
-      teamAChip.textContent = teamA;
-      teamBChip.textContent = teamB;
+      setPickedTeams(teamA, teamB);
       statusBox.textContent = bannerMsg ? `${bannerMsg} (${commonCount})` : `${commonCount} ortak futbolcu`;
 
       guessInput.disabled = false;
@@ -1678,7 +1793,7 @@
     });
 
     socket.on('round_won', ({ winnerId, elapsedSec, players }) => {
-      renderScoreboard(players);
+      renderSplitScoreboard(players);
       if (winnerId === myPlayerId) {
         sfx.win();
         recordFastest(elapsedSec);
@@ -1693,7 +1808,8 @@
       teamAC.close();
       guessAC.close();
       clearTimeout(wrongLockTimer);
-      renderScoreboard(players);
+      renderSplitScoreboard(players);
+      countdownPhase.classList.add('hidden');
       teamPhase.classList.add('hidden');
       guessPhase.classList.add('hidden');
       gameoverPhase.classList.remove('hidden');
@@ -1721,8 +1837,10 @@
     socket.on('opponent_left', ({ message, players }) => {
       teamAC.close();
       guessAC.close();
-      renderScoreboard(players);
+      renderSplitScoreboard(players);
+      resetPickedTeams();
       statusBox.textContent = message;
+      countdownPhase.classList.add('hidden');
       teamPhase.classList.add('hidden');
       guessPhase.classList.add('hidden');
       gameoverPhase.classList.add('hidden');
