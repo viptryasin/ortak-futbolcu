@@ -16,8 +16,6 @@
       --green: #16a34a;
       --green-bright: #22c55e;
       --green-glow: rgba(34, 197, 94, 0.38);
-      --blue: #0284c7;
-      --blue-bright: #0ea5e9;
       --slate: #1b2838;
       --text: #f8fafc;
       --muted: #94a3b8;
@@ -46,9 +44,7 @@
       inset: 0;
       z-index: 0;
       background-color: var(--bg-dark);
-      background-image:
-        url('/kapak.jpeg'),
-        url('/kapak.jpg');
+      background-image: url('/kapak.jpeg'), url('/kapak.jpg');
       background-position: center 25%;
       background-size: cover;
       background-repeat: no-repeat;
@@ -59,13 +55,12 @@
       position: fixed;
       inset: 0;
       z-index: 1;
-      background:
-        linear-gradient(180deg,
-          rgba(7, 13, 20, 0.72) 0%,
-          rgba(7, 13, 20, 0.28) 38%,
-          rgba(7, 13, 20, 0.84) 70%,
-          rgba(7, 13, 20, 0.98) 100%
-        );
+      background: linear-gradient(180deg,
+        rgba(7, 13, 20, 0.72) 0%,
+        rgba(7, 13, 20, 0.28) 38%,
+        rgba(7, 13, 20, 0.85) 70%,
+        rgba(7, 13, 20, 0.98) 100%
+      );
     }
 
     .screen {
@@ -77,8 +72,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      animation: fadeIn 0.28s ease;
+      padding: 18px;
+      animation: fadeIn 0.25s ease;
     }
 
     @keyframes fadeIn {
@@ -98,7 +93,7 @@
     /* ANA GİRİŞ EKRANI */
     #home-screen {
       justify-content: space-between;
-      padding: 24px 20px 34px;
+      padding: 22px 18px 30px;
     }
 
     .home-top {
@@ -134,6 +129,18 @@
       box-shadow: 0 0 8px var(--green-bright);
     }
 
+    .sound-btn {
+      width: auto;
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(7, 13, 20, 0.7);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .home-bottom {
       width: 100%;
       max-width: 440px;
@@ -144,7 +151,7 @@
     }
 
     .hero-tag {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 700;
       letter-spacing: 2.2px;
       text-transform: uppercase;
@@ -157,7 +164,7 @@
       font-family: 'Barlow Condensed', sans-serif;
       font-style: italic;
       font-weight: 800;
-      font-size: clamp(3rem, 11vw, 4.4rem);
+      font-size: clamp(3rem, 11vw, 4.3rem);
       line-height: 0.92;
       letter-spacing: 1px;
       text-transform: uppercase;
@@ -166,11 +173,44 @@
     }
 
     .hero-sub {
-      margin: 12px 0 24px;
-      font-size: 0.9rem;
+      margin: 10px 0 16px;
+      font-size: 0.86rem;
       color: #cbd5e1;
       max-width: 340px;
       line-height: 1.45;
+    }
+
+    /* İSTATİSTİK ŞERİDİ */
+    .stats-strip {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: rgba(13, 21, 32, 0.78);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 6px;
+    }
+
+    .stat-val {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #86efac;
+      line-height: 1.05;
+    }
+
+    .stat-lbl {
+      font-size: 0.66rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 2px;
     }
 
     .home-actions {
@@ -192,16 +232,8 @@
       letter-spacing: 0.8px;
       text-transform: uppercase;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
       box-shadow: 0 12px 28px var(--green-glow);
-      transition: transform 0.14s ease, filter 0.2s ease;
     }
-
-    .btn-play:hover { filter: brightness(1.07); }
-    .btn-play:active { transform: scale(0.98); }
 
     .btn-bot {
       width: 100%;
@@ -210,40 +242,25 @@
       border-radius: 14px;
       background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(2, 132, 199, 0.35));
       backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
       color: #fff;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       font-weight: 800;
       letter-spacing: 0.6px;
       text-transform: uppercase;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      transition: transform 0.14s ease, background 0.2s ease;
     }
-
-    .btn-bot:hover { background: linear-gradient(135deg, rgba(14, 165, 233, 0.42), rgba(2, 132, 199, 0.5)); }
-    .btn-bot:active { transform: scale(0.98); }
 
     .btn-ghost {
       width: 100%;
-      padding: 13px 18px;
+      padding: 12px 18px;
       border-radius: 14px;
       border: 1px solid rgba(255, 255, 255, 0.14);
       background: rgba(13, 21, 32, 0.72);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
       color: #cbd5e1;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 700;
-      letter-spacing: 0.4px;
       cursor: pointer;
-      transition: background 0.2s ease;
     }
-
-    .btn-ghost:hover { background: rgba(27, 40, 56, 0.88); color: #fff; }
 
     /* KART YAPISI */
     .card {
@@ -254,15 +271,16 @@
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border);
       border-radius: 22px;
-      padding: 24px 22px;
+      padding: 22px 20px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      position: relative;
     }
 
     .card-nav {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .back-btn {
@@ -277,11 +295,9 @@
       cursor: pointer;
     }
 
-    .back-btn:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
-
     .card-title {
       text-align: center;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .card-title h2 {
@@ -289,8 +305,7 @@
       font-family: 'Barlow Condensed', sans-serif;
       font-style: italic;
       font-weight: 800;
-      font-size: 2.2rem;
-      letter-spacing: 0.8px;
+      font-size: 2.1rem;
       text-transform: uppercase;
       line-height: 1;
     }
@@ -298,14 +313,14 @@
     .card-title p {
       margin: 6px 0 0;
       color: var(--muted);
-      font-size: 0.82rem;
+      font-size: 0.8rem;
     }
 
     .field { margin-bottom: 14px; }
 
     .field label {
       display: block;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
       color: var(--muted);
       margin-bottom: 6px;
@@ -315,34 +330,59 @@
 
     .input-row { display: flex; gap: 8px; }
 
-    input {
+    input[type="text"] {
       width: 100%;
       padding: 13px 14px;
       border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.14);
       background: rgba(27, 40, 56, 0.9);
       color: var(--text);
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
-    input::placeholder { color: #64748b; }
-
-    input:focus {
+    input[type="text"]:focus {
       border-color: var(--green-bright);
       box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
     }
 
-    button {
-      width: 100%;
-      padding: 14px;
-      border-radius: 12px;
-      border: none;
-      font-size: 0.96rem;
+    input:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* SEÇENEK BUTONLARI (ZORLUK / MOD) */
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .seg-group.two { grid-template-columns: repeat(2, 1fr); }
+
+    .seg-btn {
+      padding: 11px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(27, 40, 56, 0.75);
+      color: var(--muted);
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.12s, background 0.2s;
+    }
+
+    .seg-btn.active {
+      background: rgba(22, 163, 74, 0.28);
+      border-color: var(--green-bright);
+      color: #fff;
+    }
+
+    button {
+      width: 100%;
+      padding: 13px;
+      border-radius: 12px;
+      border: none;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s;
     }
 
     button:active:not(:disabled) { transform: scale(0.98); }
@@ -353,27 +393,21 @@
       text-transform: uppercase;
       letter-spacing: 0.6px;
       margin-top: 6px;
-      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.3);
     }
-
-    .btn-primary:hover:not(:disabled) { filter: brightness(1.06); }
 
     .btn-secondary {
       width: auto;
-      padding: 0 14px;
+      padding: 0 13px;
       background: var(--slate);
       color: var(--text);
       border: 1px solid var(--border);
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       white-space: nowrap;
     }
-
-    .btn-secondary:hover { background: #26374d; }
 
     button:disabled {
       background: #27323f;
       color: #64748b;
-      box-shadow: none;
       cursor: not-allowed;
     }
 
@@ -382,14 +416,14 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
-      gap: 8px;
-      font-size: 0.8rem;
+      margin-bottom: 12px;
+      gap: 6px;
+      font-size: 0.78rem;
     }
 
     .room-pill {
       background: var(--slate);
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 999px;
       border: 1px solid var(--border);
       font-weight: 700;
@@ -397,15 +431,13 @@
 
     .copy-btn {
       width: auto;
-      padding: 6px 11px;
-      font-size: 0.76rem;
+      padding: 6px 10px;
+      font-size: 0.74rem;
       border-radius: 8px;
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text);
-      border: 1px solid var(--border);
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
     }
-
-    .copy-btn:hover { background: rgba(255, 255, 255, 0.16); }
 
     .scoreboard {
       display: flex;
@@ -414,8 +446,8 @@
       background: rgba(7, 13, 20, 0.85);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 14px 16px;
-      margin-bottom: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
       gap: 10px;
     }
 
@@ -429,9 +461,8 @@
     }
 
     .player-name {
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 600;
-      color: var(--text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -442,76 +473,65 @@
 
     .player-score {
       font-family: 'Barlow Condensed', sans-serif;
-      font-size: 2.1rem;
+      font-size: 2rem;
       font-weight: 800;
       line-height: 1.05;
-      margin-top: 2px;
     }
 
     .vs-badge {
       background: var(--slate);
       color: var(--muted);
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 800;
-      padding: 5px 9px;
+      padding: 4px 8px;
       border-radius: 999px;
     }
 
     .status {
       background: rgba(27, 40, 56, 0.85);
       border: 1px solid var(--border);
-      color: var(--text);
-      padding: 13px 14px;
+      padding: 11px 12px;
       border-radius: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       text-align: center;
-      font-size: 0.88rem;
-      line-height: 1.45;
+      font-size: 0.85rem;
+      line-height: 1.4;
     }
 
     .matchup-box {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 8px;
       background: rgba(22, 163, 74, 0.18);
       border: 1px solid rgba(34, 197, 94, 0.32);
       border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 14px;
+      padding: 10px;
+      margin-bottom: 12px;
       flex-wrap: wrap;
     }
 
     .team-chip {
       font-family: 'Barlow Condensed', sans-serif;
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 800;
-      letter-spacing: 0.5px;
       text-transform: uppercase;
-      color: var(--text);
       background: rgba(7, 13, 20, 0.82);
-      padding: 4px 12px;
+      padding: 4px 11px;
       border-radius: 8px;
     }
 
-    .matchup-x {
-      color: #86efac;
-      font-weight: 800;
-      font-size: 0.85rem;
-    }
+    .matchup-x { color: #86efac; font-weight: 800; font-size: 0.82rem; }
 
-    .timer-wrap {
-      margin-bottom: 16px;
-      text-align: center;
-    }
+    .timer-wrap { margin-bottom: 12px; text-align: center; }
 
     .timer-num {
       font-family: 'Barlow Condensed', sans-serif;
-      font-size: 2.8rem;
+      font-size: 2.6rem;
       font-weight: 800;
       color: #86efac;
       line-height: 1;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       font-variant-numeric: tabular-nums;
     }
 
@@ -537,6 +557,81 @@
     .timer-bar-fill.warn { background: var(--warn); }
     .timer-bar-fill.danger { background: var(--danger); }
 
+    .action-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .btn-mini {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .hint-box {
+      margin-top: 8px;
+      text-align: center;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #fde047;
+      min-height: 18px;
+    }
+
+    /* EMOJİ ÇUBUĞU VE UÇAN EMOJİ */
+    .emoji-bar {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .emoji-btn {
+      width: 42px;
+      height: 38px;
+      padding: 0;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      font-size: 1.15rem;
+    }
+
+    .floating-emoji {
+      position: fixed;
+      left: 50%;
+      bottom: 28%;
+      transform: translateX(-50%);
+      z-index: 90;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: floatUp 1.5s ease-out forwards;
+    }
+
+    .floating-emoji span.emo { font-size: 3rem; }
+    .floating-emoji span.who {
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(0, 0, 0, 0.75);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-top: 2px;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translate(-50%, 16px) scale(0.7); }
+      20% { opacity: 1; transform: translate(-50%, -10px) scale(1.1); }
+      100% { opacity: 0; transform: translate(-50%, -110px) scale(1); }
+    }
+
     /* OTOMATİK TAMAMLAMA */
     .autocomplete-wrap { position: relative; }
 
@@ -549,7 +644,7 @@
       border: 1px solid rgba(34, 197, 94, 0.4);
       border-radius: 12px;
       box-shadow: 0 16px 36px rgba(0, 0, 0, 0.78);
-      max-height: 210px;
+      max-height: 200px;
       overflow-y: auto;
       z-index: 50;
     }
@@ -558,77 +653,38 @@
       padding: 11px 14px;
       cursor: pointer;
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      transition: background 0.12s;
     }
 
     .ac-item:last-child { border-bottom: none; }
+    .ac-item:hover, .ac-item.active { background: rgba(22, 163, 74, 0.38); }
+    .ac-name { font-weight: 700; font-size: 0.9rem; }
+    .ac-loading { padding: 10px; font-size: 0.8rem; color: var(--muted); text-align: center; }
 
-    .ac-item:hover,
-    .ac-item.active {
-      background: rgba(22, 163, 74, 0.38);
-    }
-
-    .ac-name {
-      font-weight: 700;
-      font-size: 0.92rem;
-      color: var(--text);
-    }
-
-    .ac-loading {
-      padding: 11px 14px;
-      font-size: 0.82rem;
-      color: var(--muted);
-      text-align: center;
-    }
-
-    /* MAÇ SONU EKRANI */
-    .gameover-box {
-      text-align: center;
-      padding: 14px 8px 4px;
-    }
-
-    .trophy-icon {
-      font-size: 3.4rem;
-      line-height: 1;
-      margin-bottom: 10px;
-    }
-
+    /* MAÇ SONU */
+    .gameover-box { text-align: center; padding: 12px 6px 4px; }
+    .trophy-icon { font-size: 3.2rem; line-height: 1; margin-bottom: 8px; }
     .winner-title {
       margin: 0;
       font-family: 'Barlow Condensed', sans-serif;
       font-style: italic;
       font-weight: 800;
-      font-size: 2.3rem;
+      font-size: 2.2rem;
       text-transform: uppercase;
       color: #86efac;
-      line-height: 1.05;
     }
-
     .winner-title.lose { color: #fca5a5; }
-
-    .winner-sub {
-      margin: 8px 0 18px;
-      color: var(--muted);
-      font-size: 0.88rem;
-      line-height: 1.45;
-    }
-
-    .rematch-info {
-      margin-top: 10px;
-      font-size: 0.84rem;
-      color: #86efac;
-      min-height: 20px;
-    }
+    .winner-sub { margin: 8px 0 16px; color: var(--muted); font-size: 0.86rem; }
+    .rematch-info { margin-top: 8px; font-size: 0.82rem; color: #86efac; min-height: 18px; }
 
     .error {
       color: #fca5a5;
       text-align: center;
-      margin-top: 10px;
-      font-size: 0.86rem;
+      margin-top: 8px;
+      font-size: 0.84rem;
       min-height: 18px;
     }
 
-    /* NASIL OYNANIR MODAL */
+    /* MODAL */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -647,8 +703,7 @@
       background: var(--surface-solid);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 24px 22px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+      padding: 22px 20px;
     }
 
     .modal-card h3 {
@@ -656,27 +711,26 @@
       font-family: 'Barlow Condensed', sans-serif;
       font-size: 1.8rem;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
     }
 
     .rule-item {
       display: flex;
-      gap: 12px;
-      margin-bottom: 12px;
-      font-size: 0.88rem;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
       color: #cbd5e1;
       line-height: 1.45;
     }
 
     .rule-num {
       flex-shrink: 0;
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
       background: rgba(34, 197, 94, 0.2);
       color: #86efac;
       font-weight: 800;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -690,35 +744,47 @@
   <!-- 1. ANA GİRİŞ EKRANI -->
   <section id="home-screen" class="screen">
     <div class="home-top">
-      <div class="live-pill">
-        <span class="live-dot"></span>
-        Online 1v1 • Bot Modu
-      </div>
+      <div class="live-pill"><span class="live-dot"></span> Online 1v1 • Bot</div>
+      <button id="sound-toggle-btn" type="button" class="sound-btn">🔊 Ses Açık</button>
     </div>
 
     <div class="home-bottom">
       <div class="hero-tag">Futbol Bilgisi Düellosu</div>
       <h1 class="hero-title">Dönek Adamlar</h1>
-      <p class="hero-sub">İki takım seç, her iki kulüpte de forma giymiş ortak futbolcuyu rakibinden önce bul. İlk 3 puanı alan kazanır.</p>
+      <p class="hero-sub">İki kulüpte de forma giymiş ortak futbolcuyu rakibinden önce bul. İlk 3 puanı alan kazanır.</p>
+
+      <div class="stats-strip">
+        <div class="stat-box">
+          <div class="stat-val" id="stat-wins">0</div>
+          <div class="stat-lbl">Galibiyet</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="stat-streak">0 🔥</div>
+          <div class="stat-lbl">Seri</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="stat-fastest">-</div>
+          <div class="stat-lbl">En Hızlı</div>
+        </div>
+      </div>
 
       <div class="home-actions">
         <button id="go-online-btn" class="btn-play">⚽ Online Oyna</button>
-        <button id="play-bot-btn" class="btn-bot">🤖 Bilgisayara Karşı</button>
+        <button id="go-bot-btn" class="btn-bot">🤖 Bilgisayara Karşı</button>
         <button id="how-to-btn" class="btn-ghost">Nasıl Oynanır?</button>
       </div>
     </div>
   </section>
 
-  <!-- 2. ONLINE LOBİ GİRİŞ EKRANI -->
+  <!-- 2. ONLINE LOBİ EKRANI -->
   <section id="lobby-screen" class="screen hidden">
     <div class="card">
       <div class="card-nav">
         <button id="back-home-btn" type="button" class="back-btn">← Ana Menü</button>
       </div>
-
       <div class="card-title">
         <h2>Online Lobi</h2>
-        <p>Arkadaşınla aynı lobi koduna girerek 1v1 maçı başlat</p>
+        <p>Aynı lobi koduna girin veya davet linkini paylaşın</p>
       </div>
 
       <div class="field">
@@ -734,8 +800,48 @@
         </div>
       </div>
 
+      <div class="field">
+        <label>Oyun Modu (Lobi Kurucu İçin)</label>
+        <div class="seg-group two" id="online-mode-group">
+          <button type="button" class="seg-btn active" data-random="false">🏟️ Takım Seç</button>
+          <button type="button" class="seg-btn" data-random="true">⚡ Rastgele Takım</button>
+        </div>
+      </div>
+
       <button id="join-btn" class="btn-primary">Lobiye Katıl / Oluştur</button>
       <div id="lobby-error" class="error"></div>
+    </div>
+  </section>
+
+  <!-- 2B. BOT AYAR EKRANI -->
+  <section id="bot-setup-screen" class="screen hidden">
+    <div class="card">
+      <div class="card-nav">
+        <button id="back-home-bot-btn" type="button" class="back-btn">← Ana Menü</button>
+      </div>
+      <div class="card-title">
+        <h2>Bilgisayara Karşı</h2>
+        <p>Zorluk ve oyun modunu seç, hemen başla</p>
+      </div>
+
+      <div class="field">
+        <label>Zorluk Seviyesi</label>
+        <div class="seg-group" id="bot-diff-group">
+          <button type="button" class="seg-btn" data-diff="easy">Kolay</button>
+          <button type="button" class="seg-btn active" data-diff="medium">Orta</button>
+          <button type="button" class="seg-btn" data-diff="hard">Zor</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Oyun Modu</label>
+        <div class="seg-group two" id="bot-mode-group">
+          <button type="button" class="seg-btn active" data-random="false">🏟️ Takım Seç</button>
+          <button type="button" class="seg-btn" data-random="true">⚡ Rastgele Takım</button>
+        </div>
+      </div>
+
+      <button id="start-bot-confirm-btn" class="btn-primary">Maçı Başlat</button>
     </div>
   </section>
 
@@ -745,7 +851,7 @@
       <div class="room-bar">
         <button id="leave-game-btn" type="button" class="back-btn">← Çık</button>
         <div class="room-pill" id="room-pill-wrap">Lobi: <span id="room-code-label"></span></div>
-        <button id="copy-room-btn" type="button" class="copy-btn">📋 Kopyala</button>
+        <button id="copy-link-btn" type="button" class="copy-btn">🔗 Davet Linki</button>
       </div>
 
       <div class="scoreboard" id="scoreboard">
@@ -784,6 +890,13 @@
           <div id="guess-ac-list" class="autocomplete-list hidden"></div>
         </div>
         <button id="guess-btn" class="btn-primary">Tahmin Et</button>
+
+        <div class="action-row">
+          <button id="pass-btn" type="button" class="btn-mini">⏭️ Pas Geç</button>
+          <button id="hint-btn" type="button" class="btn-mini hidden">💡 İpucu (1)</button>
+        </div>
+
+        <div id="hint-box" class="hint-box"></div>
         <div id="guess-feedback" class="error"></div>
       </div>
 
@@ -795,6 +908,15 @@
         <button id="rematch-btn" class="btn-primary">🔄 Tekrar Oyna</button>
         <div id="rematch-info" class="rematch-info"></div>
       </div>
+
+      <!-- HIZLI EMOJİ TEPKİLERİ -->
+      <div class="emoji-bar">
+        <button type="button" class="emoji-btn" data-emoji="😂">😂</button>
+        <button type="button" class="emoji-btn" data-emoji="🔥">🔥</button>
+        <button type="button" class="emoji-btn" data-emoji="🤫">🤫</button>
+        <button type="button" class="emoji-btn" data-emoji="👏">👏</button>
+        <button type="button" class="emoji-btn" data-emoji="😱">😱</button>
+      </div>
     </div>
   </section>
 
@@ -802,19 +924,10 @@
   <div id="how-to-modal" class="modal-backdrop hidden">
     <div class="modal-card">
       <h3>Nasıl Oynanır?</h3>
-      <div class="rule-item">
-        <span class="rule-num">1</span>
-        <span>Online lobide arkadaşınla veya tek başına bilgisayara karşı oynayabilirsin.</span>
-      </div>
-      <div class="rule-item">
-        <span class="rule-num">2</span>
-        <span>İki farklı futbol kulübü seçilir (bot modunda sen seçersin, bilgisayar eşleşen takımı bulur).</span>
-      </div>
-      <div class="rule-item">
-        <span class="rule-num">3</span>
-        <span>İki kulüpte de oynamış ortak futbolcuyu 30 saniyede ilk bulan +1 puan alır. <strong>3 puana ilk ulaşan</strong> maçı kazanır.</span>
-      </div>
-      <button id="close-modal-btn" class="btn-primary" style="margin-top: 10px;">Anladım</button>
+      <div class="rule-item"><span class="rule-num">1</span><span>Online lobide arkadaşınla veya tek başına 3 zorluk seviyesinde bilgisayara karşı oyna.</span></div>
+      <div class="rule-item"><span class="rule-num">2</span><span>İster takımları kendin seç, ister <strong>Rastgele Takım</strong> moduyla hızlı turlar oyna.</span></div>
+      <div class="rule-item"><span class="rule-num">3</span><span>Ortak futbolcuyu 30 saniyede ilk bulan +1 puan alır. Yanlış tahminde kutu 2 saniye kilitlenir. <strong>İlk 3 puana ulaşan</strong> maçı kazanır.</span></div>
+      <button id="close-modal-btn" class="btn-primary" style="margin-top: 8px;">Anladım</button>
     </div>
   </div>
 
@@ -822,8 +935,101 @@
   <script>
     const socket = io();
 
+    // SES MOTORU (Web Audio API - Harici dosya gerektirmez)
+    let soundEnabled = localStorage.getItem('da_sound') !== 'off';
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = 'sine', gainVal = 0.12, delay = 0) {
+      if (!soundEnabled) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    const sfx = {
+      whistle: () => { playTone(1650, 0.14, 'triangle', 0.12, 0); playTone(1850, 0.22, 'triangle', 0.12, 0.12); },
+      tick: () => playTone(880, 0.06, 'square', 0.05, 0),
+      win: () => { playTone(523, 0.12, 'sine', 0.14, 0); playTone(659, 0.12, 'sine', 0.14, 0.1); playTone(784, 0.24, 'sine', 0.16, 0.2); },
+      wrong: () => { playTone(210, 0.14, 'sawtooth', 0.1, 0); playTone(165, 0.18, 'sawtooth', 0.1, 0.12); }
+    };
+
+    const soundToggleBtn = document.getElementById('sound-toggle-btn');
+    function updateSoundBtn() {
+      soundToggleBtn.textContent = soundEnabled ? '🔊 Ses Açık' : '🔇 Sessiz';
+    }
+    updateSoundBtn();
+    soundToggleBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem('da_sound', soundEnabled ? 'on' : 'off');
+      updateSoundBtn();
+      if (soundEnabled) sfx.tick();
+    });
+
+    // KİŞİSEL İSTATİSTİKLER (localStorage)
+    function loadStats() {
+      try {
+        return JSON.parse(localStorage.getItem('da_stats')) || { wins: 0, streak: 0, fastest: null };
+      } catch {
+        return { wins: 0, streak: 0, fastest: null };
+      }
+    }
+
+    function saveStats(stats) {
+      localStorage.setItem('da_stats', JSON.stringify(stats));
+      renderStats();
+    }
+
+    function renderStats() {
+      const s = loadStats();
+      document.getElementById('stat-wins').textContent = s.wins;
+      document.getElementById('stat-streak').textContent = `${s.streak} 🔥`;
+      document.getElementById('stat-fastest').textContent = s.fastest ? `${s.fastest}s` : '-';
+    }
+    renderStats();
+
+    function recordFastest(sec) {
+      if (!sec) return;
+      const s = loadStats();
+      if (s.fastest === null || sec < s.fastest) {
+        s.fastest = sec;
+        saveStats(s);
+      }
+    }
+
+    function recordMatchResult(iWon) {
+      const s = loadStats();
+      if (iWon) {
+        s.wins += 1;
+        s.streak += 1;
+      } else {
+        s.streak = 0;
+      }
+      saveStats(s);
+    }
+
+    // DOM ELEMANLARI
     const homeScreen = document.getElementById('home-screen');
     const lobbyScreen = document.getElementById('lobby-screen');
+    const botSetupScreen = document.getElementById('bot-setup-screen');
     const gameScreen = document.getElementById('game-screen');
     const howToModal = document.getElementById('how-to-modal');
 
@@ -846,6 +1052,9 @@
     const guessInput = document.getElementById('guess-input');
     const guessAcList = document.getElementById('guess-ac-list');
     const guessBtn = document.getElementById('guess-btn');
+    const passBtn = document.getElementById('pass-btn');
+    const hintBtn = document.getElementById('hint-btn');
+    const hintBox = document.getElementById('hint-box');
     const teamAChip = document.getElementById('team-a-chip');
     const teamBChip = document.getElementById('team-b-chip');
     const timerEl = document.getElementById('timer');
@@ -853,29 +1062,81 @@
     const guessFeedback = document.getElementById('guess-feedback');
     const lobbyError = document.getElementById('lobby-error');
     const roomPillWrap = document.getElementById('room-pill-wrap');
-    const roomCodeLabel = document.getElementById('room-code-label');
-    const copyRoomBtn = document.getElementById('copy-room-btn');
+    const copyLinkBtn = document.getElementById('copy-link-btn');
 
     let myPlayerId = null;
     let currentRoomId = '';
     let isBotMode = false;
+    let onlineRandomMode = false;
+    let botDifficulty = 'medium';
+    let botRandomMode = false;
+    let wrongLockTimer = null;
 
-    // Ekran geçişleri
+    // URL'DEN DAVET LİNKİ KONTROLÜ (?lobi=KOD)
+    const urlParams = new URLSearchParams(window.location.search);
+    const inviteRoom = urlParams.get('lobi');
+    if (inviteRoom) {
+      roomIdInput.value = inviteRoom.toUpperCase().slice(0, 12);
+      homeScreen.classList.add('hidden');
+      lobbyScreen.classList.remove('hidden');
+      setTimeout(() => usernameInput.focus(), 150);
+    }
+
+    // SEÇENEK GRUPLARI
+    document.querySelectorAll('#online-mode-group .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#online-mode-group .seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        onlineRandomMode = btn.dataset.random === 'true';
+      });
+    });
+
+    document.querySelectorAll('#bot-diff-group .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#bot-diff-group .seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        botDifficulty = btn.dataset.diff;
+      });
+    });
+
+    document.querySelectorAll('#bot-mode-group .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#bot-mode-group .seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        botRandomMode = btn.dataset.random === 'true';
+      });
+    });
+
+    // EKRAN GEÇİŞLERİ
     document.getElementById('go-online-btn').addEventListener('click', () => {
       homeScreen.classList.add('hidden');
       lobbyScreen.classList.remove('hidden');
       setTimeout(() => usernameInput.focus(), 100);
     });
 
-    document.getElementById('play-bot-btn').addEventListener('click', () => {
-      const savedName = usernameInput.value.trim() || 'Sen';
-      socket.emit('start_bot_game', { username: savedName });
+    document.getElementById('go-bot-btn').addEventListener('click', () => {
+      homeScreen.classList.add('hidden');
+      botSetupScreen.classList.remove('hidden');
     });
 
     document.getElementById('back-home-btn').addEventListener('click', () => {
       lobbyScreen.classList.add('hidden');
       homeScreen.classList.remove('hidden');
       lobbyError.textContent = '';
+    });
+
+    document.getElementById('back-home-bot-btn').addEventListener('click', () => {
+      botSetupScreen.classList.add('hidden');
+      homeScreen.classList.remove('hidden');
+    });
+
+    document.getElementById('start-bot-confirm-btn').addEventListener('click', () => {
+      const savedName = usernameInput.value.trim() || 'Sen';
+      socket.emit('start_bot_game', {
+        username: savedName,
+        difficulty: botDifficulty,
+        randomMode: botRandomMode
+      });
     });
 
     document.getElementById('leave-game-btn').addEventListener('click', () => {
@@ -886,23 +1147,41 @@
       homeScreen.classList.remove('hidden');
     });
 
-    document.getElementById('how-to-btn').addEventListener('click', () => {
-      howToModal.classList.remove('hidden');
-    });
-
-    document.getElementById('close-modal-btn').addEventListener('click', () => {
-      howToModal.classList.add('hidden');
-    });
-
-    howToModal.addEventListener('click', (e) => {
-      if (e.target === howToModal) howToModal.classList.add('hidden');
-    });
+    document.getElementById('how-to-btn').addEventListener('click', () => howToModal.classList.remove('hidden'));
+    document.getElementById('close-modal-btn').addEventListener('click', () => howToModal.classList.add('hidden'));
+    howToModal.addEventListener('click', (e) => { if (e.target === howToModal) howToModal.classList.add('hidden'); });
 
     rematchBtn.addEventListener('click', () => {
       rematchBtn.disabled = true;
       rematchBtn.textContent = isBotMode ? 'Başlatılıyor...' : 'Rakip Bekleniyor...';
       socket.emit('request_rematch');
     });
+
+    passBtn.addEventListener('click', () => {
+      passBtn.disabled = true;
+      passBtn.textContent = isBotMode ? 'Geçiliyor...' : 'Pas İstendi...';
+      socket.emit('request_pass');
+    });
+
+    hintBtn.addEventListener('click', () => {
+      hintBtn.disabled = true;
+      socket.emit('request_hint');
+    });
+
+    // EMOJİ GÖNDERME
+    document.querySelectorAll('.emoji-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        socket.emit('send_emoji', { emoji: btn.dataset.emoji });
+      });
+    });
+
+    function showFloatingEmoji(emoji, senderName) {
+      const div = document.createElement('div');
+      div.className = 'floating-emoji';
+      div.innerHTML = `<span class="emo">${emoji}</span>${senderName ? `<span class="who">${escapeHtml(senderName)}</span>` : ''}`;
+      document.body.appendChild(div);
+      setTimeout(() => div.remove(), 1550);
+    }
 
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, m => ({
@@ -926,18 +1205,13 @@
       function updateActive() {
         const items = listEl.querySelectorAll('.ac-item');
         items.forEach((el, i) => el.classList.toggle('active', i === activeIndex));
-        if (activeIndex >= 0 && items[activeIndex]) {
-          items[activeIndex].scrollIntoView({ block: 'nearest' });
-        }
+        if (activeIndex >= 0 && items[activeIndex]) items[activeIndex].scrollIntoView({ block: 'nearest' });
       }
 
       function render(items) {
         results = items;
         activeIndex = -1;
-        if (!items.length) {
-          close();
-          return;
-        }
+        if (!items.length) { close(); return; }
 
         listEl.innerHTML = items.map((item, idx) => `
           <div class="ac-item" data-index="${idx}">
@@ -949,10 +1223,7 @@
           el.addEventListener('mousedown', (e) => {
             e.preventDefault();
             const item = results[Number(el.dataset.index)];
-            if (item) {
-              close();
-              onSelect(item);
-            }
+            if (item) { close(); onSelect(item); }
           });
         });
 
@@ -962,27 +1233,18 @@
       input.addEventListener('input', () => {
         const query = input.value.trim();
         clearTimeout(debounceTimer);
-
-        if (query.length < 2) {
-          close();
-          return;
-        }
+        if (query.length < 2) { close(); return; }
 
         debounceTimer = setTimeout(async () => {
           if (abortController) abortController.abort();
           abortController = new AbortController();
-
           listEl.innerHTML = `<div class="ac-loading">${loadingText}</div>`;
           listEl.classList.remove('hidden');
 
           try {
-            const res = await fetch(`${endpoint}?q=${encodeURIComponent(query)}`, {
-              signal: abortController.signal
-            });
+            const res = await fetch(`${endpoint}?q=${encodeURIComponent(query)}`, { signal: abortController.signal });
             const data = await res.json();
-            if (input.value.trim() === query) {
-              render(data);
-            }
+            if (input.value.trim() === query) render(data);
           } catch (err) {
             if (err.name !== 'AbortError') close();
           }
@@ -1013,10 +1275,7 @@
         }
       });
 
-      input.addEventListener('blur', () => {
-        setTimeout(close, 150);
-      });
-
+      input.addEventListener('blur', () => setTimeout(close, 150));
       return { close };
     }
 
@@ -1027,6 +1286,7 @@
     }
 
     function submitPlayerGuess(playerName, playerId = null) {
+      if (guessInput.disabled) return;
       if (!playerName || !playerName.trim()) return;
       socket.emit('submit_guess', { playerName: playerName.trim(), playerId });
       guessInput.value = '';
@@ -1054,17 +1314,17 @@
     document.getElementById('random-room-btn').addEventListener('click', () => {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let code = '';
-      for (let i = 0; i < 5; i++) {
-        code += chars[Math.floor(Math.random() * chars.length)];
-      }
+      for (let i = 0; i < 5; i++) code += chars[Math.floor(Math.random() * chars.length)];
       roomIdInput.value = code;
     });
 
-    copyRoomBtn.addEventListener('click', () => {
+    // TEK TIKLA DAVET LİNKİ KOPYALA
+    copyLinkBtn.addEventListener('click', () => {
       if (!currentRoomId) return;
-      navigator.clipboard.writeText(currentRoomId).then(() => {
-        copyRoomBtn.textContent = '✅ Kopyalandı';
-        setTimeout(() => { copyRoomBtn.textContent = '📋 Kopyala'; }, 1800);
+      const inviteUrl = `${window.location.origin}/?lobi=${encodeURIComponent(currentRoomId)}`;
+      navigator.clipboard.writeText(inviteUrl).then(() => {
+        copyLinkBtn.textContent = '✅ Link Kopyalandı';
+        setTimeout(() => { copyLinkBtn.textContent = '🔗 Davet Linki'; }, 2000);
       });
     });
 
@@ -1097,13 +1357,12 @@
       timerEl.textContent = timeLeft;
       const pct = Math.max(0, (timeLeft / 30) * 100);
       timerBar.style.width = pct + '%';
-
       timerEl.classList.remove('warn', 'danger');
       timerBar.classList.remove('warn', 'danger');
-
       if (timeLeft <= 5) {
         timerEl.classList.add('danger');
         timerBar.classList.add('danger');
+        if (timeLeft > 0) sfx.tick();
       } else if (timeLeft <= 10) {
         timerEl.classList.add('warn');
         timerBar.classList.add('warn');
@@ -1114,31 +1373,18 @@
       const username = usernameInput.value.trim();
       const roomId = roomIdInput.value.trim();
       lobbyError.textContent = '';
-
       if (!username || !roomId) {
         lobbyError.textContent = 'Lütfen kullanıcı adı ve lobi kodu gir.';
         return;
       }
-      socket.emit('join_room', { roomId, username });
+      socket.emit('join_room', { roomId, username, randomMode: onlineRandomMode });
     });
 
-    roomIdInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') document.getElementById('join-btn').click();
-    });
+    roomIdInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('join-btn').click(); });
+    teamBtn.addEventListener('click', () => { teamAC.close(); submitTeamSelection(teamInput.value); });
+    guessBtn.addEventListener('click', () => { guessAC.close(); submitPlayerGuess(guessInput.value); });
 
-    teamBtn.addEventListener('click', () => {
-      teamAC.close();
-      submitTeamSelection(teamInput.value);
-    });
-
-    guessBtn.addEventListener('click', () => {
-      guessAC.close();
-      submitPlayerGuess(guessInput.value);
-    });
-
-    socket.on('error_msg', (msg) => {
-      lobbyError.textContent = msg;
-    });
+    socket.on('error_msg', (msg) => { lobbyError.textContent = msg; });
 
     socket.on('joined_success', ({ roomId, playerId, isBotMode: botFlag }) => {
       myPlayerId = playerId;
@@ -1146,24 +1392,33 @@
       isBotMode = Boolean(botFlag);
 
       if (isBotMode) {
-        roomPillWrap.textContent = '🤖 Bilgisayara Karşı';
-        copyRoomBtn.classList.add('hidden');
+        roomPillWrap.textContent = '🤖 Bot Maçı';
+        copyLinkBtn.classList.add('hidden');
       } else {
-        roomPillWrap.innerHTML = `Lobi: <span id="room-code-label">${escapeHtml(roomId)}</span>`;
-        copyRoomBtn.classList.remove('hidden');
+        roomPillWrap.innerHTML = `Lobi: <span>${escapeHtml(roomId)}</span>`;
+        copyLinkBtn.classList.remove('hidden');
       }
 
       homeScreen.classList.add('hidden');
       lobbyScreen.classList.add('hidden');
+      botSetupScreen.classList.add('hidden');
       gameScreen.classList.remove('hidden');
       gameoverPhase.classList.add('hidden');
       if (!isBotMode) {
-        statusBox.textContent = `Lobi (${roomId}) hazır! Kodu arkadaşına gönderip katılmasını bekle.`;
+        statusBox.textContent = `Lobi (${roomId}) hazır! Davet linkini arkadaşına gönder.`;
       }
     });
 
-    socket.on('room_update', ({ players }) => {
+    socket.on('room_update', ({ players }) => renderScoreboard(players));
+
+    socket.on('random_loading', ({ message, players }) => {
+      teamAC.close();
+      guessAC.close();
       renderScoreboard(players);
+      statusBox.textContent = message;
+      teamPhase.classList.add('hidden');
+      guessPhase.classList.add('hidden');
+      gameoverPhase.classList.add('hidden');
     });
 
     socket.on('phase_team_select', ({ message, players }) => {
@@ -1178,6 +1433,7 @@
       teamInput.disabled = false;
       teamBtn.disabled = false;
       guessFeedback.textContent = '';
+      hintBox.textContent = '';
       teamInput.focus();
     });
 
@@ -1185,44 +1441,101 @@
       teamAC.close();
       statusBox.textContent = isBotMode
         ? `Takımın (${teamName}) alındı. Bilgisayar eşleşen rakip takımı seçiyor...`
-        : `Takımın (${teamName}) alındı. Rakibin takımı bekleniyor ve ortak oyuncular taranıyor...`;
+        : `Takımın (${teamName}) alındı. Rakip bekleniyor ve ortak oyuncular taranıyor...`;
       teamInput.disabled = true;
       teamBtn.disabled = true;
     });
 
-    socket.on('phase_guessing', ({ teamA, teamB, commonCount, timeLeft }) => {
+    socket.on('phase_guessing', ({ teamA, teamB, commonCount, timeLeft, bannerMsg, hintAvailable }) => {
       teamAC.close();
       guessAC.close();
+      clearTimeout(wrongLockTimer);
       teamPhase.classList.add('hidden');
       gameoverPhase.classList.add('hidden');
       guessPhase.classList.remove('hidden');
+
       teamAChip.textContent = teamA;
       teamBChip.textContent = teamB;
-      statusBox.textContent = `Ortak futbolcu bulundu! (${commonCount} olası isim var). İlk bulan puanı alır!`;
+      statusBox.textContent = bannerMsg
+        ? `${bannerMsg} (${commonCount} ortak futbolcu)`
+        : `Ortak futbolcu bulundu! (${commonCount} olası isim var). İlk bulan puanı alır!`;
+
+      guessInput.disabled = false;
+      guessBtn.disabled = false;
+      guessFeedback.textContent = '';
+      hintBox.textContent = '';
+
+      passBtn.disabled = false;
+      passBtn.textContent = '⏭️ Pas Geç';
+
+      if (hintAvailable) {
+        hintBtn.classList.remove('hidden');
+        hintBtn.disabled = false;
+      } else {
+        hintBtn.classList.add('hidden');
+      }
+
       updateTimerUI(timeLeft);
+      sfx.whistle();
       guessInput.focus();
     });
 
-    socket.on('timer_tick', ({ timeLeft }) => {
-      updateTimerUI(timeLeft);
-    });
+    socket.on('timer_tick', ({ timeLeft }) => updateTimerUI(timeLeft));
 
+    // YANLIŞ TAHMİNDE 2 SANİYE KİLİT
     socket.on('wrong_guess', ({ guess }) => {
-      guessFeedback.textContent = `"${guess}" yanlış cevap, tekrar dene!`;
+      sfx.wrong();
+      guessFeedback.textContent = `"${guess}" yanlış! (2 saniye kilit)`;
+      guessInput.disabled = true;
+      guessBtn.disabled = true;
       guessInput.classList.remove('shake');
       void guessInput.offsetWidth;
       guessInput.classList.add('shake');
+
+      clearTimeout(wrongLockTimer);
+      wrongLockTimer = setTimeout(() => {
+        guessInput.disabled = false;
+        guessBtn.disabled = false;
+        guessInput.focus();
+      }, 2000);
     });
 
-    socket.on('game_over', ({ winner, lastAnswer, players }) => {
+    socket.on('round_won', ({ winnerId, elapsedSec, players }) => {
+      renderScoreboard(players);
+      if (winnerId === myPlayerId) {
+        sfx.win();
+        recordFastest(elapsedSec);
+      }
+    });
+
+    socket.on('pass_status', ({ message }) => {
+      guessFeedback.textContent = message;
+    });
+
+    socket.on('hint_received', ({ hint }) => {
+      hintBox.textContent = hint;
+    });
+
+    socket.on('receive_emoji', ({ emoji, senderName }) => {
+      showFloatingEmoji(emoji, senderName);
+    });
+
+    socket.on('game_over', ({ winner, lastAnswer, elapsedSec, players }) => {
       teamAC.close();
       guessAC.close();
+      clearTimeout(wrongLockTimer);
       renderScoreboard(players);
       teamPhase.classList.add('hidden');
       guessPhase.classList.add('hidden');
       gameoverPhase.classList.remove('hidden');
 
       const iWon = winner.id === myPlayerId;
+      recordMatchResult(iWon);
+      if (iWon) {
+        sfx.win();
+        recordFastest(elapsedSec);
+      }
+
       gameoverIcon.textContent = iWon ? '🏆' : '🥈';
       winnerTitle.textContent = iWon ? 'KAZANDIN!' : `${winner.name} KAZANDI!`;
       winnerTitle.classList.toggle('lose', !iWon);
@@ -1234,9 +1547,7 @@
       rematchInfo.textContent = '';
     });
 
-    socket.on('rematch_status', ({ message }) => {
-      rematchInfo.textContent = message;
-    });
+    socket.on('rematch_status', ({ message }) => { rematchInfo.textContent = message; });
 
     socket.on('opponent_left', ({ message, players }) => {
       teamAC.close();
