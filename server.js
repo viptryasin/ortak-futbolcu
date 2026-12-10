@@ -471,7 +471,24 @@ io.on('connection', (socket) => {
       socket.emit('wrong_guess', { guess: playerName.trim() });
     }
   });
+socket.on('request_rematch', () => {
+    const room = rooms[socket.roomId];
+    if (!room || room.phase !== 'GAME_OVER') return;
 
+    if (!room.rematchVotes) room.rematchVotes = new Set();
+    room.rematchVotes.add(socket.id);
+
+    if (room.rematchVotes.size >= 2 && room.players.length === 2) {
+      room.players.forEach(p => { p.score = 0; });
+      room.rematchVotes.clear();
+      resetToTeamSelection(room.id, '🔥 Yeni maç başladı! İlk 5 puana ulaşan kazanır. Takımları girin.');
+    } else {
+      const voter = room.players.find(p => p.id === socket.id);
+      io.to(room.id).emit('rematch_status', {
+        message: `${voter ? voter.name : 'Bir oyuncu'} tekrar oynamak istiyor (${room.rematchVotes.size}/2)...`
+      });
+    }
+  });
   socket.on('disconnect', () => {
     const roomId = socket.roomId;
     if (!roomId || !rooms[roomId]) return;
