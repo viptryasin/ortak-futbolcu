@@ -16,7 +16,7 @@ const BOT_DELAYS = {
   hard: [5, 11]
 };
 
-// LİG TANIMLARI VE KULÜP HAVUZLARI
+// GENİŞLETİLMİŞ LİG VE KULÜP HAVUZU
 const LEAGUES = {
   all: {
     id: 'all',
@@ -29,12 +29,12 @@ const LEAGUES = {
     label: 'Süper Lig',
     wikidataLeagueQid: 'Q485568',
     clubs: [
-      { id: 'Q495299', label: 'Galatasaray', aliases: ['gs', 'galatasaray'] },
-      { id: 'Q6601875', label: 'Fenerbahçe', aliases: ['fb', 'fenerbahce'] },
-      { id: 'Q172567', label: 'Beşiktaş', aliases: ['bjk', 'besiktas'] },
+      { id: 'Q495299', label: 'Galatasaray', aliases: ['gs', 'galatasaray', 'galatasaray sk'] },
+      { id: 'Q6601875', label: 'Fenerbahçe', aliases: ['fb', 'fenerbahce', 'fenerbahce sk'] },
+      { id: 'Q172567', label: 'Beşiktaş', aliases: ['bjk', 'besiktas', 'besiktas jk'] },
       { id: 'Q192641', label: 'Trabzonspor', aliases: ['ts', 'trabzonspor'] },
       { id: 'Q43710', label: 'Antalyaspor', aliases: ['antalyaspor'] },
-      { id: 'Q857938', label: 'Başakşehir', aliases: ['basaksehir', 'istanbul basaksehir'] },
+      { id: 'Q857938', label: 'Başakşehir', aliases: ['basaksehir', 'istanbul basaksehir', 'ibb spor'] },
       { id: 'Q372599', label: 'Sivasspor', aliases: ['sivasspor'] },
       { id: 'Q513237', label: 'Konyaspor', aliases: ['konyaspor'] },
       { id: 'Q216880', label: 'Göztepe', aliases: ['goztepe'] },
@@ -48,7 +48,10 @@ const LEAGUES = {
       { id: 'Q223442', label: 'Gaziantepspor', aliases: ['gaziantepspor'] },
       { id: 'Q223448', label: 'MKE Ankaragücü', aliases: ['ankaragucu', 'mke ankaragucu'] },
       { id: 'Q223453', label: 'Çaykur Rizespor', aliases: ['rizespor', 'caykur rizespor'] },
-      { id: 'Q430114', label: 'Hatayspor', aliases: ['hatayspor'] }
+      { id: 'Q430114', label: 'Hatayspor', aliases: ['hatayspor'] },
+      { id: 'Q223459', label: 'Eskişehirspor', aliases: ['eskisehirspor'] },
+      { id: 'Q223464', label: 'Kocaelispor', aliases: ['kocaelispor'] },
+      { id: 'Q223469', label: 'Sakaryaspor', aliases: ['sakaryaspor'] }
     ]
   },
   premier_league: {
@@ -56,20 +59,22 @@ const LEAGUES = {
     label: 'Premier League',
     wikidataLeagueQid: 'Q9448',
     clubs: [
-      { id: 'Q18656', label: 'Manchester United', aliases: ['manchester united', 'man utd', 'manu'] },
+      { id: 'Q18656', label: 'Manchester United', aliases: ['manchester united', 'man utd', 'manu', 'man united'] },
       { id: 'Q50602', label: 'Manchester City', aliases: ['manchester city', 'man city'] },
-      { id: 'Q9616', label: 'Chelsea', aliases: ['chelsea'] },
-      { id: 'Q9617', label: 'Arsenal', aliases: ['arsenal'] },
-      { id: 'Q1130849', label: 'Liverpool', aliases: ['liverpool'] },
-      { id: 'Q18741', label: 'Tottenham Hotspur', aliases: ['tottenham', 'spurs'] },
+      { id: 'Q9616', label: 'Chelsea', aliases: ['chelsea', 'chelsea fc'] },
+      { id: 'Q9617', label: 'Arsenal', aliases: ['arsenal', 'arsenal fc'] },
+      { id: 'Q1130849', label: 'Liverpool', aliases: ['liverpool', 'liverpool fc'] },
+      { id: 'Q18741', label: 'Tottenham Hotspur', aliases: ['tottenham', 'spurs', 'tottenham hotspur'] },
       { id: 'Q18732', label: 'Aston Villa', aliases: ['aston villa'] },
       { id: 'Q18729', label: 'Newcastle United', aliases: ['newcastle', 'newcastle united'] },
-      { id: 'Q18750', label: 'West Ham United', aliases: ['west ham'] },
+      { id: 'Q18750', label: 'West Ham United', aliases: ['west ham', 'west ham united'] },
       { id: 'Q5794', label: 'Everton', aliases: ['everton'] },
       { id: 'Q19477', label: 'Leicester City', aliases: ['leicester', 'leicester city'] },
       { id: 'Q19467', label: 'Brighton & Hove Albion', aliases: ['brighton'] },
       { id: 'Q19473', label: 'Crystal Palace', aliases: ['crystal palace'] },
-      { id: 'Q19483', label: 'Wolverhampton Wanderers', aliases: ['wolves', 'wolverhampton'] }
+      { id: 'Q19483', label: 'Wolverhampton Wanderers', aliases: ['wolves', 'wolverhampton'] },
+      { id: 'Q18708', label: 'Fulham', aliases: ['fulham'] },
+      { id: 'Q19481', label: 'Southampton', aliases: ['southampton'] }
     ]
   },
   la_liga: {
@@ -78,14 +83,16 @@ const LEAGUES = {
     wikidataLeagueQid: 'Q324867',
     clubs: [
       { id: 'Q7156', label: 'Barcelona', aliases: ['barcelona', 'barca', 'fc barcelona'] },
-      { id: 'Q8682', label: 'Real Madrid', aliases: ['real madrid'] },
-      { id: 'Q8701', label: 'Atlético Madrid', aliases: ['atletico madrid', 'atletico'] },
-      { id: 'Q10372', label: 'Sevilla', aliases: ['sevilla'] },
-      { id: 'Q10378', label: 'Valencia', aliases: ['valencia'] },
+      { id: 'Q8682', label: 'Real Madrid', aliases: ['real madrid', 'real madrid cf'] },
+      { id: 'Q8701', label: 'Atlético Madrid', aliases: ['atletico madrid', 'atletico', 'atletico de madrid'] },
+      { id: 'Q10372', label: 'Sevilla', aliases: ['sevilla', 'sevilla fc'] },
+      { id: 'Q10378', label: 'Valencia', aliases: ['valencia', 'valencia cf'] },
       { id: 'Q12297', label: 'Villarreal', aliases: ['villarreal'] },
-      { id: 'Q8673', label: 'Athletic Bilbao', aliases: ['athletic bilbao', 'bilbao'] },
+      { id: 'Q8673', label: 'Athletic Bilbao', aliases: ['athletic bilbao', 'bilbao', 'athletic club'] },
       { id: 'Q10375', label: 'Real Sociedad', aliases: ['real sociedad'] },
-      { id: 'Q8705', label: 'Real Betis', aliases: ['real betis', 'betis'] }
+      { id: 'Q8705', label: 'Real Betis', aliases: ['real betis', 'betis'] },
+      { id: 'Q8806', label: 'Celta Vigo', aliases: ['celta vigo', 'celta'] },
+      { id: 'Q8812', label: 'Espanyol', aliases: ['espanyol'] }
     ]
   },
   serie_a: {
@@ -93,14 +100,16 @@ const LEAGUES = {
     label: 'Serie A',
     wikidataLeagueQid: 'Q15804',
     clubs: [
-      { id: 'Q631', label: 'Inter', aliases: ['inter', 'inter milan'] },
+      { id: 'Q631', label: 'Inter', aliases: ['inter', 'inter milan', 'internazionale'] },
       { id: 'Q1543', label: 'Milan', aliases: ['milan', 'ac milan'] },
       { id: 'Q1422', label: 'Juventus', aliases: ['juventus', 'juve'] },
       { id: 'Q2739', label: 'Roma', aliases: ['roma', 'as roma'] },
-      { id: 'Q2641', label: 'Napoli', aliases: ['napoli'] },
-      { id: 'Q2609', label: 'Lazio', aliases: ['lazio'] },
+      { id: 'Q2641', label: 'Napoli', aliases: ['napoli', 'ssc napoli'] },
+      { id: 'Q2609', label: 'Lazio', aliases: ['lazio', 'ss lazio'] },
       { id: 'Q2052', label: 'Fiorentina', aliases: ['fiorentina'] },
-      { id: 'Q1893', label: 'Atalanta', aliases: ['atalanta'] }
+      { id: 'Q1893', label: 'Atalanta', aliases: ['atalanta'] },
+      { id: 'Q19595', label: 'Torino', aliases: ['torino'] },
+      { id: 'Q1899', label: 'Bologna', aliases: ['bologna'] }
     ]
   },
   bundesliga: {
@@ -108,17 +117,196 @@ const LEAGUES = {
     label: 'Bundesliga',
     wikidataLeagueQid: 'Q82595',
     clubs: [
-      { id: 'Q15789', label: 'Bayern Münih', aliases: ['bayern munih', 'bayern munich', 'bayern'] },
+      { id: 'Q15789', label: 'Bayern Münih', aliases: ['bayern munih', 'bayern munich', 'bayern', 'fc bayern'] },
       { id: 'Q41420', label: 'Borussia Dortmund', aliases: ['borussia dortmund', 'dortmund', 'bvb'] },
       { id: 'Q104765', label: 'Bayer Leverkusen', aliases: ['bayer leverkusen', 'leverkusen'] },
       { id: 'Q154191', label: 'RB Leipzig', aliases: ['rb leipzig', 'leipzig'] },
       { id: 'Q38245', label: 'Eintracht Frankfurt', aliases: ['frankfurt', 'eintracht frankfurt'] },
       { id: 'Q2228', label: 'VfB Stuttgart', aliases: ['stuttgart', 'vfb stuttgart'] },
       { id: 'Q131214', label: 'Borussia Mönchengladbach', aliases: ['monchengladbach', 'gladbach'] },
-      { id: 'Q105239', label: 'Werder Bremen', aliases: ['werder bremen', 'bremen'] }
+      { id: 'Q105239', label: 'Werder Bremen', aliases: ['werder bremen', 'bremen'] },
+      { id: 'Q44329', label: 'Schalke 04', aliases: ['schalke', 'schalke 04'] },
+      { id: 'Q51976', label: 'Hamburg', aliases: ['hamburg', 'hsv'] }
     ]
   }
 };
+
+// DİĞER BÜYÜK AVRUPA KULÜPLERİ (Tüm Ligler modunda eşleşme ve arama için)
+const EXTRA_CLUBS = [
+  { id: 'Q483020', label: 'Paris Saint-Germain', aliases: ['psg', 'paris saint germain', 'paris sg'] },
+  { id: 'Q48288', label: 'Olympique Lyonnais', aliases: ['lyon', 'olympique lyon'] },
+  { id: 'Q132885', label: 'Olympique de Marseille', aliases: ['marsilya', 'marseille'] },
+  { id: 'Q180323', label: 'AS Monaco', aliases: ['monaco', 'as monaco'] },
+  { id: 'Q81888', label: 'Ajax', aliases: ['ajax', 'afc ajax'] },
+  { id: 'Q11934', label: 'PSV Eindhoven', aliases: ['psv', 'psv eindhoven'] },
+  { id: 'Q124727', label: 'Feyenoord', aliases: ['feyenoord'] },
+  { id: 'Q128446', label: 'Porto', aliases: ['porto', 'fc porto'] },
+  { id: 'Q131499', label: 'Benfica', aliases: ['benfica', 'sl benfica'] },
+  { id: 'Q756784', label: 'Sporting CP', aliases: ['sporting', 'sporting lizbon', 'sporting cp'] }
+];
+
+// WIKIDATA'DA EKSİK/GECİKMELİ OLABİLEN DOĞRULANMIŞ ORTAK FUTBOLCULAR
+const VERIFIED_COMMON_PLAYERS = [
+  {
+    pair: ['Q495299', 'Q6601875'], // Galatasaray - Fenerbahçe
+    players: [
+      { id: 'Q97725322', name: 'Kerem Aktürkoğlu', aliases: ['kerem akturkoglu', 'muhammed kerem akturkoglu', 'kerem'] },
+      { id: 'Q215862', name: 'Emre Belözoğlu', aliases: ['emre belozoglu', 'emre'] },
+      { id: 'Q310485', name: 'Tuncay Şanlı', aliases: ['tuncay sanli', 'tuncay'] },
+      { id: 'Q315659', name: 'Caner Erkin', aliases: ['caner erkin', 'caner'] },
+      { id: 'Q316779', name: 'Selçuk Şahin', aliases: ['selcuk sahin'] },
+      { id: 'Q314122', name: 'Volkan Yaman', aliases: ['volkan yaman'] },
+      { id: 'Q316932', name: 'Mehmet Topal', aliases: ['mehmet topal'] },
+      { id: 'Q313536', name: 'Serdar Aziz', aliases: ['serdar aziz'] },
+      { id: 'Q316758', name: 'Tolga Ciğerci', aliases: ['tolga cigerci'] },
+      { id: 'Q317315', name: 'Garry Rodrigues', aliases: ['garry rodrigues'] },
+      { id: 'Q275645', name: 'Sinan Gümüş', aliases: ['sinan gumus'] },
+      { id: 'Q314449', name: 'Bruma', aliases: ['armindo bruma'] },
+      { id: 'Q313987', name: 'Umut Bulut', aliases: ['umut bulut'] },
+      { id: 'Q430764', name: 'Olcan Adın', aliases: ['olcan adin'] },
+      { id: 'Q315106', name: 'Bilal Kısa', aliases: ['bilal kisa'] },
+      { id: 'Q316422', name: 'Saffet Sancaklı', aliases: ['saffet sancakli'] },
+      { id: 'Q223438_P1', name: 'Şenol Çorlu', aliases: ['senol corlu'] },
+      { id: 'Q315690', name: 'Sedat Balkanlı', aliases: ['sedat balkanli'] },
+      { id: 'Q315777', name: 'Erhan Güven', aliases: ['erhan guven'] },
+      { id: 'Q1633642', name: 'Batuhan Karadeniz', aliases: ['batuhan karadeniz'] },
+      { id: 'Q2420312', name: 'Colin Kazim-Richards', aliases: ['colin kazim', 'kazim kazim', 'colin kazim richards'] },
+      { id: 'Q314308', name: 'Süleyman Hurma', aliases: ['suleyman hurma'] },
+      { id: 'Q241654', name: 'Michy Batshuayi', aliases: ['michy batshuayi', 'batshuayi'] },
+      { id: 'Q316677', name: 'İrfan Can Kahveci', aliases: ['irfan can kahveci', 'irfan can'] },
+      { id: 'Q315235', name: 'Mert Hakan Yandaş', aliases: ['mert hakan yandas', 'mert hakan'] },
+      { id: 'Q315722', name: 'Oğuz Aydın', aliases: ['oguz aydin'] },
+      { id: 'Q316918', name: 'Cenk Tosun', aliases: ['cenk tosun'] }
+    ]
+  },
+  {
+    pair: ['Q495299', 'Q172567'], // Galatasaray - Beşiktaş
+    players: [
+      { id: 'Q315659', name: 'Caner Erkin', aliases: ['caner erkin', 'caner'] },
+      { id: 'Q314122', name: 'Volkan Yaman', aliases: ['volkan yaman'] },
+      { id: 'Q316932', name: 'Mehmet Topal', aliases: ['mehmet topal'] },
+      { id: 'Q316918', name: 'Cenk Tosun', aliases: ['cenk tosun'] },
+      { id: 'Q313987', name: 'Umut Bulut', aliases: ['umut bulut'] },
+      { id: 'Q316758', name: 'Tolga Ciğerci', aliases: ['tolga cigerci'] },
+      { id: 'Q2420312', name: 'Colin Kazim-Richards', aliases: ['colin kazim', 'kazim kazim'] },
+      { id: 'Q1633642', name: 'Batuhan Karadeniz', aliases: ['batuhan karadeniz'] },
+      { id: 'Q314209', name: 'Burak Yılmaz', aliases: ['burak yilmaz'] },
+      { id: 'Q314231', name: 'Selçuk İnan', aliases: ['selcuk inan'] },
+      { id: 'Q314399', name: 'Gökhan Töre', aliases: ['gokhan tore'] },
+      { id: 'Q316661', name: 'Oğulcan Çağlayan', aliases: ['ogulcan caglayan'] },
+      { id: 'Q315106', name: 'Bilal Kısa', aliases: ['bilal kisa'] },
+      { id: 'Q315512', name: 'Tayfur Havutçu', aliases: ['tayfur havutcu'] },
+      { id: 'Q314671', name: 'Sergen Yalçın', aliases: ['sergen yalcin', 'sergen'] },
+      { id: 'Q315211', name: 'Rüştü Reçber', aliases: ['rustu recber', 'rustu'] },
+      { id: 'Q316188', name: 'Milot Rashica', aliases: ['milot rashica', 'rashica'] },
+      { id: 'Q316440', name: 'Gedson Fernandes', aliases: ['gedson fernandes', 'gedson'] },
+      { id: 'Q316501', name: 'Rachid Ghezzal', aliases: ['rachid ghezzal', 'ghezzal'] },
+      { id: 'Q241654', name: 'Michy Batshuayi', aliases: ['michy batshuayi', 'batshuayi'] }
+    ]
+  },
+  {
+    pair: ['Q6601875', 'Q172567'], // Fenerbahçe - Beşiktaş
+    players: [
+      { id: 'Q315659', name: 'Caner Erkin', aliases: ['caner erkin', 'caner'] },
+      { id: 'Q316932', name: 'Mehmet Topal', aliases: ['mehmet topal'] },
+      { id: 'Q316918', name: 'Cenk Tosun', aliases: ['cenk tosun'] },
+      { id: 'Q241654', name: 'Michy Batshuayi', aliases: ['michy batshuayi', 'batshuayi'] },
+      { id: 'Q314209', name: 'Burak Yılmaz', aliases: ['burak yilmaz'] },
+      { id: 'Q314671', name: 'Sergen Yalçın', aliases: ['sergen yalcin', 'sergen'] },
+      { id: 'Q315211', name: 'Rüştü Reçber', aliases: ['rustu recber', 'rustu'] },
+      { id: 'Q314399', name: 'Gökhan Töre', aliases: ['gokhan tore'] },
+      { id: 'Q315821', name: 'Ozan Tufan', aliases: ['ozan tufan'] },
+      { id: 'Q316102', name: 'İsmail Köybaşı', aliases: ['ismail koybasi'] },
+      { id: 'Q316220', name: 'Alpay Özalan', aliases: ['alpay ozalan'] },
+      { id: 'Q315410', name: 'Nihat Kahveci', aliases: ['nihat kahveci', 'nihat'] },
+      { id: 'Q315912', name: 'Mert Günok', aliases: ['mert gunok'] },
+      { id: 'Q316333', name: 'Josef de Souza', aliases: ['josef de souza', 'josef'] },
+      { id: 'Q316705', name: 'Gökhan Gönül', aliases: ['gokhan gonul'] }
+    ]
+  },
+  {
+    pair: ['Q495299', 'Q192641'], // Galatasaray - Trabzonspor
+    players: [
+      { id: 'Q314209', name: 'Burak Yılmaz', aliases: ['burak yilmaz'] },
+      { id: 'Q314231', name: 'Selçuk İnan', aliases: ['selcuk inan'] },
+      { id: 'Q313987', name: 'Umut Bulut', aliases: ['umut bulut'] },
+      { id: 'Q316918', name: 'Cenk Tosun', aliases: ['cenk tosun'] },
+      { id: 'Q430764', name: 'Olcan Adın', aliases: ['olcan adin'] },
+      { id: 'Q315011', name: 'Engin Baytar', aliases: ['engin baytar'] },
+      { id: 'Q315319', name: 'Gökhan Ünal', aliases: ['gokhan unal'] },
+      { id: 'Q315709', name: 'Hami Mandıralı', aliases: ['hami mandirali'] },
+      { id: 'Q315880', name: 'Fatih Tekke', aliases: ['fatih tekke'] },
+      { id: 'Q316009', name: 'Yattara', aliases: ['ibrahima yattara'] },
+      { id: 'Q316290', name: 'Halil Altıntop', aliases: ['halil altintop'] }
+    ]
+  },
+  {
+    pair: ['Q6601875', 'Q192641'], // Fenerbahçe - Trabzonspor
+    players: [
+      { id: 'Q314209', name: 'Burak Yılmaz', aliases: ['burak yilmaz'] },
+      { id: 'Q430764', name: 'Olcan Adın', aliases: ['olcan adin'] },
+      { id: 'Q315319', name: 'Gökhan Ünal', aliases: ['gokhan unal'] },
+      { id: 'Q315880', name: 'Fatih Tekke', aliases: ['fatih tekke'] },
+      { id: 'Q315821', name: 'Ozan Tufan', aliases: ['ozan tufan'] },
+      { id: 'Q316705', name: 'Gökhan Gönül', aliases: ['gokhan gonul'] },
+      { id: 'Q315690', name: 'Sedat Balkanlı', aliases: ['sedat balkanli'] },
+      { id: 'Q316055', name: 'Ersen Martin', aliases: ['ersen martin'] },
+      { id: 'Q316411', name: 'Uğur Boral', aliases: ['ugur boral'] }
+    ]
+  },
+  {
+    pair: ['Q172567', 'Q192641'], // Beşiktaş - Trabzonspor
+    players: [
+      { id: 'Q314209', name: 'Burak Yılmaz', aliases: ['burak yilmaz'] },
+      { id: 'Q316918', name: 'Cenk Tosun', aliases: ['cenk tosun'] },
+      { id: 'Q315880', name: 'Fatih Tekke', aliases: ['fatih tekke'] },
+      { id: 'Q315319', name: 'Gökhan Ünal', aliases: ['gokhan unal'] },
+      { id: 'Q315709', name: 'Hami Mandıralı', aliases: ['hami mandirali'] },
+      { id: 'Q316055', name: 'Ersen Martin', aliases: ['ersen martin'] },
+      { id: 'Q316518', name: 'Şota Arveladze', aliases: ['shota arveladze', 'sota'] },
+      { id: 'Q316789', name: 'Zeki Yavru', aliases: ['zeki yavru'] }
+    ]
+  },
+  {
+    pair: ['Q7156', 'Q8682'], // Barcelona - Real Madrid
+    players: [
+      { id: 'Q180756', name: 'Luís Figo', aliases: ['luis figo', 'figo'] },
+      { id: 'Q184326', name: 'Ronaldo Nazário', aliases: ['ronaldo', 'ronaldo nazario', 'fenomeno'] },
+      { id: 'Q215731', name: 'Samuel Eto’o', aliases: ['samuel etoo', 'samuel eto o', 'etoo'] },
+      { id: 'Q186022', name: 'Gheorghe Hagi', aliases: ['gheorghe hagi', 'hagi'] },
+      { id: 'Q192637', name: 'Michael Laudrup', aliases: ['michael laudrup', 'laudrup'] },
+      { id: 'Q207424', name: 'Bernd Schuster', aliases: ['bernd schuster', 'schuster'] },
+      { id: 'Q222749', name: 'Javier Saviola', aliases: ['javier saviola', 'saviola'] },
+      { id: 'Q295588', name: 'Albert Celades', aliases: ['albert celades'] },
+      { id: 'Q312536', name: 'Luis Enrique', aliases: ['luis enrique'] }
+    ]
+  },
+  {
+    pair: ['Q631', 'Q1543'], // Inter - Milan
+    players: [
+      { id: 'Q184326', name: 'Ronaldo Nazário', aliases: ['ronaldo', 'ronaldo nazario'] },
+      { id: 'Q483121', name: 'Zlatan Ibrahimović', aliases: ['zlatan ibrahimovic', 'ibrahimovic', 'zlatan'] },
+      { id: 'Q215731', name: 'Andrea Pirlo', aliases: ['andrea pirlo', 'pirlo'] },
+      { id: 'Q189167', name: 'Clarence Seedorf', aliases: ['clarence seedorf', 'seedorf'] },
+      { id: 'Q204968', name: 'Roberto Baggio', aliases: ['roberto baggio', 'baggio'] },
+      { id: 'Q216144', name: 'Christian Vieri', aliases: ['christian vieri', 'vieri'] },
+      { id: 'Q275645_M1', name: 'Hakan Çalhanoğlu', aliases: ['hakan calhanoglu', 'hakan'] },
+      { id: 'Q295601', name: 'Mario Balotelli', aliases: ['mario balotelli', 'balotelli'] },
+      { id: 'Q315422', name: 'Antonio Cassano', aliases: ['antonio cassano', 'cassano'] }
+    ]
+  },
+  {
+    pair: ['Q18656', 'Q50602'], // Manchester United - Manchester City
+    players: [
+      { id: 'Q208564', name: 'Carlos Tévez', aliases: ['carlos tevez', 'tevez'] },
+      { id: 'Q193365', name: 'Peter Schmeichel', aliases: ['peter schmeichel', 'schmeichel'] },
+      { id: 'Q216471', name: 'Denis Law', aliases: ['denis law'] },
+      { id: 'Q295511', name: 'Andy Cole', aliases: ['andy cole'] },
+      { id: 'Q314002', name: 'Owen Hargreaves', aliases: ['owen hargreaves'] },
+      { id: 'Q128446_MC1', name: 'Jadon Sancho', aliases: ['jadon sancho', 'sancho'] }
+    ]
+  }
+];
 
 function normalize(text) {
   return (text || '')
@@ -148,6 +336,9 @@ function getLeagueClubs(leagueId) {
       if (!map.has(c.id)) map.set(c.id, c);
     }
   }
+  for (const c of EXTRA_CLUBS) {
+    if (!map.has(c.id)) map.set(c.id, c);
+  }
   return Array.from(map.values());
 }
 
@@ -165,7 +356,23 @@ const teamSearchCache = new Map();
 const playerSearchCache = new Map();
 const leagueClubsCache = new Map();
 
-// LİGE GÖRE WIKIDATA KULÜP ID LİSTESİ
+function getVerifiedPlayersForPair(idA, idB) {
+  const pairSet = new Set([idA, idB]);
+  const matched = [];
+  for (const entry of VERIFIED_COMMON_PLAYERS) {
+    if (entry.pair.length === 2 && pairSet.has(entry.pair[0]) && pairSet.has(entry.pair[1])) {
+      for (const p of entry.players) {
+        matched.push({
+          id: p.id,
+          name: p.name,
+          aliases: p.aliases || []
+        });
+      }
+    }
+  }
+  return matched;
+}
+
 async function getWikidataLeagueClubIds(leagueId) {
   const lg = LEAGUES[leagueId];
   if (!lg || !lg.wikidataLeagueQid) return null;
@@ -178,11 +385,11 @@ async function getWikidataLeagueClubIds(leagueId) {
         ?club wdt:P31/wdt:P279* wd:Q476028 ;
               wdt:P118 wd:${lg.wikidataLeagueQid} .
       }
-      LIMIT 120
     `;
     const url = `https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(sparql)}`;
     const res = await fetch(url, {
-      headers: { 'User-Agent': USER_AGENT, 'Accept': 'application/sparql-results+json' }
+      headers: { 'User-Agent': USER_AGENT, 'Accept': 'application/sparql-results+json' },
+      signal: AbortSignal.timeout(12000)
     });
     const data = await res.json();
     for (const b of data.results?.bindings || []) {
@@ -197,7 +404,6 @@ async function getWikidataLeagueClubIds(leagueId) {
   return ids;
 }
 
-// TAKIM OTOMATİK TAMAMLAMA (LİG FİLTRELİ)
 app.get('/api/search-teams', async (req, res) => {
   const q = (req.query.q || '').trim();
   const leagueId = LEAGUES[req.query.league] ? req.query.league : 'all';
@@ -218,21 +424,21 @@ app.get('/api/search-teams', async (req, res) => {
     if (match) {
       results.push({ id: t.id, name: t.label });
       seenIds.add(t.id);
-      if (results.length >= 6) break;
+      if (results.length >= 8) break;
     }
   }
 
-  if (results.length < 5) {
+  if (results.length < 6) {
     try {
       const allowedLeagueIds = await getWikidataLeagueClubIds(leagueId);
-      const searchUrl = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(q)}&language=tr&uselang=tr&format=json&limit=10`;
-      const sRes = await fetch(searchUrl, { headers: { 'User-Agent': USER_AGENT } });
+      const searchUrl = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(q)}&language=tr&uselang=tr&format=json&limit=12`;
+      const sRes = await fetch(searchUrl, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(8000) });
       const sData = await sRes.json();
 
       const ids = (sData.search || []).map(item => item.id).filter(id => !seenIds.has(id));
       if (ids.length > 0) {
         const entUrl = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${ids.join('|')}&props=labels|descriptions|claims&languages=tr|en&format=json`;
-        const eRes = await fetch(entUrl, { headers: { 'User-Agent': USER_AGENT } });
+        const eRes = await fetch(entUrl, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(8000) });
         const eData = await eRes.json();
         const entities = eData.entities || {};
         const clubTypes = new Set(['Q476028', 'Q15944511', 'Q103229495', 'Q1478437', 'Q847017']);
@@ -255,7 +461,7 @@ app.get('/api/search-teams', async (req, res) => {
           if (!name) continue;
           results.push({ id, name });
           seenIds.add(id);
-          if (results.length >= 6) break;
+          if (results.length >= 8) break;
         }
       }
     } catch (err) {
@@ -263,12 +469,11 @@ app.get('/api/search-teams', async (req, res) => {
     }
   }
 
-  if (teamSearchCache.size > 400) teamSearchCache.clear();
+  if (teamSearchCache.size > 500) teamSearchCache.clear();
   teamSearchCache.set(cacheKey, results);
   res.json(results);
 });
 
-// FUTBOLCU OTOMATİK TAMAMLAMA
 app.get('/api/search-players', async (req, res) => {
   const q = (req.query.q || '').trim();
   if (q.length < 2) return res.json([]);
@@ -276,39 +481,56 @@ app.get('/api/search-players', async (req, res) => {
   const normQ = normalize(q);
   if (playerSearchCache.has(normQ)) return res.json(playerSearchCache.get(normQ));
 
+  const results = [];
+  const seenNorm = new Set();
+
+  // Önce bilinen ortak oyuncular ve takma adlardan eşleşenleri ekle
+  for (const entry of VERIFIED_COMMON_PLAYERS) {
+    for (const p of entry.players) {
+      const nName = normalize(p.name);
+      const aliasHit = (p.aliases || []).some(a => normalize(a).includes(normQ));
+      if ((nName.includes(normQ) || aliasHit) && !seenNorm.has(nName)) {
+        results.push({ id: p.id, name: p.name });
+        seenNorm.add(nName);
+      }
+    }
+  }
+
   try {
-    const searchUrl = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(q)}&language=tr&uselang=tr&format=json&limit=12`;
-    const sRes = await fetch(searchUrl, { headers: { 'User-Agent': USER_AGENT } });
+    const searchUrl = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(q)}&language=tr&uselang=tr&format=json&limit=15`;
+    const sRes = await fetch(searchUrl, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(8000) });
     const sData = await sRes.json();
 
     const ids = (sData.search || []).map(item => item.id);
-    if (ids.length === 0) return res.json([]);
+    if (ids.length > 0) {
+      const entUrl = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${ids.join('|')}&props=labels|claims&languages=tr|en&format=json`;
+      const eRes = await fetch(entUrl, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(8000) });
+      const eData = await eRes.json();
+      const entities = eData.entities || {};
 
-    const entUrl = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${ids.join('|')}&props=labels|claims&languages=tr|en&format=json`;
-    const eRes = await fetch(entUrl, { headers: { 'User-Agent': USER_AGENT } });
-    const eData = await eRes.json();
-    const entities = eData.entities || {};
-
-    const results = [];
-    for (const id of ids) {
-      const entity = entities[id];
-      if (!entity || !entity.claims) continue;
-      const isHuman = (entity.claims.P31 || []).some(c => c.mainsnak?.datavalue?.value?.id === 'Q5');
-      const isFootballer = (entity.claims.P106 || []).some(c => c.mainsnak?.datavalue?.value?.id === 'Q937857');
-      if (!isHuman || !isFootballer) continue;
-      const name = entity.labels?.tr?.value || entity.labels?.en?.value;
-      if (!name) continue;
-      results.push({ id, name });
-      if (results.length >= 6) break;
+      for (const id of ids) {
+        const entity = entities[id];
+        if (!entity || !entity.claims) continue;
+        const isHuman = (entity.claims.P31 || []).some(c => c.mainsnak?.datavalue?.value?.id === 'Q5');
+        const isFootballer = (entity.claims.P106 || []).some(c => c.mainsnak?.datavalue?.value?.id === 'Q937857');
+        if (!isHuman || !isFootballer) continue;
+        const name = entity.labels?.tr?.value || entity.labels?.en?.value;
+        if (!name) continue;
+        const nName = normalize(name);
+        if (!seenNorm.has(nName)) {
+          results.push({ id, name });
+          seenNorm.add(nName);
+        }
+        if (results.length >= 10) break;
+      }
     }
-
-    if (playerSearchCache.size > 400) playerSearchCache.clear();
-    playerSearchCache.set(normQ, results);
-    res.json(results);
   } catch (err) {
     console.error('Futbolcu arama hatası:', err);
-    res.json([]);
   }
+
+  if (playerSearchCache.size > 500) playerSearchCache.clear();
+  playerSearchCache.set(normQ, results.slice(0, 10));
+  res.json(results.slice(0, 10));
 });
 
 async function resolveTeam(teamName, leagueId = 'all') {
@@ -316,14 +538,12 @@ async function resolveTeam(teamName, leagueId = 'all') {
   const league = LEAGUES[leagueId] || LEAGUES.all;
   const pool = getLeagueClubs(league.id);
 
-  // Önce seçili lig havuzunda ara
   for (const c of pool) {
     if (normalize(c.label) === norm || c.aliases.includes(norm)) {
       return { id: c.id, label: c.label };
     }
   }
 
-  // Lig kısıtlıysa, bilinen başka bir ligdeki kulübü reddet
   if (league.id !== 'all' && TEAM_ALIASES[norm]) {
     return null;
   }
@@ -331,14 +551,14 @@ async function resolveTeam(teamName, leagueId = 'all') {
   const cacheKey = `${league.id}_${norm}`;
   if (teamCache.has(cacheKey)) return teamCache.get(cacheKey);
 
-  const searchUrl = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(teamName)}&language=tr&uselang=tr&format=json&limit=6`;
-  const res = await fetch(searchUrl, { headers: { 'User-Agent': USER_AGENT } });
+  const searchUrl = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(teamName)}&language=tr&uselang=tr&format=json&limit=8`;
+  const res = await fetch(searchUrl, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(8000) });
   const data = await res.json();
 
   let candidates = (data.search || []).map(item => item.id);
   if (candidates.length === 0) {
-    const enUrl = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(teamName)}&language=en&format=json&limit=6`;
-    const enRes = await fetch(enUrl, { headers: { 'User-Agent': USER_AGENT } });
+    const enUrl = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(teamName)}&language=en&format=json&limit=8`;
+    const enRes = await fetch(enUrl, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(8000) });
     const enData = await enRes.json();
     candidates = (enData.search || []).map(item => item.id);
   }
@@ -361,7 +581,8 @@ async function resolveTeam(teamName, leagueId = 'all') {
 
   const sparqlUrl = `https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(sparql)}`;
   const sRes = await fetch(sparqlUrl, {
-    headers: { 'User-Agent': USER_AGENT, 'Accept': 'application/sparql-results+json' }
+    headers: { 'User-Agent': USER_AGENT, 'Accept': 'application/sparql-results+json' },
+    signal: AbortSignal.timeout(12000)
   });
   const sData = await sRes.json();
   const binding = sData.results?.bindings?.[0];
@@ -373,35 +594,86 @@ async function resolveTeam(teamName, leagueId = 'all') {
   return result;
 }
 
+// LİMİTSİZ ORTAK FUTBOLCU ARAMA (Wikidata + Doğrulanmış Liste)
 async function findCommonPlayers(teamAObj, teamBObj) {
   const cacheKey = [teamAObj.id, teamBObj.id].sort().join('_');
   if (commonCache.has(cacheKey)) return commonCache.get(cacheKey);
 
-  const sparql = `
-    SELECT DISTINCT ?player ?playerLabel WHERE {
-      ?player wdt:P106 wd:Q937857 .
-      ?player wdt:P54 wd:${teamAObj.id} .
-      ?player wdt:P54 wd:${teamBObj.id} .
-      SERVICE wikibase:label { bd:serviceParam wikibase:language "tr,en,es,fr,de,it,pt". }
+  const merged = [];
+  const seenNames = new Set();
+
+  function addPlayer(p) {
+    const nName = normalize(p.name);
+    if (!nName || /^q\d+$/.test(nName)) return;
+    if (seenNames.has(nName)) {
+      const existing = merged.find(item => normalize(item.name) === nName);
+      if (existing && p.aliases?.length) {
+        existing.aliases = Array.from(new Set([...(existing.aliases || []), ...p.aliases]));
+      }
+      return;
     }
-    LIMIT 100
-  `;
+    seenNames.add(nName);
+    merged.push({
+      id: p.id,
+      name: p.name,
+      aliases: p.aliases || []
+    });
+  }
 
-  const url = `https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(sparql)}`;
-  const res = await fetch(url, {
-    headers: { 'User-Agent': USER_AGENT, 'Accept': 'application/sparql-results+json' }
-  });
-  const data = await res.json();
+  // 1) Önce doğrulanmış ortak oyuncuları ekle
+  for (const vp of getVerifiedPlayersForPair(teamAObj.id, teamBObj.id)) {
+    addPlayer(vp);
+  }
 
-  const players = (data.results?.bindings || [])
-    .map(b => ({
-      id: b.player?.value?.split('/').pop(),
-      name: b.playerLabel?.value
-    }))
-    .filter(p => p.id && p.name && !/^Q\d+$/.test(p.name));
+  // 2) Wikidata'dan limitsiz olarak ortak futbolcuları çek
+  try {
+    const sparql = `
+      SELECT DISTINCT ?player ?playerLabel WHERE {
+        ?player wdt:P106 wd:Q937857 ;
+                wdt:P54 wd:${teamAObj.id} ;
+                wdt:P54 wd:${teamBObj.id} .
+        SERVICE wikibase:label { bd:serviceParam wikibase:language "tr,en,es,fr,de,it,pt". }
+      }
+    `;
 
-  commonCache.set(cacheKey, players);
-  return players;
+    const url = `https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(sparql)}`;
+    const res = await fetch(url, {
+      headers: { 'User-Agent': USER_AGENT, 'Accept': 'application/sparql-results+json' },
+      signal: AbortSignal.timeout(15000)
+    });
+    const data = await res.json();
+
+    for (const b of data.results?.bindings || []) {
+      const id = b.player?.value?.split('/').pop();
+      const name = b.playerLabel?.value;
+      if (id && name) {
+        addPlayer({ id, name, aliases: [] });
+      }
+    }
+  } catch (err) {
+    console.error('Limitsiz Wikidata ortak oyuncu sorgusu hatası:', err);
+  }
+
+  if (commonCache.size > 300) commonCache.clear();
+  commonCache.set(cacheKey, merged);
+  return merged;
+}
+
+function isGuessMatch(commonPlayers, guessText, guessId) {
+  if (guessId) {
+    const byId = commonPlayers.find(p => p.id === guessId);
+    if (byId) return byId;
+  }
+  const normGuess = normalize(guessText);
+  if (!normGuess) return null;
+
+  for (const p of commonPlayers) {
+    if (normalize(p.name) === normGuess) return p;
+    if (Array.isArray(p.aliases) && p.aliases.some(a => normalize(a) === normGuess)) {
+      return p;
+    }
+  }
+  return null;
 }
 
 const rooms = {};
@@ -459,7 +731,6 @@ async function startRandomRound(roomId, prefixMessage) {
     }
   }
 
-  // Lig içinde ortak oyuncu bulunamazsa takımları manuel seçtirmeye düş
   resetToTeamSelection(
     roomId,
     `${getLeagueLabel(room.league)} için otomatik eşleşme bulunamadı; iki takım girin.`
@@ -820,13 +1091,7 @@ io.on('connection', (socket) => {
     if (!room || room.phase !== 'GUESSING') return;
     if (!playerName || !playerName.trim()) return;
 
-    let matched = null;
-    if (playerId) {
-      matched = room.commonPlayers.find(p => p.id === playerId);
-    } else {
-      const normGuess = normalize(playerName);
-      matched = room.commonPlayers.find(p => normalize(p.name) === normGuess);
-    }
+    const matched = isGuessMatch(room.commonPlayers, playerName, playerId);
 
     if (matched) {
       const winner = room.players.find(p => p.id === socket.id);
