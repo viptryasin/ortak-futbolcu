@@ -2,20 +2,22 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Dönek Adamlar | Online 1v1</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,800&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,800&family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-dark: #0B1219;
-      --card-bg: rgba(11, 18, 25, 0.86);
-      --card-border: rgba(242, 244, 240, 0.14);
-      --accent: #2D5A27;
-      --accent-bright: #3e7d36;
-      --slate: #1E2A36;
-      --text: #F2F4F0;
+      --bg-dark: #070d14;
+      --surface: rgba(13, 21, 32, 0.88);
+      --surface-solid: #0d1520;
+      --border: rgba(255, 255, 255, 0.12);
+      --green: #16a34a;
+      --green-bright: #22c55e;
+      --green-glow: rgba(34, 197, 94, 0.38);
+      --slate: #1b2838;
+      --text: #f8fafc;
       --muted: #94a3b8;
       --warn: #f59e0b;
       --danger: #ef4444;
@@ -23,96 +25,65 @@
 
     * {
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
       font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
     }
 
-    body {
+    html, body {
       margin: 0;
-      min-height: 100vh;
-      color: var(--text);
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
       background-color: var(--bg-dark);
+      color: var(--text);
       overflow-x: hidden;
     }
 
-    /* KARŞILAMA EKRANI */
-    #splash-screen {
+    /* ORTAK TAM EKRAN ARKA PLAN */
+    .bg-layer {
       position: fixed;
       inset: 0;
-      z-index: 100;
-      background-color: var(--bg-dark);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      cursor: pointer;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
-    }
-
-    #splash-screen.fade-out {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    #splash-screen img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      user-select: none;
-    }
-
-    @media (max-aspect-ratio: 4/3) {
-      #splash-screen img {
-        object-fit: contain;
-      }
-    }
-
-    .splash-hint {
-      position: absolute;
-      bottom: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 0.78rem;
-      color: rgba(242, 244, 240, 0.65);
-      letter-spacing: 0.5px;
-      pointer-events: none;
-      animation: pulse 1.8s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 0.45; }
-      50% { opacity: 1; }
-    }
-
-    /* OYUN ALANI ARKA PLANI (.jpeg ve .jpg destekli) */
-    .app-wrapper {
-      min-height: 100vh;
-      padding: 20px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      position: relative;
+      z-index: 0;
       background-color: var(--bg-dark);
       background-image:
-        linear-gradient(rgba(11, 18, 25, 0.82), rgba(11, 18, 25, 0.92)),
         url('/kapak.jpeg'),
         url('/kapak.jpg');
-      background-position: center;
+      background-position: center 25%;
       background-size: cover;
       background-repeat: no-repeat;
-      background-attachment: fixed;
+      transform: scale(1.02);
     }
 
-    .card {
+    .bg-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background:
+        linear-gradient(180deg,
+          rgba(7, 13, 20, 0.72) 0%,
+          rgba(7, 13, 20, 0.28) 38%,
+          rgba(7, 13, 20, 0.82) 72%,
+          rgba(7, 13, 20, 0.98) 100%
+        );
+    }
+
+    /* EKRAN YÖNETİMİ */
+    .screen {
+      position: relative;
+      z-index: 2;
       width: 100%;
-      max-width: 470px;
-      background: var(--card-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--card-border);
-      border-radius: 20px;
-      padding: 28px 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      animation: fadeIn 0.28s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     @keyframes shake {
@@ -122,38 +93,199 @@
     }
 
     .shake { animation: shake 0.35s ease; }
+    .hidden { display: none !important; }
 
-    .brand {
-      text-align: center;
-      margin-bottom: 22px;
+    /* =========================================
+       1. ANA GİRİŞ EKRANI (UYGULAMA GÖRÜNÜMÜ)
+       ========================================= */
+    #home-screen {
+      justify-content: space-between;
+      padding: 24px 20px 34px;
     }
 
-    .brand h1 {
+    .home-top {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(7, 13, 20, 0.65);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: #86efac;
+      text-transform: uppercase;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green-bright);
+      box-shadow: 0 0 8px var(--green-bright);
+    }
+
+    .home-bottom {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .hero-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: #86efac;
+      margin-bottom: 6px;
+    }
+
+    .hero-title {
       margin: 0;
       font-family: 'Barlow Condensed', sans-serif;
       font-style: italic;
       font-weight: 800;
-      font-size: 2.6rem;
+      font-size: clamp(3rem, 11vw, 4.4rem);
+      line-height: 0.92;
       letter-spacing: 1px;
       text-transform: uppercase;
-      color: var(--text);
+      color: #ffffff;
+      text-shadow: 0 6px 28px rgba(0, 0, 0, 0.85);
+    }
+
+    .hero-sub {
+      margin: 12px 0 26px;
+      font-size: 0.92rem;
+      color: #cbd5e1;
+      max-width: 340px;
+      line-height: 1.45;
+    }
+
+    .home-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .btn-play {
+      width: 100%;
+      padding: 17px 20px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--green-bright), var(--green));
+      color: #fff;
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 12px 30px var(--green-glow);
+      transition: transform 0.14s ease, filter 0.2s ease;
+    }
+
+    .btn-play:hover { filter: brightness(1.07); }
+    .btn-play:active { transform: scale(0.98); }
+
+    .btn-ghost {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(13, 21, 32, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn-ghost:hover { background: rgba(27, 40, 56, 0.85); }
+
+    /* =========================================
+       2. LOBİ VE OYUN KARTI
+       ========================================= */
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .card-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .back-btn {
+      width: auto;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .back-btn:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+
+    .card-title {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .card-title h2 {
+      margin: 0;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-style: italic;
+      font-weight: 800;
+      font-size: 2.2rem;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
       line-height: 1;
     }
 
-    .brand p {
+    .card-title p {
       margin: 6px 0 0;
       color: var(--muted);
       font-size: 0.82rem;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      font-weight: 600;
     }
 
     .field { margin-bottom: 14px; }
 
     .field label {
       display: block;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 700;
       color: var(--muted);
       margin-bottom: 6px;
@@ -166,9 +298,9 @@
     input {
       width: 100%;
       padding: 13px 14px;
-      border-radius: 10px;
-      border: 1px solid rgba(242, 244, 240, 0.14);
-      background: rgba(30, 42, 54, 0.85);
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(27, 40, 56, 0.9);
       color: var(--text);
       font-size: 0.96rem;
       outline: none;
@@ -178,14 +310,14 @@
     input::placeholder { color: #64748b; }
 
     input:focus {
-      border-color: #4ade80;
-      box-shadow: 0 0 0 3px rgba(45, 90, 39, 0.45);
+      border-color: var(--green-bright);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
     }
 
     button {
       width: 100%;
-      padding: 13px;
-      border-radius: 10px;
+      padding: 14px;
+      border-radius: 12px;
       border: none;
       font-size: 0.96rem;
       font-weight: 700;
@@ -196,35 +328,36 @@
     button:active:not(:disabled) { transform: scale(0.98); }
 
     .btn-primary {
-      background: linear-gradient(135deg, var(--accent-bright), var(--accent));
-      color: var(--text);
+      background: linear-gradient(135deg, var(--green-bright), var(--green));
+      color: #fff;
       text-transform: uppercase;
       letter-spacing: 0.6px;
       margin-top: 6px;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.3);
     }
 
-    .btn-primary:hover:not(:disabled) {
-      background: linear-gradient(135deg, #4b9442, var(--accent-bright));
-    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.06); }
 
     .btn-secondary {
       width: auto;
       padding: 0 14px;
       background: var(--slate);
       color: var(--text);
-      border: 1px solid rgba(242, 244, 240, 0.14);
+      border: 1px solid var(--border);
       font-size: 0.84rem;
       white-space: nowrap;
     }
 
-    .btn-secondary:hover { background: #293847; }
+    .btn-secondary:hover { background: #26374d; }
 
     button:disabled {
       background: #27323f;
       color: #64748b;
+      box-shadow: none;
       cursor: not-allowed;
     }
 
+    /* OYUN İÇİ */
     .room-bar {
       display: flex;
       justify-content: space-between;
@@ -237,7 +370,7 @@
       background: var(--slate);
       padding: 6px 12px;
       border-radius: 999px;
-      border: 1px solid var(--card-border);
+      border: 1px solid var(--border);
       font-weight: 700;
     }
 
@@ -246,20 +379,20 @@
       padding: 6px 11px;
       font-size: 0.76rem;
       border-radius: 8px;
-      background: rgba(242, 244, 240, 0.08);
+      background: rgba(255, 255, 255, 0.08);
       color: var(--text);
-      border: 1px solid var(--card-border);
+      border: 1px solid var(--border);
     }
 
-    .copy-btn:hover { background: rgba(242, 244, 240, 0.16); }
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.16); }
 
     .scoreboard {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(11, 18, 25, 0.9);
-      border: 1px solid var(--card-border);
-      border-radius: 14px;
+      background: rgba(7, 13, 20, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 16px;
       padding: 14px 16px;
       margin-bottom: 16px;
       gap: 10px;
@@ -275,7 +408,7 @@
     }
 
     .player-name {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
       color: var(--text);
       white-space: nowrap;
@@ -288,9 +421,9 @@
 
     .player-score {
       font-family: 'Barlow Condensed', sans-serif;
-      font-size: 2rem;
+      font-size: 2.1rem;
       font-weight: 800;
-      line-height: 1.1;
+      line-height: 1.05;
       margin-top: 2px;
     }
 
@@ -304,14 +437,14 @@
     }
 
     .status {
-      background: rgba(30, 42, 54, 0.85);
-      border: 1px solid var(--card-border);
+      background: rgba(27, 40, 56, 0.85);
+      border: 1px solid var(--border);
       color: var(--text);
       padding: 13px 14px;
       border-radius: 12px;
       margin-bottom: 16px;
       text-align: center;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       line-height: 1.45;
     }
 
@@ -320,8 +453,8 @@
       align-items: center;
       justify-content: center;
       gap: 10px;
-      background: rgba(45, 90, 39, 0.25);
-      border: 1px solid rgba(134, 239, 172, 0.25);
+      background: rgba(22, 163, 74, 0.18);
+      border: 1px solid rgba(34, 197, 94, 0.32);
       border-radius: 12px;
       padding: 12px;
       margin-bottom: 14px;
@@ -335,7 +468,7 @@
       letter-spacing: 0.5px;
       text-transform: uppercase;
       color: var(--text);
-      background: rgba(11, 18, 25, 0.8);
+      background: rgba(7, 13, 20, 0.82);
       padding: 4px 12px;
       border-radius: 8px;
     }
@@ -367,7 +500,7 @@
     .timer-bar-bg {
       width: 100%;
       height: 7px;
-      background: rgba(242, 244, 240, 0.12);
+      background: rgba(255, 255, 255, 0.12);
       border-radius: 999px;
       overflow: hidden;
     }
@@ -375,7 +508,7 @@
     .timer-bar-fill {
       height: 100%;
       width: 100%;
-      background: #4ade80;
+      background: var(--green-bright);
       border-radius: 999px;
       transition: width 1s linear, background 0.3s;
     }
@@ -383,32 +516,27 @@
     .timer-bar-fill.warn { background: var(--warn); }
     .timer-bar-fill.danger { background: var(--danger); }
 
-    /* OTOMATİK TAMAMLAMA LİSTESİ */
-    .autocomplete-wrap {
-      position: relative;
-    }
+    /* OTOMATİK TAMAMLAMA */
+    .autocomplete-wrap { position: relative; }
 
     .autocomplete-list {
       position: absolute;
       top: calc(100% + 6px);
       left: 0;
       right: 0;
-      background: #0f172a;
-      border: 1px solid rgba(134, 239, 172, 0.35);
-      border-radius: 10px;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.75);
-      max-height: 220px;
+      background: var(--surface-solid);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      border-radius: 12px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.78);
+      max-height: 210px;
       overflow-y: auto;
       z-index: 50;
     }
 
     .ac-item {
-      padding: 10px 13px;
+      padding: 11px 14px;
       cursor: pointer;
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
       transition: background 0.12s;
     }
 
@@ -416,39 +544,17 @@
 
     .ac-item:hover,
     .ac-item.active {
-      background: rgba(45, 90, 39, 0.55);
+      background: rgba(22, 163, 74, 0.38);
     }
 
     .ac-name {
       font-weight: 700;
       font-size: 0.92rem;
       color: var(--text);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .ac-badge {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: #86efac;
-      background: rgba(45, 90, 39, 0.45);
-      padding: 2px 7px;
-      border-radius: 6px;
-      white-space: nowrap;
-    }
-
-    .ac-desc {
-      font-size: 0.75rem;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .ac-loading {
-      padding: 10px 13px;
+      padding: 11px 14px;
       font-size: 0.82rem;
       color: var(--muted);
       text-align: center;
@@ -458,97 +564,187 @@
       color: #fca5a5;
       text-align: center;
       margin-top: 10px;
-      font-size: 0.88rem;
-      min-height: 20px;
+      font-size: 0.86rem;
+      min-height: 18px;
     }
 
-    .hidden { display: none !important; }
+    /* NASIL OYNANIR MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+    }
+
+    .modal-card h3 {
+      margin: 0 0 14px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .rule-item {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
+    .rule-num {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+      font-weight: 800;
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
   </style>
 </head>
 <body>
-  <!-- KARŞILAMA EKRANI -->
-  <div id="splash-screen" title="Oyuna başlamak için tıklayın">
-    <img
-      src="/kapak.jpeg"
-      onerror="this.onerror=null; this.src='/kapak.jpg';"
-      alt="Dönek Adamlar - Oyuna Başlamak İçin Tıklayın"
-    />
-    <div class="splash-hint">Devam etmek için ekrana tıkla</div>
-  </div>
+  <!-- ARKA PLAN -->
+  <div class="bg-layer"></div>
+  <div class="bg-vignette"></div>
 
-  <!-- ANA OYUN ALANI -->
-  <div class="app-wrapper">
+  <!-- 1. ANA GİRİŞ EKRANI -->
+  <section id="home-screen" class="screen">
+    <div class="home-top">
+      <div class="live-pill">
+        <span class="live-dot"></span>
+        Online 1v1
+      </div>
+    </div>
+
+    <div class="home-bottom">
+      <div class="hero-tag">Futbol Bilgisi Düellosu</div>
+      <h1 class="hero-title">Dönek Adamlar</h1>
+      <p class="hero-sub">İki takım seç, her iki kulüpte de forma giymiş ortak futbolcuyu rakibinden önce bul.</p>
+
+      <div class="home-actions">
+        <button id="go-online-btn" class="btn-play">⚽ Online Oyna</button>
+        <button id="how-to-btn" class="btn-ghost">Nasıl Oynanır?</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. LOBİ GİRİŞ EKRANI -->
+  <section id="lobby-screen" class="screen hidden">
     <div class="card">
-      <div class="brand">
-        <h1>Dönek Adamlar</h1>
-        <p>Online 1v1 • Futbol Bilgisi Düellosu</p>
+      <div class="card-nav">
+        <button id="back-home-btn" type="button" class="back-btn">← Ana Menü</button>
       </div>
 
-      <!-- LOBİ GİRİŞ -->
-      <div id="lobby-screen">
-        <div class="field">
-          <label for="username">Kullanıcı Adın</label>
-          <input id="username" type="text" placeholder="Örn: Yasin" maxlength="18" autocomplete="off" />
-        </div>
-
-        <div class="field">
-          <label for="room-id">Lobi Kodu</label>
-          <div class="input-row">
-            <input id="room-id" type="text" placeholder="Örn: LIGA1" maxlength="12" autocomplete="off" style="text-transform: uppercase;" />
-            <button id="random-room-btn" type="button" class="btn-secondary">🎲 Rastgele</button>
-          </div>
-        </div>
-
-        <button id="join-btn" class="btn-primary">Lobiye Katıl / Oluştur</button>
-        <div id="lobby-error" class="error"></div>
+      <div class="card-title">
+        <h2>Online Lobi</h2>
+        <p>Arkadaşınla aynı lobi koduna girerek maçı başlat</p>
       </div>
 
-      <!-- OYUN EKRANI -->
-      <div id="game-screen" class="hidden">
-        <div class="room-bar">
-          <div class="room-pill">Lobi: <span id="room-code-label"></span></div>
-          <button id="copy-room-btn" type="button" class="copy-btn">📋 Kodu Kopyala</button>
-        </div>
+      <div class="field">
+        <label for="username">Kullanıcı Adın</label>
+        <input id="username" type="text" placeholder="Örn: Yasin" maxlength="18" autocomplete="off" />
+      </div>
 
-        <div class="scoreboard" id="scoreboard">
-          <div class="player-box"><span class="player-name">Bekleniyor...</span></div>
-        </div>
-
-        <div class="status" id="status-box">Rakip bekleniyor...</div>
-
-        <!-- Aşama 1: Takım Seçimi -->
-        <div id="team-phase" class="hidden">
-          <div class="field autocomplete-wrap">
-            <label for="team-input">Futbol Takımı</label>
-            <input id="team-input" type="text" placeholder="Takım adını yaz ve seç..." autocomplete="off" />
-            <div id="team-ac-list" class="autocomplete-list hidden"></div>
-          </div>
-          <button id="team-btn" class="btn-primary">Takımı Gönder</button>
-        </div>
-
-        <!-- Aşama 2: Futbolcu Tahmini -->
-        <div id="guess-phase" class="hidden">
-          <div class="matchup-box">
-            <span class="team-chip" id="team-a-chip"></span>
-            <span class="matchup-x">VS</span>
-            <span class="team-chip" id="team-b-chip"></span>
-          </div>
-
-          <div class="timer-wrap">
-            <div class="timer-num" id="timer">30</div>
-            <div class="timer-bar-bg">
-              <div class="timer-bar-fill" id="timer-bar"></div>
-            </div>
-          </div>
-
-          <div class="field autocomplete-wrap">
-            <input id="guess-input" type="text" placeholder="Futbolcu adını yaz ve seç..." autocomplete="off" />
-            <div id="guess-ac-list" class="autocomplete-list hidden"></div>
-          </div>
-          <button id="guess-btn" class="btn-primary">Tahmin Et</button>
-          <div id="guess-feedback" class="error"></div>
+      <div class="field">
+        <label for="room-id">Lobi Kodu</label>
+        <div class="input-row">
+          <input id="room-id" type="text" placeholder="Örn: LIGA1" maxlength="12" autocomplete="off" style="text-transform: uppercase;" />
+          <button id="random-room-btn" type="button" class="btn-secondary">🎲 Rastgele</button>
         </div>
       </div>
+
+      <button id="join-btn" class="btn-primary">Lobiye Katıl / Oluştur</button>
+      <div id="lobby-error" class="error"></div>
+    </div>
+  </section>
+
+  <!-- 3. OYUN EKRANI -->
+  <section id="game-screen" class="screen hidden">
+    <div class="card">
+      <div class="room-bar">
+        <div class="room-pill">Lobi: <span id="room-code-label"></span></div>
+        <button id="copy-room-btn" type="button" class="copy-btn">📋 Kodu Kopyala</button>
+      </div>
+
+      <div class="scoreboard" id="scoreboard">
+        <div class="player-box"><span class="player-name">Bekleniyor...</span></div>
+      </div>
+
+      <div class="status" id="status-box">Rakip bekleniyor...</div>
+
+      <!-- Aşama 1: Takım Seçimi -->
+      <div id="team-phase" class="hidden">
+        <div class="field autocomplete-wrap">
+          <label for="team-input">Futbol Takımı</label>
+          <input id="team-input" type="text" placeholder="Takım adını yaz ve seç..." autocomplete="off" />
+          <div id="team-ac-list" class="autocomplete-list hidden"></div>
+        </div>
+        <button id="team-btn" class="btn-primary">Takımı Gönder</button>
+      </div>
+
+      <!-- Aşama 2: Futbolcu Tahmini -->
+      <div id="guess-phase" class="hidden">
+        <div class="matchup-box">
+          <span class="team-chip" id="team-a-chip"></span>
+          <span class="matchup-x">VS</span>
+          <span class="team-chip" id="team-b-chip"></span>
+        </div>
+
+        <div class="timer-wrap">
+          <div class="timer-num" id="timer">30</div>
+          <div class="timer-bar-bg">
+            <div class="timer-bar-fill" id="timer-bar"></div>
+          </div>
+        </div>
+
+        <div class="field autocomplete-wrap">
+          <input id="guess-input" type="text" placeholder="Futbolcu adını yaz ve seç..." autocomplete="off" />
+          <div id="guess-ac-list" class="autocomplete-list hidden"></div>
+        </div>
+        <button id="guess-btn" class="btn-primary">Tahmin Et</button>
+        <div id="guess-feedback" class="error"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NASIL OYNANIR PENCERESİ -->
+  <div id="how-to-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3>Nasıl Oynanır?</h3>
+      <div class="rule-item">
+        <span class="rule-num">1</span>
+        <span>İki oyuncu aynı lobi koduna girerek 1v1 eşleşir.</span>
+      </div>
+      <div class="rule-item">
+        <span class="rule-num">2</span>
+        <span>Her iki oyuncu da gizlice birer futbol kulübü seçer.</span>
+      </div>
+      <div class="rule-item">
+        <span class="rule-num">3</span>
+        <span>İki kulüpte de oynamış ortak futbolcuyu 30 saniye içinde ilk yazan +1 puanı kapar.</span>
+      </div>
+      <button id="close-modal-btn" class="btn-primary" style="margin-top: 10px;">Anladım</button>
     </div>
   </div>
 
@@ -556,9 +752,11 @@
   <script>
     const socket = io();
 
-    const splashScreen = document.getElementById('splash-screen');
+    const homeScreen = document.getElementById('home-screen');
     const lobbyScreen = document.getElementById('lobby-screen');
     const gameScreen = document.getElementById('game-screen');
+    const howToModal = document.getElementById('how-to-modal');
+
     const scoreboard = document.getElementById('scoreboard');
     const statusBox = document.getElementById('status-box');
     const teamPhase = document.getElementById('team-phase');
@@ -583,13 +781,38 @@
     let myPlayerId = null;
     let currentRoomId = '';
 
+    // Ekran geçişleri
+    document.getElementById('go-online-btn').addEventListener('click', () => {
+      homeScreen.classList.add('hidden');
+      lobbyScreen.classList.remove('hidden');
+      setTimeout(() => usernameInput.focus(), 100);
+    });
+
+    document.getElementById('back-home-btn').addEventListener('click', () => {
+      lobbyScreen.classList.add('hidden');
+      homeScreen.classList.remove('hidden');
+      lobbyError.textContent = '';
+    });
+
+    document.getElementById('how-to-btn').addEventListener('click', () => {
+      howToModal.classList.remove('hidden');
+    });
+
+    document.getElementById('close-modal-btn').addEventListener('click', () => {
+      howToModal.classList.add('hidden');
+    });
+
+    howToModal.addEventListener('click', (e) => {
+      if (e.target === howToModal) howToModal.classList.add('hidden');
+    });
+
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, m => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[m]));
     }
 
-    // Ortak Otomatik Tamamlama Fonksiyonu (Hem Takım hem Futbolcu için)
+    // Ortak Otomatik Tamamlama (Sadece Ad Soyad / Takım Adı)
     function setupAutocomplete({ input, listEl, endpoint, loadingText, onSelect, onManualEnter }) {
       let results = [];
       let activeIndex = -1;
@@ -621,11 +844,7 @@
 
         listEl.innerHTML = items.map((item, idx) => `
           <div class="ac-item" data-index="${idx}">
-            <div class="ac-name">
-              <span>${escapeHtml(item.name)}</span>
-              ${item.birthYear ? `<span class="ac-badge">d. ${escapeHtml(item.birthYear)}</span>` : ''}
-            </div>
-            ${item.desc ? `<div class="ac-desc">${escapeHtml(item.desc)}</div>` : ''}
+            <div class="ac-name">${escapeHtml(item.name)}</div>
           </div>
         `).join('');
 
@@ -735,18 +954,6 @@
       onManualEnter: () => submitPlayerGuess(guessInput.value)
     });
 
-    function enterGame() {
-      splashScreen.classList.add('fade-out');
-      setTimeout(() => usernameInput.focus(), 300);
-    }
-
-    splashScreen.addEventListener('click', enterGame);
-    document.addEventListener('keydown', (e) => {
-      if (!splashScreen.classList.contains('fade-out') && (e.key === 'Enter' || e.key === ' ')) {
-        enterGame();
-      }
-    });
-
     document.getElementById('random-room-btn').addEventListener('click', () => {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let code = '';
@@ -840,6 +1047,7 @@
       myPlayerId = playerId;
       currentRoomId = roomId;
       roomCodeLabel.textContent = roomId;
+      homeScreen.classList.add('hidden');
       lobbyScreen.classList.add('hidden');
       gameScreen.classList.remove('hidden');
       statusBox.textContent = `Lobi (${roomId}) hazır! Kodu arkadaşına gönderip katılmasını bekle.`;
