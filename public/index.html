@@ -3,67 +3,111 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ortak Futbolcu | Online 1v1</title>
+  <title>Dönek Adamlar | Online 1v1</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,800&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-dark: #070d19;
-      --card-bg: rgba(15, 23, 42, 0.78);
-      --card-border: rgba(255, 255, 255, 0.1);
-      --accent: #10b981;
-      --accent-hover: #059669;
-      --accent-glow: rgba(16, 185, 129, 0.35);
-      --blue: #38bdf8;
+      --bg-dark: #0B1219;
+      --card-bg: rgba(11, 18, 25, 0.86);
+      --card-border: rgba(242, 244, 240, 0.14);
+      --accent: #2D5A27;
+      --accent-bright: #3e7d36;
+      --slate: #1E2A36;
+      --text: #F2F4F0;
+      --muted: #94a3b8;
       --warn: #f59e0b;
       --danger: #ef4444;
-      --text: #f8fafc;
-      --muted: #94a3b8;
     }
 
     * {
       box-sizing: border-box;
-      font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+      font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
     }
 
     body {
       margin: 0;
-      padding: 18px;
       min-height: 100vh;
       color: var(--text);
       background-color: var(--bg-dark);
-      background-image:
-        radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.22), transparent 42%),
-        radial-gradient(circle at 85% 80%, rgba(56, 189, 248, 0.18), transparent 45%),
-        repeating-linear-gradient(
-          90deg,
-          rgba(255, 255, 255, 0.015) 0px,
-          rgba(255, 255, 255, 0.015) 40px,
-          transparent 40px,
-          transparent 80px
-        );
+      overflow-x: hidden;
+    }
+
+    /* TAM EKRAN KARŞILAMA (SPLASH) EKRANI */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background-color: var(--bg-dark);
       display: flex;
       justify-content: center;
       align-items: center;
+      cursor: pointer;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    #splash-screen.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #splash-screen img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      user-select: none;
+    }
+
+    /* Telefon gibi dikey ekranlarda yazıların kesilmemesi için */
+    @media (max-aspect-ratio: 4/3) {
+      #splash-screen img {
+        object-fit: contain;
+      }
+    }
+
+    .splash-hint {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.78rem;
+      color: rgba(242, 244, 240, 0.65);
+      letter-spacing: 0.5px;
+      pointer-events: none;
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+
+    /* OYUN ALANI ARKA PLANI */
+    .app-wrapper {
+      min-height: 100vh;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      background:
+        linear-gradient(rgba(11, 18, 25, 0.82), rgba(11, 18, 25, 0.92)),
+        url('/kapak.jpg') center/cover no-repeat fixed;
     }
 
     .card {
       width: 100%;
-      max-width: 480px;
+      max-width: 470px;
       background: var(--card-bg);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--card-border);
-      border-radius: 24px;
+      border-radius: 20px;
       padding: 28px 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-      animation: fadeUp 0.4s ease;
-    }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     }
 
     @keyframes shake {
@@ -74,69 +118,54 @@
 
     .shake { animation: shake 0.35s ease; }
 
-    /* Başlık Alanı */
     .brand {
       text-align: center;
       margin-bottom: 22px;
     }
 
-    .logo-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 60px;
-      height: 60px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, #10b981, #0ea5e9);
-      font-size: 30px;
-      box-shadow: 0 10px 25px var(--accent-glow);
-      margin-bottom: 10px;
-    }
-
     .brand h1 {
       margin: 0;
-      font-size: 1.75rem;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-style: italic;
       font-weight: 800;
-      letter-spacing: -0.5px;
-      background: linear-gradient(90deg, #ffffff, #a7f3d0);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      font-size: 2.6rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text);
+      line-height: 1;
     }
 
     .brand p {
-      margin: 4px 0 0;
+      margin: 6px 0 0;
       color: var(--muted);
-      font-size: 0.92rem;
+      font-size: 0.82rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      font-weight: 600;
     }
 
-    /* Form Elemanları */
-    .field {
-      margin-bottom: 14px;
-    }
+    .field { margin-bottom: 14px; }
 
     .field label {
       display: block;
-      font-size: 0.82rem;
-      font-weight: 600;
+      font-size: 0.76rem;
+      font-weight: 700;
       color: var(--muted);
       margin-bottom: 6px;
       text-transform: uppercase;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.8px;
     }
 
-    .input-row {
-      display: flex;
-      gap: 8px;
-    }
+    .input-row { display: flex; gap: 8px; }
 
     input {
       width: 100%;
-      padding: 13px 15px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(15, 23, 42, 0.85);
-      color: #fff;
-      font-size: 1rem;
+      padding: 13px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(242, 244, 240, 0.14);
+      background: rgba(30, 42, 54, 0.85);
+      color: var(--text);
+      font-size: 0.96rem;
       outline: none;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
@@ -144,116 +173,88 @@
     input::placeholder { color: #64748b; }
 
     input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-glow);
+      border-color: #4ade80;
+      box-shadow: 0 0 0 3px rgba(45, 90, 39, 0.45);
     }
 
     button {
       width: 100%;
-      padding: 14px;
-      border-radius: 12px;
+      padding: 13px;
+      border-radius: 10px;
       border: none;
-      font-size: 1rem;
+      font-size: 0.96rem;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.12s, background 0.2s, box-shadow 0.2s;
+      transition: transform 0.12s, background 0.2s;
     }
 
     button:active:not(:disabled) { transform: scale(0.98); }
 
     .btn-primary {
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: #fff;
-      box-shadow: 0 8px 20px var(--accent-glow);
+      background: linear-gradient(135deg, var(--accent-bright), var(--accent));
+      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
       margin-top: 6px;
     }
 
     .btn-primary:hover:not(:disabled) {
-      background: linear-gradient(135deg, #34d399, #10b981);
+      background: linear-gradient(135deg, #4b9442, var(--accent-bright));
     }
 
     .btn-secondary {
       width: auto;
       padding: 0 14px;
-      background: rgba(255, 255, 255, 0.08);
+      background: var(--slate);
       color: var(--text);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      font-size: 0.88rem;
+      border: 1px solid rgba(242, 244, 240, 0.14);
+      font-size: 0.84rem;
       white-space: nowrap;
     }
 
-    .btn-secondary:hover { background: rgba(255, 255, 255, 0.15); }
+    .btn-secondary:hover { background: #293847; }
 
     button:disabled {
-      background: #334155;
-      color: #94a3b8;
-      box-shadow: none;
+      background: #27323f;
+      color: #64748b;
       cursor: not-allowed;
     }
 
-    /* Nasıl Oynanır Kutusu */
-    .how-to {
-      margin-top: 22px;
-      padding-top: 18px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      text-align: center;
-    }
-
-    .how-step {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 12px;
-      padding: 10px 8px;
-    }
-
-    .how-step .icon { font-size: 1.25rem; display: block; margin-bottom: 4px; }
-    .how-step span { font-size: 0.76rem; color: var(--muted); line-height: 1.3; display: block; }
-
-    /* Oyun Ekranı Üst Bar */
     .room-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 14px;
-      font-size: 0.85rem;
-      color: var(--muted);
+      font-size: 0.82rem;
     }
 
     .room-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.06);
+      background: var(--slate);
       padding: 6px 12px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #fff;
-      font-weight: 600;
+      border: 1px solid var(--card-border);
+      font-weight: 700;
     }
 
     .copy-btn {
       width: auto;
-      padding: 5px 10px;
-      font-size: 0.78rem;
+      padding: 6px 11px;
+      font-size: 0.76rem;
       border-radius: 8px;
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--blue);
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: rgba(242, 244, 240, 0.08);
+      color: var(--text);
+      border: 1px solid var(--card-border);
     }
 
-    .copy-btn:hover { background: rgba(56, 189, 248, 0.25); }
+    .copy-btn:hover { background: rgba(242, 244, 240, 0.16); }
 
-    /* Maç Yayını Skor Tabelası */
     .scoreboard {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: linear-gradient(180deg, #0f172a, #0b1120);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 16px;
+      background: rgba(11, 18, 25, 0.9);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
       padding: 14px 16px;
       margin-bottom: 16px;
       gap: 10px;
@@ -269,87 +270,87 @@
     }
 
     .player-name {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
-      color: #e2e8f0;
+      color: var(--text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       max-width: 100%;
     }
 
-    .player-name.me { color: var(--accent); }
+    .player-name.me { color: #86efac; }
 
     .player-score {
-      font-size: 1.65rem;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 2rem;
       font-weight: 800;
       line-height: 1.1;
       margin-top: 2px;
     }
 
     .vs-badge {
-      background: rgba(255, 255, 255, 0.08);
+      background: var(--slate);
       color: var(--muted);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 800;
       padding: 5px 9px;
       border-radius: 999px;
-      letter-spacing: 1px;
     }
 
-    /* Durum Mesajı */
     .status {
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.22);
-      color: #e0f2fe;
+      background: rgba(30, 42, 54, 0.85);
+      border: 1px solid var(--card-border);
+      color: var(--text);
       padding: 13px 14px;
-      border-radius: 14px;
+      border-radius: 12px;
       margin-bottom: 16px;
       text-align: center;
-      font-size: 0.94rem;
+      font-size: 0.9rem;
       line-height: 1.45;
     }
 
-    /* Takımlar Eşleşme Banner */
     .matchup-box {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
-      background: rgba(16, 185, 129, 0.1);
-      border: 1px solid rgba(16, 185, 129, 0.28);
-      border-radius: 14px;
-      padding: 14px 12px;
+      background: rgba(45, 90, 39, 0.25);
+      border: 1px solid rgba(134, 239, 172, 0.25);
+      border-radius: 12px;
+      padding: 12px;
       margin-bottom: 14px;
       flex-wrap: wrap;
     }
 
     .team-chip {
-      font-size: 1.05rem;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.35rem;
       font-weight: 800;
-      color: #fff;
-      background: rgba(15, 23, 42, 0.75);
-      padding: 6px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--text);
+      background: rgba(11, 18, 25, 0.8);
+      padding: 4px 12px;
+      border-radius: 8px;
     }
 
     .matchup-x {
-      color: var(--accent);
+      color: #86efac;
       font-weight: 800;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
     }
 
-    /* Süre Sayacı ve Çubuğu */
     .timer-wrap {
       margin-bottom: 16px;
       text-align: center;
     }
 
     .timer-num {
-      font-size: 2.3rem;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 2.8rem;
       font-weight: 800;
-      color: var(--accent);
+      color: #86efac;
       line-height: 1;
       margin-bottom: 8px;
       font-variant-numeric: tabular-nums;
@@ -360,8 +361,8 @@
 
     .timer-bar-bg {
       width: 100%;
-      height: 8px;
-      background: rgba(255, 255, 255, 0.1);
+      height: 7px;
+      background: rgba(242, 244, 240, 0.12);
       border-radius: 999px;
       overflow: hidden;
     }
@@ -369,7 +370,7 @@
     .timer-bar-fill {
       height: 100%;
       width: 100%;
-      background: linear-gradient(90deg, #10b981, #38bdf8);
+      background: #4ade80;
       border-radius: 999px;
       transition: width 1s linear, background 0.3s;
     }
@@ -381,7 +382,7 @@
       color: #fca5a5;
       text-align: center;
       margin-top: 10px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       min-height: 20px;
     }
 
@@ -389,89 +390,82 @@
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="brand">
-      <div class="logo-badge">⚽</div>
-      <h1>Ortak Futbolcu</h1>
-      <p>1v1 Online Futbol Bilgisi Düellosu</p>
-    </div>
+  <!-- KARŞILAMA EKRANI -->
+  <div id="splash-screen" title="Oyuna başlamak için tıklayın">
+    <img src="/kapak.jpg" alt="Dönek Adamlar - Oyuna Başlamak İçin Tıklayın" />
+    <div class="splash-hint">Devam etmek için ekrana tıkla</div>
+  </div>
 
-    <!-- LOBİ GİRİŞ EKRANI -->
-    <div id="lobby-screen">
-      <div class="field">
-        <label for="username">Kullanıcı Adın</label>
-        <input id="username" type="text" placeholder="Örn: Yasin" maxlength="18" autocomplete="off" />
+  <!-- ANA OYUN ALANI -->
+  <div class="app-wrapper">
+    <div class="card">
+      <div class="brand">
+        <h1>Dönek Adamlar</h1>
+        <p>Online 1v1 • Futbol Bilgisi Düellosu</p>
       </div>
 
-      <div class="field">
-        <label for="room-id">Lobi Kodu</label>
-        <div class="input-row">
-          <input id="room-id" type="text" placeholder="Örn: LIGA1" maxlength="12" autocomplete="off" style="text-transform: uppercase;" />
-          <button id="random-room-btn" type="button" class="btn-secondary">🎲 Rastgele</button>
-        </div>
-      </div>
-
-      <button id="join-btn" class="btn-primary">Lobiye Katıl / Oluştur</button>
-      <div id="lobby-error" class="error"></div>
-
-      <div class="how-to">
-        <div class="how-step">
-          <span class="icon">🏟️</span>
-          <span>İki oyuncu birer takım yazar</span>
-        </div>
-        <div class="how-step">
-          <span class="icon">⏱️</span>
-          <span>30 saniyede ortak oyuncuyu bul</span>
-        </div>
-        <div class="how-step">
-          <span class="icon">🏆</span>
-          <span>İlk bilen puanı kapar</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- OYUN EKRANI -->
-    <div id="game-screen" class="hidden">
-      <div class="room-bar">
-        <div class="room-pill">Lobi: <span id="room-code-label"></span></div>
-        <button id="copy-room-btn" type="button" class="copy-btn">📋 Kodu Kopyala</button>
-      </div>
-
-      <div class="scoreboard" id="scoreboard">
-        <div class="player-box"><span class="player-name">Bekleniyor...</span></div>
-      </div>
-
-      <div class="status" id="status-box">Rakip bekleniyor...</div>
-
-      <!-- Aşama 1: Takım Seçimi -->
-      <div id="team-phase" class="hidden">
+      <!-- LOBİ GİRİŞ -->
+      <div id="lobby-screen">
         <div class="field">
-          <label for="team-input">Futbol Takımı</label>
-          <input id="team-input" type="text" placeholder="Örn: Galatasaray, Barcelona, Antalyaspor..." autocomplete="off" />
-        </div>
-        <button id="team-btn" class="btn-primary">Takımı Gönder</button>
-      </div>
-
-      <!-- Aşama 2: Futbolcu Tahmini -->
-      <div id="guess-phase" class="hidden">
-        <div class="matchup-box">
-          <span class="team-chip" id="team-a-chip"></span>
-          <span class="matchup-x">VS</span>
-          <span class="team-chip" id="team-b-chip"></span>
+          <label for="username">Kullanıcı Adın</label>
+          <input id="username" type="text" placeholder="Örn: Yasin" maxlength="18" autocomplete="off" />
         </div>
 
-        <div class="timer-wrap">
-          <div class="timer-num" id="timer">30</div>
-          <div class="timer-bar-bg">
-            <div class="timer-bar-fill" id="timer-bar"></div>
+        <div class="field">
+          <label for="room-id">Lobi Kodu</label>
+          <div class="input-row">
+            <input id="room-id" type="text" placeholder="Örn: LIGA1" maxlength="12" autocomplete="off" style="text-transform: uppercase;" />
+            <button id="random-room-btn" type="button" class="btn-secondary">🎲 Rastgele</button>
           </div>
         </div>
 
-        <div class="field">
-          <input id="guess-input" type="text" placeholder="İki takımda da oynamış futbolcuyu yaz..." autocomplete="off" />
+        <button id="join-btn" class="btn-primary">Lobiye Katıl / Oluştur</button>
+        <div id="lobby-error" class="error"></div>
+      </div>
+
+      <!-- OYUN EKRANI -->
+      <div id="game-screen" class="hidden">
+        <div class="room-bar">
+          <div class="room-pill">Lobi: <span id="room-code-label"></span></div>
+          <button id="copy-room-btn" type="button" class="copy-btn">📋 Kodu Kopyala</button>
         </div>
-        <button id="guess-btn" class="btn-primary">Tahmin Et</button>
-        <div id="guess-feedback" class="error"></div>
+
+        <div class="scoreboard" id="scoreboard">
+          <div class="player-box"><span class="player-name">Bekleniyor...</span></div>
+        </div>
+
+        <div class="status" id="status-box">Rakip bekleniyor...</div>
+
+        <!-- Aşama 1: Takım Seçimi -->
+        <div id="team-phase" class="hidden">
+          <div class="field">
+            <label for="team-input">Futbol Takımı</label>
+            <input id="team-input" type="text" placeholder="Örn: Galatasaray, Barcelona, Antalyaspor..." autocomplete="off" />
+          </div>
+          <button id="team-btn" class="btn-primary">Takımı Gönder</button>
+        </div>
+
+        <!-- Aşama 2: Futbolcu Tahmini -->
+        <div id="guess-phase" class="hidden">
+          <div class="matchup-box">
+            <span class="team-chip" id="team-a-chip"></span>
+            <span class="matchup-x">VS</span>
+            <span class="team-chip" id="team-b-chip"></span>
+          </div>
+
+          <div class="timer-wrap">
+            <div class="timer-num" id="timer">30</div>
+            <div class="timer-bar-bg">
+              <div class="timer-bar-fill" id="timer-bar"></div>
+            </div>
+          </div>
+
+          <div class="field">
+            <input id="guess-input" type="text" placeholder="İki takımda da oynamış futbolcuyu yaz..." autocomplete="off" />
+          </div>
+          <button id="guess-btn" class="btn-primary">Tahmin Et</button>
+          <div id="guess-feedback" class="error"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -480,6 +474,7 @@
   <script>
     const socket = io();
 
+    const splashScreen = document.getElementById('splash-screen');
     const lobbyScreen = document.getElementById('lobby-screen');
     const gameScreen = document.getElementById('game-screen');
     const scoreboard = document.getElementById('scoreboard');
@@ -504,7 +499,19 @@
     let myPlayerId = null;
     let currentRoomId = '';
 
-    // Rastgele lobi kodu üret
+    // Karşılama ekranını kapatıp lobiye geç
+    function enterGame() {
+      splashScreen.classList.add('fade-out');
+      setTimeout(() => usernameInput.focus(), 300);
+    }
+
+    splashScreen.addEventListener('click', enterGame);
+    document.addEventListener('keydown', (e) => {
+      if (!splashScreen.classList.contains('fade-out') && (e.key === 'Enter' || e.key === ' ')) {
+        enterGame();
+      }
+    });
+
     document.getElementById('random-room-btn').addEventListener('click', () => {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let code = '';
@@ -514,7 +521,6 @@
       roomIdInput.value = code;
     });
 
-    // Lobi kodunu kopyala
     copyRoomBtn.addEventListener('click', () => {
       if (!currentRoomId) return;
       navigator.clipboard.writeText(currentRoomId).then(() => {
@@ -522,6 +528,12 @@
         setTimeout(() => { copyRoomBtn.textContent = '📋 Kodu Kopyala'; }, 1800);
       });
     });
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
 
     function renderScoreboard(players) {
       if (players.length === 1) {
@@ -546,12 +558,6 @@
           <span class="player-score">${p.score}</span>
         </div>
       `).join('<span class="vs-badge">VS</span>');
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
     }
 
     function updateTimerUI(timeLeft) {
