@@ -8,9 +8,8 @@ const io = new Server(server);
 
 app.use(express.static('public'));
 
-const USER_AGENT = 'OrtakFutbolcuOyunu/1.0 (https://onrender.com)';
+const USER_AGENT = 'DonekAdamlarOyunu/1.0 (https://onrender.com)';
 
-// Metinleri karşılaştırma için standartlaştır (Türkçe karakter, aksan ve noktalama temizliği)
 function normalize(text) {
   return (text || '')
     .replace(/İ/g, 'i')
@@ -29,7 +28,6 @@ function normalize(text) {
     .replace(/\s+/g, ' ');
 }
 
-// Hızlı eşleşme için popüler takımlar ve kısaltmalar (Wikidata QID)
 const TEAM_ALIASES = {
   'galatasaray': { id: 'Q495299', label: 'Galatasaray' },
   'gs': { id: 'Q495299', label: 'Galatasaray' },
@@ -57,11 +55,9 @@ const TEAM_ALIASES = {
   'bayern munich': { id: 'Q15789', label: 'Bayern Münih' }
 };
 
-// Önbellek (Aynı takımlar tekrar sorulduğunda anında cevap vermek için)
 const teamCache = new Map();
 const commonCache = new Map();
 
-// Takım adını Wikidata'dan futbol kulübü ID'sine çevir
 async function resolveTeam(teamName) {
   const norm = normalize(teamName);
   if (TEAM_ALIASES[norm]) return TEAM_ALIASES[norm];
@@ -73,7 +69,6 @@ async function resolveTeam(teamName) {
 
   let candidates = (data.search || []).map(item => item.id);
 
-  // Türkçe aramada bulunamazsa İngilizce dene
   if (candidates.length === 0) {
     const enUrl = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(teamName)}&language=en&format=json&limit=6`;
     const enRes = await fetch(enUrl, { headers: { 'User-Agent': USER_AGENT } });
@@ -83,7 +78,6 @@ async function resolveTeam(teamName) {
 
   if (candidates.length === 0) return null;
 
-  // Adaylar arasından gerçekten futbol kulübü (Q476028) olanı seç
   const values = candidates.map(id => `wd:${id}`).join(' ');
   const sparql = `
     SELECT ?club ?clubLabel WHERE {
@@ -109,7 +103,6 @@ async function resolveTeam(teamName) {
   return result;
 }
 
-// İki takımda da oynamış futbolcuları Wikidata'dan çek
 async function findCommonPlayers(teamAObj, teamBObj) {
   const cacheKey = [teamAObj.id, teamBObj.id].sort().join('_');
   if (commonCache.has(cacheKey)) return commonCache.get(cacheKey);
@@ -132,14 +125,13 @@ async function findCommonPlayers(teamAObj, teamBObj) {
 
   const players = (data.results?.bindings || [])
     .map(b => b.playerLabel?.value)
-    .filter(name => name && !/^Q\d+$/.test(name)) // İsmi olmayan ham ID'leri ele
+    .filter(name => name && !/^Q\d+$/.test(name))
     .map(name => ({ name }));
 
   commonCache.set(cacheKey, players);
   return players;
 }
 
-// Aktif lobiler
 const rooms = {};
 
 function clearRoomTimer(room) {
@@ -216,7 +208,7 @@ io.on('connection', (socket) => {
     socket.emit('team_accepted', { teamName: teamName.trim() });
 
     if (Object.keys(room.teamSubmissions).length === 2) {
-      room.phase = 'CHECKING'; // Çift tıklamayı engelle
+      room.phase = 'CHECKING';
       const [rawTeamA, rawTeamB] = Object.values(room.teamSubmissions);
 
       if (normalize(rawTeamA) === normalize(rawTeamB)) {
