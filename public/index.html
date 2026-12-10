@@ -75,6 +75,36 @@
       transition: filter 0.25s ease;
     }
 
+    .split-left.goal-surge-red {
+      animation: redGoalSurge 0.75s ease-out;
+    }
+
+    .split-right.goal-surge-blue {
+      animation: blueGoalSurge 0.75s ease-out;
+    }
+
+    @keyframes redGoalSurge {
+      0% {
+        background: linear-gradient(135deg, rgba(254, 202, 202, 0.95) 0%, rgba(239, 68, 68, 0.95) 100%);
+        box-shadow: inset 0 0 120px rgba(239, 68, 68, 0.95);
+      }
+      100% {
+        background: linear-gradient(135deg, rgba(220, 38, 38, 0.58) 0%, rgba(127, 29, 29, 0.75) 100%);
+        box-shadow: none;
+      }
+    }
+
+    @keyframes blueGoalSurge {
+      0% {
+        background: linear-gradient(225deg, rgba(191, 219, 254, 0.95) 0%, rgba(59, 130, 246, 0.95) 100%);
+        box-shadow: inset 0 0 120px rgba(59, 130, 246, 0.95);
+      }
+      100% {
+        background: linear-gradient(225deg, rgba(37, 99, 235, 0.58) 0%, rgba(30, 58, 138, 0.75) 100%);
+        box-shadow: none;
+      }
+    }
+
     .full-vignette {
       position: fixed;
       inset: 0;
@@ -915,8 +945,8 @@
 <body>
   <div class="full-bg"></div>
   <div class="full-split-bg">
-    <div class="split-left"></div>
-    <div class="split-right"></div>
+    <div class="split-left" id="split-left-bg"></div>
+    <div class="split-right" id="split-right-bg"></div>
   </div>
   <div class="full-vignette"></div>
 
@@ -1299,8 +1329,23 @@
       saveStats(s);
     }
 
+    const splitLeftBg = document.getElementById('split-left-bg');
+    const splitRightBg = document.getElementById('split-right-bg');
     const screenLightning = document.getElementById('screen-lightning');
     const flashOverlay = document.getElementById('flash-overlay');
+
+    function triggerGoalSideSurge(winnerId, players) {
+      const idx = Array.isArray(players) ? players.findIndex(p => p.id === winnerId) : -1;
+      if (idx === 1) {
+        splitRightBg.classList.remove('goal-surge-blue');
+        void splitRightBg.offsetWidth;
+        splitRightBg.classList.add('goal-surge-blue');
+      } else {
+        splitLeftBg.classList.remove('goal-surge-red');
+        void splitLeftBg.offsetWidth;
+        splitLeftBg.classList.add('goal-surge-red');
+      }
+    }
 
     function triggerFullScreenLightning() {
       screenLightning.classList.remove('clash-active');
@@ -2044,6 +2089,7 @@
 
     socket.on('round_won', ({ winnerId, elapsedSec, players }) => {
       renderSplitScoreboard(players);
+      triggerGoalSideSurge(winnerId, players);
       triggerFullScreenLightning();
       if (winnerId === myPlayerId) {
         sfx.win();
@@ -2061,6 +2107,7 @@
       clearTimeout(wrongLockTimer);
       clearTimeout(freezeTimer);
       renderSplitScoreboard(players);
+      triggerGoalSideSurge(winner && winner.id, players);
       countdownPhase.classList.add('hidden');
       teamPhase.classList.add('hidden');
       guessPhase.classList.add('hidden');
